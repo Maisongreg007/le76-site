@@ -26,12 +26,6 @@
   "agenda_titre": "Les prochaines dates",
   "agenda": [
     {
-      "date": "2026-11-28",
-      "heure": "20h",
-      "titre": "Le 76 fête ses 10 ans !",
-      "details": "COMPLET · merci ! · avec l'orchestre Santa Lucia · menu anniversaire 29 €"
-    },
-    {
       "date": "2026-12-04",
       "heure": "20h",
       "titre": "Soirée karaoké avec KJ Patric",
@@ -44,6 +38,7 @@
     },
     {
       "date": "2026-12-12",
+      "heure": "20h",
       "titre": "Soirée de Noël avec l'orchestre Santa Lucia",
       "details": "Menu 27 € : saumon fumé, suprême de pintade sauce forestière, bûche de Noël"
     },
