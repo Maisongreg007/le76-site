@@ -441,7 +441,7 @@ function pageH(m,pg,ss){
  ${fd?'<div class="c-sp"></div>':''}<header class="c-hd"><img class="c-logo" src="img/logo-76.png" alt="Le 76 Restaurant"><div class="c-tag">${esc(m.tagline).toUpperCase()}</div><div class="c-orn"><i></i>${LEAF}<i></i></div></header>
  <div class="c-main">${list.length?list.map(secH).join(''):'<p class="c-empty">Ajoute une rubrique pour remplir cette page.</p>'}</div>
  <footer class="c-ft">${m.pied?`<div class="c-pied">${esc(m.pied)}</div>`:''}<div class="c-slo"><i></i><span>${esc(String(m.slogan).toUpperCase())}</span><i></i></div></footer></div>`}
-function fit(sh){const b=sh.querySelector('.c-main');let k=1;sh.style.setProperty('--k',1);while(k>.6&&b.scrollHeight>b.clientHeight+1){k-=.025;sh.style.setProperty('--k',k.toFixed(3))}return{k,over:b.scrollHeight>b.clientHeight+1||k<.66}}
+function fit(sh){const b=sh.querySelector('.c-main');let k=1.2;sh.style.setProperty('--k',k);while(k>.6&&b.scrollHeight>b.clientHeight+1){k-=.025;sh.style.setProperty('--k',k.toFixed(3))}return{k,over:b.scrollHeight>b.clientHeight+1||k<.66}}
 function measured(m,pg,ss){const h=$('#measure');h.innerHTML=pageH(m,pg,ss);const sh=h.firstElementChild;return{sh,...fit(sh)}}
 function mount(box,m,pg,ss){const r=measured(m,pg,ss);box.innerHTML=`<div class="scaler">${pageH(m,pg,ss)}</div>`;box.querySelector('.sheet').style.setProperty('--k',r.k.toFixed(3));scale(box);return r}
 function scale(box){const sc=box.querySelector('.scaler');if(!sc)return;const s=Math.min(1,(box.clientWidth||794)/794);sc.style.transform=`scale(${s})`;box.style.height=(1123*s)+'px'}
