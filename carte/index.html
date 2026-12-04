@@ -473,6 +473,7 @@ function renderEditor(){
   <button class="ico" data-act="up" aria-label="Monter" ${i?'':'disabled'}>↑</button><button class="ico" data-act="down" aria-label="Descendre" ${i<list.length-1?'':'disabled'}>↓</button><button class="ico" data-act="delsec" aria-label="Supprimer la rubrique">✕</button></div>
   <label class="field de-lbl"><span>Titre en allemand</span><input type="text" data-sf="titreDe" value="${esc(s.titreDe)}"></label>
   <details class="more"><summary>Plus d’options</summary>
+   <label class="field"><span>Déplacer cette rubrique vers la page</span><select data-sf="page">${meta.pages.map(p=>`<option value="${esc(p.id)}" ${p.id===s.page?'selected':''}>${esc(p.nom)}</option>`).join('')}</select></label>
    <label class="field"><span>Phrase d’accroche</span><input type="text" data-sf="accroche" value="${esc(s.accroche)}"></label>
    <label class="field de-lbl"><span>Accroche en allemand</span><input type="text" data-sf="accrocheDe" value="${esc(s.accrocheDe)}"></label>
    <label class="field"><span>Bandeau en bas (ex. « Seulement le soir - Nur abends »)</span><input type="text" data-sf="bandeau" value="${esc(s.bandeau)}"></label>
@@ -692,7 +693,7 @@ function onField(e){const t=e.target;
  if(t.dataset.k){meta[t.dataset.k]=t.value;metaChanged(false)}
  else if(t.dataset.pf){const p=curPage();if(p){p[t.dataset.pf]=t.value;renderPills();metaChanged(false)}}
  else if(t.dataset.note){const p=curPage();if(p){p.notes=p.notes||{};p.notes[t.dataset.note]=t.value;metaChanged(false)}}
- else if(t.dataset.sf){const s=secs.find(x=>x.id===t.closest('[data-sid]').dataset.sid);if(!s)return;s[t.dataset.sf]=t.dataset.sf==='colonnes'?Number(t.value):t.value;secChanged(s,t.tagName==='SELECT',false)}}
+ else if(t.dataset.sf){const s=secs.find(x=>x.id===t.closest('[data-sid]').dataset.sid);if(!s)return;s[t.dataset.sf]=t.dataset.sf==='colonnes'?Number(t.value):t.value;const pg=t.dataset.sf==='page';if(pg)s.ordre=Date.now();secChanged(s,t.tagName==='SELECT',pg)}}
 $('#ed').addEventListener('input',e=>{if(e.target.tagName!=='SELECT')onField(e)});
 $('#ed').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){onField(e);renderEditor()}});
 
