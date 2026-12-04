@@ -711,10 +711,15 @@ function render(){
 }
 function bandeauFactures(part){if(CM.restreint)return "";const n=facturesDe(part).filter(([,f])=>f.statut==="a_valider").length;if(!n)return "";
   return `<div class="banner fac-banner"><p><strong>📬 ${n} nouvelle${n>1?"s":""} facture${n>1?"s":""} à vérifier.</strong> Les prix seront mis à jour dès que tu l${n>1?"es":"a"} valides.</p><button class="btn" data-tab-go="${part==="bar"?"bingredients":"ingredients"}">Voir ${n>1?"les factures":"la facture"}</button></div>`}
+const CARTES=[['hiver',"Carte d'hiver"],['automne',"Carte d'automne"]];
+const itemCartes=it=>Array.isArray(it.cartes)&&it.cartes.length?it.cartes:['automne'];
+const inSel=it=>itemCartes(it).includes(state.carteSel||'hiver');
 function summaryHtml(){return bandeauFactures("cuisine")+renderAlertes("cuisine")+bilanHtml()}
 function renderCarte(){
-  const items=Object.entries(state.carte).filter(([,it])=>isFood(it)).map(([id,it])=>({id,it,c:calcItem(it)}));
-  let h=(items.length?`<div class="searchbar" style="margin-bottom:4px"><input type="search" id="q-car" data-cq="car" placeholder="Rechercher un plat… (ex. onglet, tarte, burger)" value="${esc(state.cq_car||"")}" aria-label="Rechercher un article" autocomplete="off"><span class="hint" id="q-car-n" style="margin:0;white-space:nowrap"></span></div>`:"")+summaryHtml()+`<div class="toolbar"><h2>Carte des repas</h2><div class="acts"><button class="btn" data-act="pickMenu">Importer ma carte</button><button class="btn ghost" data-act="newItem">+ Nouvel article</button>${items.length?boutonsExport("carte",`<hr><button data-exp="carted:csv">📋 Carte détaillée pour Excel<small>chaque plat avec ses ingrédients et une colonne « Nouveau prix »</small></button><button data-exp="carted:print">🖨️ Imprimer la carte détaillée</button><hr><button data-modif="1">⬆️ Importer les nouveaux prix…<small>le fichier rempli, enregistré en CSV</small></button>`):""}</div></div>`+renderMenuImport()+`<div class="list" id="cq-list">`+(items.length?`<div class="row hdr"><span class="lbl">Article</span><span class="lbl num" title="Ce que coûtent les ingrédients d'une portion">Coût matière</span><span class="lbl num" title="Prix affiché sur la carte">Prix TTC</span><span class="lbl num" title="Prix HT divisé par le coût matière">Coef.</span><span class="lbl" style="text-align:right" title="Part du prix HT qui part dans les ingrédients">Food cost</span></div>`:"");
+  const sel=state.carteSel||'hiver';
+  const sw=`<div class="seg" role="tablist" style="display:flex;gap:6px;margin:0 0 12px">${CARTES.map(([k,l])=>`<button class="btn ${k===sel?'':'ghost'}" data-carte-sel="${k}" role="tab" aria-selected="${k===sel}">${l} <small>(${Object.values(state.carte).filter(it=>isFood(it)&&itemCartes(it).includes(k)).length})</small></button>`).join('')}</div>`;
+  const items=Object.entries(state.carte).filter(([,it])=>isFood(it)&&inSel(it)).map(([id,it])=>({id,it,c:calcItem(it)}));
+  let h=sw+(items.length?`<div class="searchbar" style="margin-bottom:4px"><input type="search" id="q-car" data-cq="car" placeholder="Rechercher un plat… (ex. onglet, tarte, burger)" value="${esc(state.cq_car||"")}" aria-label="Rechercher un article" autocomplete="off"><span class="hint" id="q-car-n" style="margin:0;white-space:nowrap"></span></div>`:"")+summaryHtml()+`<div class="toolbar"><h2>${esc((CARTES.find(c=>c[0]===sel)||[])[1]||'Carte des repas')}</h2><div class="acts"><button class="btn" data-act="pickMenu">Importer ma carte</button><button class="btn ghost" data-act="newItem">+ Nouvel article</button>${items.length?boutonsExport("carte",`<hr><button data-exp="carted:csv">📋 Carte détaillée pour Excel<small>chaque plat avec ses ingrédients et une colonne « Nouveau prix »</small></button><button data-exp="carted:print">🖨️ Imprimer la carte détaillée</button><hr><button data-modif="1">⬆️ Importer les nouveaux prix…<small>le fichier rempli, enregistré en CSV</small></button>`):""}</div></div>`+renderMenuImport()+`<div class="list" id="cq-list">`+(items.length?`<div class="row hdr"><span class="lbl">Article</span><span class="lbl num" title="Ce que coûtent les ingrédients d'une portion">Coût matière</span><span class="lbl num" title="Prix affiché sur la carte">Prix TTC</span><span class="lbl num" title="Prix HT divisé par le coût matière">Coef.</span><span class="lbl" style="text-align:right" title="Part du prix HT qui part dans les ingrédients">Food cost</span></div>`:"");
   if(!items.length) return h+`<div class="empty">Votre carte est vide. Importez votre menu (PDF ou photo) pour créer tous vos articles d'un coup, ou ajoutez-les un par un.</div></div>`;
   FOOD_SECTIONS.forEach(sec=>{
     const g=items.filter(x=>(FOOD_SECTIONS.includes(x.it.section)?x.it.section:"Autre")===sec).sort((a,b)=>(a.it.name||"").localeCompare(b.it.name||"","fr"));
@@ -735,7 +740,7 @@ function renderItem(id){
     <div class="f"><label class="lbl" for="c-sec">Rubrique</label><select id="c-sec" data-c="section">${FOOD_SECTIONS.map(s=>`<option ${s===it.section?"selected":""}>${s}</option>`).join("")}</select></div>
     <div class="f"><label class="lbl" for="c-ttc">Prix de vente TTC</label><input type="text" inputmode="decimal" class="n" id="c-ttc" data-c="ttc" value="${n2.format(num(it.ttc))}"></div>
     <div class="f"><label class="lbl" for="c-tva">TVA</label><select id="c-tva" data-c="tva">${[10,5.5,20].map(t=>`<option value="${t}" ${num(it.tva)===t?"selected":""}>${String(t).replace(".",",")} %</option>`).join("")}</select></div>
-    <div class="f"></div>
+    <div class="f"><label class="lbl" for="c-cartes">Présent sur</label><select id="c-cartes" data-cartes="1"><option value="hiver" ${itemCartes(it).join()==="hiver"?"selected":""}>Carte d'hiver</option><option value="automne" ${itemCartes(it).join()==="automne"?"selected":""}>Carte d'automne</option><option value="both" ${itemCartes(it).length>1?"selected":""}>Les deux cartes</option></select></div>
   </div></section>
   <div class="cols"><section class="card"><h2 style="margin-bottom:12px">Fiche technique</h2>
     <div class="fields f3" style="grid-template-columns:2fr 1fr 1fr">
@@ -1344,6 +1349,8 @@ main.addEventListener("input",e=>{onBoissonField(e,false)},true);
 main.addEventListener("change",e=>{if(onBoissonField(e,true))e.stopImmediatePropagation()},true);
 
 /* ---------- Interactions ---------- */
+main.addEventListener("click",e=>{const b=e.target.closest("[data-carte-sel]");if(!b)return;state.carteSel=b.dataset.carteSel;render()});
+main.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.cartes||!state.open||state.open.kind!=="car")return;const it=state.carte[state.open.id];if(!it)return;it.cartes=t.value==="both"?["hiver","automne"]:[t.value];queueSave("car",state.open.id)});
 document.querySelector(".parts").addEventListener("click",e=>{const b=e.target.closest("[data-part]");if(!b)return;state.view=PARTS[b.dataset.part][0][0];state.open=null;state.edit=false;render();window.scrollTo(0,0)});
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;state.view=b.dataset.tab;state.open=null;state.edit=false;render();window.scrollTo(0,0)});
 function arm(btn,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed="1";const t=btn.textContent;btn.textContent="Confirmer la suppression";setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},4000)}
@@ -1362,7 +1369,7 @@ main.addEventListener("click",e=>{
   else if(act==="editFiche"){state.edit=true;render()}
   else if(act==="readFiche"){state.edit=false;render()}
   else if(act==="tabFiches"){state.menuImp=null;state.view="fiches";state.open=null;render()}
-  else if(act==="newItem"){const id=uid();state.carte[id]={name:"Nouvel article",section:"Plats",ttc:0,tva:10,fiche:"",qty:1,unit:"portion"};state.open={kind:"car",id};queueSave("car",id);render();document.getElementById("c-name")?.select()}
+  else if(act==="newItem"){const id=uid();state.carte[id]={name:"Nouvel article",section:"Plats",ttc:0,tva:10,fiche:"",qty:1,unit:"portion",cartes:[state.carteSel||"hiver"]};state.open={kind:"car",id};queueSave("car",id);render();document.getElementById("c-name")?.select()}
   else if(act==="ficheFromItem"){const it=state.carte[o.id];const fid=newFiche(it.name,SEC2CAT[it.section]);it.fiche=fid;it.qty=1;it.unit="portion";queueSave("car",o.id);openFiche(fid,true)}
   else if(act==="delItem")arm(t,()=>{const id=o.id;delete state.carte[id];state.open=null;queueSave("car",id);render()});
   else if(act==="newFiche"){const fid=newFiche("",state.view==="bfiches"?"Boisson":"");openFiche(fid,true);document.getElementById("f-name")?.select()}
@@ -1479,7 +1486,7 @@ function hausses(){
   return out.sort((a,b)=>b.d-a.d).slice(0,6);
 }
 function bilanHtml(){
-  const rows=Object.values(state.carte).filter(isFood).map(it=>({it,c:calcItem(it)}));
+  const rows=Object.values(state.carte).filter(it=>isFood(it)&&inSel(it)).map(it=>({it,c:calcItem(it)}));
   const ok=rows.filter(r=>["ok","watch","alert"].includes(r.c.st)&&r.c.cp>0&&r.c.ht>0);
   const fc=moy(ok.map(r=>r.c.fc)),marge=moy(ok.map(r=>r.c.marge)),coef=moy(ok.map(r=>r.c.coef)),ttc=moy(ok.map(r=>num(r.it.ttc)));
   const bad=rows.filter(r=>r.c.st==="alert").length,watch=rows.filter(r=>r.c.st==="watch").length,todo=rows.filter(r=>r.c.st==="nofiche"||r.c.st==="missing").length;
