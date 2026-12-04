@@ -1504,7 +1504,7 @@ function bilanHtml(){
     <p class="hint" style="margin:-8px 0 0">Moyennes par plat, calculées sur ${ok.length} plat${ok.length>1?"s":""} complet${ok.length>1?"s":""}, sans tenir compte des quantités vendues.</p>`;
   }
   const hs=hausses();
-  if(hs.length&&!CM.restreint)h+=`<section class="list fac hausses"><div class="fac-head"><h2 style="font-size:1.05rem">Hausses de prix récentes</h2></div>${hs.map(x=>`<div class="fac-row"><div style="min-width:0"><b>${esc(x.i.name)}</b><span class="sub">${eur.format(num(x.x.de))} → ${eur.format(num(x.x.a))} / ${UNITS[x.i.unit]?.label||""} · ${esc(new Date(x.x.d).toLocaleDateString("fr-FR"))}${x.u?` · dans ${x.u} fiche${x.u>1?"s":""}`:""}</span></div><span class="delta up">+${(x.d*100).toFixed(1).replace(".",",")} %</span></div>`).join("")}</section>`;
+  if(hs.length&&!CM.restreint)h+=`<details class="list fac hausses"><summary class="fac-head" style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:1.05rem;margin:0">Hausses de prix récentes</h2><span class="sub">${hs.length} · Afficher ▾</span></summary>${hs.map(x=>`<div class="fac-row"><div style="min-width:0"><b>${esc(x.i.name)}</b><span class="sub">${eur.format(num(x.x.de))} → ${eur.format(num(x.x.a))} / ${UNITS[x.i.unit]?.label||""} · ${esc(new Date(x.x.d).toLocaleDateString("fr-FR"))}${x.u?` · dans ${x.u} fiche${x.u>1?"s":""}`:""}</span></div><span class="delta up">+${(x.d*100).toFixed(1).replace(".",",")} %</span></div>`).join("")}</details>`;
   return h;
 }
 function bilanBar(){
