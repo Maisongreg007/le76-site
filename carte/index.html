@@ -742,7 +742,7 @@ document.fonts&&document.fonts.ready.then(()=>{renderPreview();if(!$('#pub').hid
   secs=s.docs.map(x=>pend.has(x.id)&&loc.has(x.id)?loc.get(x.id):{...clone(x.data()),id:x.id});for(const id of pend)if(loc.has(id)&&!secs.find(x=>x.id===id))secs.push(loc.get(id));render()},()=>{});
  db.doc('publie/actuelle').onSnapshot(s=>{publie=s.exists?clone(s.data()):null;if(!$('#pub').hidden)renderPub()},()=>{});
  db.collection('archives').orderBy('publieLe','desc').limit(10).onSnapshot(s=>{archives=s.docs.map(x=>({...clone(x.data()),id:x.id}));if(!edFocused())renderEditor()},()=>{});
- window.C76={get meta(){return meta},get secs(){return secs},saveSec,metaChanged,saveMeta,uid,touch,render,renderEditor:()=>renderEditor(),clone};
+ window.C76={delSec:(id)=>delSec(id),get meta(){return meta},get secs(){return secs},saveSec,metaChanged,saveMeta,uid,touch,render,renderEditor:()=>renderEditor(),clone};
  render();
 })();
 }
