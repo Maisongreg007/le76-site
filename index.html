@@ -741,11 +741,14 @@
   var d0 = new Date(now); d0.setHours(0, 0, 0, 0);
   var k = firstFriday(d0.getFullYear(), d0.getMonth());
   if (k < d0) k = firstFriday(d0.getFullYear(), d0.getMonth() + 1);
+  if (k.getMonth() === 0 && k.getDate() === 1) k = firstFriday(k.getFullYear(), 1);
   var ke = document.getElementById("karaoke"); if (ke) ke.textContent = k.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
   // Prochaines dates : masquer celles qui sont passées
   var iso = d0.getFullYear() + "-" + String(d0.getMonth() + 1).padStart(2, "0") + "-" + String(d0.getDate()).padStart(2, "0");
   document.querySelectorAll(".agenda li[data-fin]").forEach(function (li) { if (li.getAttribute("data-fin") < iso) li.remove(); });
+  var kl = Array.prototype.filter.call(document.querySelectorAll(".agenda li"), function (li) { return /karaok/i.test(li.textContent); })[0];
+  if (kl && ke) ke.textContent = kl.querySelector(".ag-when").textContent.replace(/\s*·.*$/, "");
   var ag = document.querySelector(".agenda");
   if (ag && !ag.children.length) { ag.remove(); var at = document.querySelector(".ag-title"); if (at) at.remove(); }
 
