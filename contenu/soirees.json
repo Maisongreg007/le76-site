@@ -26,17 +26,6 @@
   "agenda_titre": "Les prochaines dates",
   "agenda": [
     {
-      "date": "2026-12-04",
-      "heure": "20h",
-      "titre": "Soirée karaoké avec KJ Patric",
-      "details": ""
-    },
-    {
-      "date": "2026-12-05",
-      "titre": "Moules-frites à volonté avec DJ Jean-Claude",
-      "details": "19 €"
-    },
-    {
       "date": "2026-12-12",
       "heure": "20h",
       "titre": "Soirée de Noël avec l'orchestre Santa Lucia",
@@ -56,7 +45,7 @@
     },
     {
       "date": "2027-01-09",
-      "titre": "Jean-Claude · moules-frites à volonté",
+      "titre": "Moules-frites à volonté avec DJ Jean-Claude",
       "details": "23 €"
     },
     {
