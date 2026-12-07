@@ -3,27 +3,27 @@
   "petit_titre": "Du mardi au vendredi · midi",
   "titre": "Les plats du jour",
   "mot_en_valeur": "plats du jour",
-  "semaine": "Semaine du 24 au 27 novembre 2026",
+  "semaine": "Semaine du 8 au 11 décembre 2026",
   "jours": [
     {
-      "jour": "Mardi 24 novembre",
-      "plat": "Sauté de lapin à l'ancienne",
+      "jour": "Mardi 8 décembre",
+      "plat": "Mignon de porc à la crème",
       "details": "pâtes"
     },
     {
-      "jour": "Mercredi 25 novembre",
-      "plat": "Cuisses de poulet au vin blanc",
+      "jour": "Mercredi 9 décembre",
+      "plat": "Kassler sauce savoyarde",
+      "details": "frites"
+    },
+    {
+      "jour": "Jeudi 10 décembre",
+      "plat": "Colombo de poulet",
       "details": "riz"
     },
     {
-      "jour": "Jeudi 26 novembre",
-      "plat": "Civet de biche",
-      "details": "spätzle"
-    },
-    {
-      "jour": "Vendredi 27 novembre",
-      "plat": "Bouchée aux fruits de mer",
-      "details": "riz"
+      "jour": "Vendredi 11 décembre",
+      "plat": "Hachis parmentier",
+      "details": "salade verte"
     }
   ],
   "formule_titre": "La formule du 76",
