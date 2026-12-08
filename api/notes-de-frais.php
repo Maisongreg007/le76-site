@@ -36,7 +36,7 @@ function nf_db(): PDO
 function nf_liste(): array
 {
     $o = [];
-    foreach (nf_db()->query('SELECT id, data, auteur, maj FROM notes ORDER BY annee DESC, num DESC') as $l) {
+    foreach (nf_db()->query('SELECT id, data, auteur, maj FROM notes ORDER BY maj DESC') as $l) {
         $n = json_decode($l['data'], true);
         if (is_array($n)) {
             $o[] = ['id' => $l['id'], 'auteur' => $l['auteur'], 'maj' => $l['maj']] + $n;
@@ -63,6 +63,9 @@ function nf_nettoyer(array $n): array
     return [
         'client' => nettoyer_texte($n['client'] ?? '', 120),
         'societe' => nettoyer_texte($n['societe'] ?? '', 120),
+        'type' => ($n['type'] ?? '') === 'facture' ? 'facture' : 'ndf',
+        'adresse' => mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string) ($n['adresse'] ?? '')) ?? ''), 0, 300),
+        'reglement' => nettoyer_texte($n['reglement'] ?? '', 60),
         'motif' => nettoyer_texte($n['motif'] ?? '', 200),
         'dnote' => date_valide($n['dnote'] ?? '') ? $n['dnote'] : date('Y-m-d'),
         'drepas' => date_valide($n['drepas'] ?? '') ? $n['drepas'] : date('Y-m-d'),
@@ -91,7 +94,7 @@ try {
             $pdo = nf_db();
             $now = date('Y-m-d H:i:s');
             $pdo->exec('BEGIN IMMEDIATE');
-            if ($id !== '' && preg_match('/^NF-\d{4}-\d{3,}$/', $id)) {
+            if ($id !== '' && preg_match('/^(NF|FA)-\d{4}-\d{3,}$/', $id)) {
                 $st = $pdo->prepare('UPDATE notes SET data = ?, maj = ? WHERE id = ?');
                 $st->execute([json_encode($n, JSON_UNESCAPED_UNICODE), $now, $id]);
                 if (!$st->rowCount()) {
@@ -100,10 +103,11 @@ try {
                 }
             } else {
                 $annee = (int) date('Y');
-                $st = $pdo->prepare('SELECT IFNULL(MAX(num), 0) + 1 FROM notes WHERE annee = ?');
-                $st->execute([$annee]);
+                $pref = $n['type'] === 'facture' ? 'FA' : 'NF';
+                $st = $pdo->prepare('SELECT IFNULL(MAX(num), 0) + 1 FROM notes WHERE annee = ? AND id LIKE ?');
+                $st->execute([$annee, $pref . '-%']);
                 $num = (int) $st->fetchColumn();
-                $id = sprintf('NF-%d-%03d', $annee, $num);
+                $id = sprintf('%s-%d-%03d', $pref, $annee, $num);
                 $pdo->prepare('INSERT INTO notes (id, annee, num, data, auteur, cree, maj) VALUES (?,?,?,?,?,?,?)')
                     ->execute([$id, $annee, $num, json_encode($n, JSON_UNESCAPED_UNICODE), (string) $moi['nom'], $now, $now]);
             }

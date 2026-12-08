@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Notes de frais · Le 76</title>
+<title>Factures et notes de frais · Le 76</title>
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Appli de notes de frais d'un restaurant : on remplit le client, la date du repas, le nombre de couverts et les lignes, la TVA est calculée toute seule et la note de frais s'affiche en direct sur une feuille rouge et crème prête à imprimer. Elle remplace une facture égarée. Les notes sont gardées dans une liste pour les retrouver. Ressemble à un générateur de factures ou de devis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,8 +32,9 @@ header.top p{margin:2px 0 0;color:var(--mute)}
 .card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
 label{display:block;font-size:12px;color:var(--mute);margin:0 0 4px}
 .f{margin-bottom:12px}
-input,select{width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:10px 12px;font:16px Inter,sans-serif;min-width:0}
-input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:10px 12px;font:16px Inter,sans-serif;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px}
+textarea{resize:vertical;font-family:inherit}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:transparent;color:var(--ink);padding:7px;border-radius:8px;font:600 13px Inter,sans-serif;cursor:pointer}
@@ -59,19 +60,22 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px}
 .hint{color:var(--mute);font-size:12.5px;margin:8px 4px 0;text-align:right}
 </style>
 <header class="top">
-  <div><h1><a href="/admin/" style="color:var(--blue);text-decoration:none;font-weight:500;font-size:16px;display:block;margin-bottom:2px">‹ Le 76</a>Notes de frais</h1><p>Restaurant Le 76 · en remplacement d'une facture égarée</p></div>
+  <div><h1><a href="/admin/" style="color:var(--blue);text-decoration:none;font-weight:500;font-size:16px;display:block;margin-bottom:2px">‹ Le 76</a>Factures &amp; notes de frais</h1><p>Restaurant Le 76</p></div>
   <button class="btn ghost" id="new">Nouvelle note</button>
 </header>
 <main class="wrap">
   <section>
     <div class="card">
-      <h2>Le repas</h2>
+      <h2>Le document</h2>
+      <div class="seg" id="type"><button data-ty="ndf" class="on">Note de frais</button><button data-ty="facture">Facture</button></div>
       <div class="f"><label for="client">Client</label><input id="client" placeholder="Nom du client" autocomplete="off"></div>
       <div class="f"><label for="societe">Société (facultatif)</label><input id="societe" autocomplete="off"></div>
-      <div class="f"><label for="motif">Motif</label><input id="motif" value="Perte de la facture originale"></div>
+      <div class="f" data-for="facture"><label for="adresse">Adresse du client</label><textarea id="adresse" rows="2" placeholder="Rue, code postal, ville"></textarea></div>
+      <div class="f"><label for="motif" id="motif-l">Motif</label><input id="motif" value="Perte de la facture originale"></div>
+      <div class="f" data-for="facture"><label for="reglement">Règlement</label><select id="reglement"><option>À régler à réception</option><option>Réglée en espèces</option><option>Réglée par carte bancaire</option><option>Réglée par chèque</option><option>Réglée par virement</option><option>Paiement à 30 jours</option></select></div>
       <div class="r2">
-        <div class="f"><label for="dnote">Date de la note</label><input id="dnote" type="date"></div>
-        <div class="f"><label for="drepas">Date du repas</label><input id="drepas" type="date"></div>
+        <div class="f"><label for="dnote" id="dnote-l">Date de la note</label><input id="dnote" type="date"></div>
+        <div class="f"><label for="drepas" id="drepas-l">Date du repas</label><input id="drepas" type="date"></div>
       </div>
       <div class="f"><label for="couverts">Nombre de couverts</label><input id="couverts" type="number" min="1" inputmode="numeric" value="2"></div>
     </div>
@@ -82,7 +86,7 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px}
       <div style="padding:6px 0 14px"><button class="btn ghost sm" id="add">+ Ajouter une ligne</button></div>
     </div>
     <div class="card">
-      <h2>Notes enregistrées (toute l'équipe)</h2>
+      <h2>Documents enregistrés (toute l'équipe)</h2>
       <ul class="hist" id="hist"></ul>
     </div>
   </section>
@@ -151,7 +155,7 @@ table.tva{border:1.5px solid var(--r);border-radius:10px;overflow:hidden;border-
 (function(){
 var API="/api/notes-de-frais.php",NOTES=[],MOI={nom:"",admin:false};
 var TVA=[10,20,5.5];
-var S={mode:"ttc",lines:[],id:null,sync:true};
+var S={mode:"ttc",lines:[],id:null,sync:true,type:"ndf"};
 var $=function(i){return document.getElementById(i)};
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function fr(d){if(!d)return "";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
@@ -174,7 +178,7 @@ function login(msg){
     .catch(function(e){b.disabled=false;var p=f.querySelector(".err");if(!p){p=document.createElement("p");p.className="err";f.insertBefore(p,f.querySelector(".f"))}p.textContent=e.message})};
 }
 
-function blank(){S.id=null;S.sync=true;S.mode="ttc";S.lines=[{d:"Repas complet (menu)",q:2,p:"",t:10}];
+function blank(){S.id=null;S.sync=true;S.mode="ttc";S.type="ndf";$("adresse").value="";$("reglement").selectedIndex=0;S.lines=[{d:"Repas complet (menu)",q:2,p:"",t:10}];
   $("client").value="";$("societe").value="";$("motif").value="Perte de la facture originale";$("dnote").value=today();$("drepas").value=today();$("couverts").value=2;
   renderForm();draw()}
 
@@ -200,7 +204,17 @@ function calc(){
   return{rows:rows,det:det,total:r2(tot)};
 }
 
+function applyType(){
+  var f=S.type==="facture";
+  document.querySelectorAll("#type button").forEach(function(b){b.classList.toggle("on",b.dataset.ty===S.type)});
+  document.querySelectorAll("[data-for]").forEach(function(e){e.style.display=(e.dataset.for==="facture"&&!f)?"none":""});
+  $("motif-l").textContent=f?"Objet (facultatif)":"Motif";
+  $("dnote-l").textContent=f?"Date de la facture":"Date de la note";
+  $("drepas-l").textContent=f?"Date de la prestation":"Date du repas";
+  var m=$("motif");if(f&&m.value==="Perte de la facture originale")m.value="";if(!f&&!m.value)m.value="Perte de la facture originale";
+}
 function renderForm(){
+  applyType();
   document.querySelectorAll("#mode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===S.mode)});
   var h="";
   S.lines.forEach(function(l,i){
@@ -219,28 +233,29 @@ function draw(){
   for(var i=0;i<blanks;i++)tr+='<tr class="blank"><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
   var tvaRows=c.det.length?c.det.map(function(d){return'<tr><td>'+String(d.t).replace(".",",")+' %</td><td>'+eur(d.base)+'</td><td>'+eur(d.tva)+'</td></tr>'}).join(""):'<tr><td>—</td><td>—</td><td>—</td></tr>';
   var thTva=c.det.length===1?'TVA<br>'+String(c.det[0].t).replace(".",",")+' %':'TVA';
-  var dn=fr($("dnote").value),dr=fr($("drepas").value);
+  var dn=fr($("dnote").value),dr=fr($("drepas").value),F=S.type==="facture";
   var logo='<div class="logo"><div class="rest">Restaurant<small>Beinheim</small></div><div class="badge">Le 76</div></div>';
   var logo2='<div class="logo"><div class="rest">Restaurant</div><div class="badge">Le 76</div></div>';
   $("sheet-host").innerHTML=
   '<div class="sheet" id="sheet">'+
   '<div class="sh-head">'+logo+'</div>'+
   '<div class="sh-num">'+(S.id?esc(S.id):"")+'</div>'+
-  '<div class="sh-title">Note de frais</div>'+
-  '<div class="sh-sub">(en remplacement d\'une facture égarée)</div>'+
+  '<div class="sh-title">'+(F?"Facture":"Note de frais")+'</div>'+
+  (F?'<div class="sh-sub">&nbsp;</div>':'<div class="sh-sub">(en remplacement d\'une facture égarée)</div>')+
   '<div class="meta"><div class="col">'+
     '<p><b>Client :</b><span>'+esc($("client").value)+'</span></p>'+
     '<p><b>Société :</b><span>'+esc($("societe").value)+'</span></p>'+
-    '<p><b>Motif :</b><span class="plain">'+esc($("motif").value)+'</span></p>'+
+    (F?'<p><b>Adresse :</b><span class="plain" style="white-space:pre-line">'+esc($("adresse").value)+'</span></p>':'')+
+    ((!F||$("motif").value)?'<p><b>'+(F?"Objet :":"Motif :")+'</b><span class="plain">'+esc($("motif").value)+'</span></p>':'')+
   '</div><div class="col">'+
-    '<p><b>Date de la note :</b><span>'+dn+'</span></p>'+
-    '<p><b>Date du repas :</b><span>'+dr+'</span></p>'+
-    '<p><b>Nombre de couverts :</b><span>'+esc($("couverts").value)+'</span></p>'+
+    '<p><b>'+(F?"Date de la facture :":"Date de la note :")+'</b><span>'+dn+'</span></p>'+
+    '<p><b>'+(F?"Date de la prestation :":"Date du repas :")+'</b><span>'+dr+'</span></p>'+
+    ($("couverts").value?'<p><b>Nombre de couverts :</b><span>'+esc($("couverts").value)+'</span></p>':'')+
   '</div></div>'+
   '<table class="t"><thead><tr><th style="width:32%">Désignation</th><th>Qté</th><th>PU HT</th><th>Montant HT</th><th>'+thTva+'</th><th>Montant TTC</th></tr></thead><tbody>'+tr+'</tbody></table>'+
   '<div class="bot"><table class="tva"><tr><th colspan="3">Détail TVA</th></tr><tr class="h"><td>Taux</td><td>Base HT</td><td>Montant TVA</td></tr>'+tvaRows+'</table>'+
   '<div class="total"><div class="l">Total TTC</div><div class="v">'+eur(c.total)+'</div></div></div>'+
-  '<div class="mention">Cette note de frais tient lieu de justificatif en remplacement<br>de la facture perdue par le client.</div>'+
+  (F?'<div class="mention">Règlement : '+esc($("reglement").value)+'.'+($("societe").value&&/^À régler|^Paiement/.test($("reglement").value)?'<br><small style="font-size:12.5px">En cas de retard de paiement : pénalités égales à 3 fois le taux d\'intérêt légal et indemnité forfaitaire de recouvrement de 40 €.</small>':'')+'<br>Merci de votre confiance.</div>':'<div class="mention">Cette note de frais tient lieu de justificatif en remplacement<br>de la facture perdue par le client.</div>')+
   '<div class="sh-foot"><div class="id">'+logo2+'<br>76, rue Principale<br>67930 Beinheim<br>Tél. : 03 88 86 31 87<br>Siret : 817 863 112 00013</div>'+
   '<div class="sig"><b>Fait à Beinheim, le '+dn+'</b><br><span style="font-size:14px">Cachet et signature</span><div class="stamp">Restaurant<br>Le 76</div></div></div>'+
   '</div>';
@@ -248,26 +263,28 @@ function draw(){
 
 function renderHist(){
   var a=load();
-  if(!a.length){$("hist").innerHTML='<li class="empty">Aucune note enregistrée pour l\'instant.</li>';return}
+  if(!a.length){$("hist").innerHTML='<li class="empty">Aucun document enregistré pour l\'instant.</li>';return}
   $("hist").innerHTML=a.slice().reverse().map(function(n){
-    return'<li><div class="t"><b>'+esc(n.client||"Sans nom")+'</b><span>'+esc(n.id)+' · repas du '+fr(n.drepas)+' · '+eur(n.total)+(n.auteur?' · '+esc(n.auteur):'')+'</span></div>'+
+    return'<li><div class="t"><b>'+(n.type==="facture"?"Facture · ":"Note de frais · ")+esc(n.client||"Sans nom")+'</b><span>'+esc(n.id)+' · repas du '+fr(n.drepas)+' · '+eur(n.total)+(n.auteur?' · '+esc(n.auteur):'')+'</span></div>'+
     '<button class="btn ghost sm" data-open="'+esc(n.id)+'">Ouvrir</button>'+(MOI.admin?'<button class="btn ghost sm danger" data-rm="'+esc(n.id)+'">×</button>':'')+'</li>'}).join("");
 }
 
 $("add").onclick=function(){S.lines.push({d:"",q:1,p:"",t:10});renderForm();draw()};
 $("new").onclick=blank;
+$("reglement").addEventListener("change",draw);
+$("type").onclick=function(e){var b=e.target.closest("button");if(!b)return;S.type=b.dataset.ty;applyType();draw()};
 $("mode").onclick=function(e){var b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;renderForm();draw()};
 $("lines").addEventListener("input",function(e){
   var t=e.target,i=t.dataset.i;if(i==null)return;
   S.lines[i][t.dataset.k]=t.value;if(i==="0"&&t.dataset.k==="q")S.sync=false;draw()});
 $("lines").addEventListener("change",function(e){var t=e.target;if(t.dataset.k==="t"){S.lines[t.dataset.i].t=t.value;draw()}});
 $("lines").addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;S.lines.splice(+b.dataset.del,1);if(!S.lines.length)S.lines.push({d:"",q:1,p:"",t:10});renderForm();draw()});
-["client","societe","motif","dnote","drepas"].forEach(function(i){$(i).addEventListener("input",draw)});
+["client","societe","motif","dnote","drepas","adresse"].forEach(function(i){$(i).addEventListener("input",draw)});
 $("couverts").addEventListener("input",function(){
   if(S.sync&&S.lines[0]){S.lines[0].q=$("couverts").value||0;renderForm()}draw()});
 $("save").onclick=function(){
   var c=calc(),b=$("save");
-  var n={client:$("client").value,societe:$("societe").value,motif:$("motif").value,dnote:$("dnote").value,drepas:$("drepas").value,couverts:$("couverts").value,mode:S.mode,lines:S.lines,total:c.total};
+  var n={type:S.type,adresse:$("adresse").value,reglement:$("reglement").value,client:$("client").value,societe:$("societe").value,motif:$("motif").value,dnote:$("dnote").value,drepas:$("drepas").value,couverts:$("couverts").value,mode:S.mode,lines:S.lines,total:c.total};
   b.disabled=true;
   post("enregistrer",{id:S.id||"",note:n}).then(function(d){S.id=d.id;NOTES=d.notes;renderHist();draw();b.textContent="Enregistrée ✓"})
   .catch(function(e){b.textContent=e.status===401?"Reconnecte-toi":"Échec : "+e.message})
@@ -276,7 +293,7 @@ $("print").onclick=function(){try{window.print()}catch(e){}};
 $("hist").addEventListener("click",function(e){
   var o=e.target.closest("[data-open]"),r=e.target.closest("[data-rm]"),a=load();
   if(o){var n=a.filter(function(x){return x.id===o.dataset.open})[0];if(!n)return;
-    S.id=n.id;S.mode=n.mode||"ttc";S.lines=n.lines;S.sync=false;
+    S.id=n.id;S.mode=n.mode||"ttc";S.type=n.type||"ndf";S.lines=n.lines;S.sync=false;$("adresse").value=n.adresse||"";var rg=$("reglement");rg.value=n.reglement||rg.options[0].value;
     $("client").value=n.client;$("societe").value=n.societe;$("motif").value=n.motif;$("dnote").value=n.dnote;$("drepas").value=n.drepas;$("couverts").value=n.couverts;
     renderForm();draw();window.scrollTo({top:0,behavior:"smooth"})}
   if(r){if(r.dataset.armed!=="1"){r.dataset.armed="1";r.textContent="Supprimer ?";return}
