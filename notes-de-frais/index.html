@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes de frais · Le 76</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Appli de notes de frais d'un restaurant : on remplit le client, la date du repas, le nombre de couverts et les lignes, la TVA est calculée toute seule et la note de frais s'affiche en direct sur une feuille rouge et crème prête à imprimer. Elle remplace une facture égarée. Les notes sont gardées dans une liste pour les retrouver. Ressemble à un générateur de factures ou de devis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--red:#b0121b;--red2:#7d0a10;--blue:#0071e3;--cream:#fbeee3}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:#38383a;--blue:#2997ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{max-width:1280px;margin:0 auto;padding:28px 24px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:28px;letter-spacing:-.02em;font-weight:700}
+header.top p{margin:2px 0 0;color:var(--mute)}
+.btn{appearance:none;border:0;border-radius:980px;padding:10px 18px;font:600 14px Inter,sans-serif;cursor:pointer;background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.danger{color:#ff3b30}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 24px 60px;display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:18px;padding:18px 18px 8px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
+label{display:block;font-size:12px;color:var(--mute);margin:0 0 4px}
+.f{margin-bottom:12px}
+input,select{width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:10px 12px;font:16px Inter,sans-serif;min-width:0}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);padding:7px;border-radius:8px;font:600 13px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.line{border-top:1px solid var(--line);padding:12px 0}
+.line:first-of-type{border-top:0}
+.line .row{display:grid;grid-template-columns:70px 1fr 90px;gap:8px;margin-top:8px}
+.line .x{float:right;background:none;border:0;color:#ff3b30;font-size:13px;cursor:pointer;padding:0}
+.hist{padding:0;margin:0;list-style:none}
+.hist li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist .t{flex:1;min-width:0}
+.hist .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .t span{color:var(--mute);font-size:12.5px}
+.empty{color:var(--mute);padding:6px 0 14px}
+.prevcol{position:sticky;top:12px}
+@media (max-width:900px){.prevcol{position:static}}
+.bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;flex-wrap:wrap}
+.login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
+.login form{background:var(--card);border-radius:20px;padding:26px;width:min(380px,100%);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.login h2{margin:0 0 6px;font-size:24px}.login p{color:var(--mute);margin:0 0 14px}.login .err{color:#ff3b30}
+.login .btn{width:100%;margin-top:6px}
+.hint{color:var(--mute);font-size:12.5px;margin:8px 4px 0;text-align:right}
+</style>
+<header class="top">
+  <div><h1><a href="/admin/" style="color:var(--blue);text-decoration:none;font-weight:500;font-size:16px;display:block;margin-bottom:2px">‹ Le 76</a>Notes de frais</h1><p>Restaurant Le 76 · en remplacement d'une facture égarée</p></div>
+  <button class="btn ghost" id="new">Nouvelle note</button>
+</header>
+<main class="wrap">
+  <section>
+    <div class="card">
+      <h2>Le repas</h2>
+      <div class="f"><label for="client">Client</label><input id="client" placeholder="Nom du client" autocomplete="off"></div>
+      <div class="f"><label for="societe">Société (facultatif)</label><input id="societe" autocomplete="off"></div>
+      <div class="f"><label for="motif">Motif</label><input id="motif" value="Perte de la facture originale"></div>
+      <div class="r2">
+        <div class="f"><label for="dnote">Date de la note</label><input id="dnote" type="date"></div>
+        <div class="f"><label for="drepas">Date du repas</label><input id="drepas" type="date"></div>
+      </div>
+      <div class="f"><label for="couverts">Nombre de couverts</label><input id="couverts" type="number" min="1" inputmode="numeric" value="2"></div>
+    </div>
+    <div class="card">
+      <h2>Lignes</h2>
+      <div class="seg" id="mode"><button data-m="ttc" class="on">Prix saisis TTC</button><button data-m="ht">Prix saisis HT</button></div>
+      <div id="lines"></div>
+      <div style="padding:6px 0 14px"><button class="btn ghost sm" id="add">+ Ajouter une ligne</button></div>
+    </div>
+    <div class="card">
+      <h2>Notes enregistrées (toute l'équipe)</h2>
+      <ul class="hist" id="hist"></ul>
+    </div>
+  </section>
+  <section class="prevcol">
+    <div class="bar"><button class="btn ghost" id="save">Enregistrer</button><button class="btn" id="print">Imprimer / PDF</button></div>
+    <div id="sheet-host"></div>
+    <p class="hint">Pour imprimer ou faire un PDF : Cmd+P (Ctrl+P sur PC), seule la note s'imprime.</p>
+  </section>
+</main>
+
+<style>
+.sheet{--r:#b0121b;--r2:#7d0a10;background:#fff;color:#1a1a1a;border:3px solid var(--r);outline:1px solid var(--r);outline-offset:-9px;padding:26px 28px 24px;font-family:"Playfair Display",Georgia,serif;font-style:italic;position:relative;aspect-ratio:auto}
+.sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .rest{font-weight:700;font-size:30px;line-height:.95;color:#111;font-style:italic}
+.logo .rest small{display:block;font-size:20px;font-weight:600}
+.badge{background:linear-gradient(#d3202a,#9c0f17);color:#fff;font-weight:700;font-size:30px;padding:4px 14px 6px;border-radius:12px;transform:skew(-4deg);box-shadow:0 2px 5px rgba(0,0,0,.25);white-space:nowrap}
+.sh-title{font-size:60px;font-weight:700;color:var(--r2);line-height:1;margin:14px 0 2px;letter-spacing:-.01em}
+.sh-sub{font-size:16px;display:flex;align-items:center;gap:12px;color:#222}
+.sh-sub:before,.sh-sub:after{content:"";height:2px;background:var(--r);flex:1}
+.sh-num{position:absolute;right:30px;top:112px;font:600 11px Inter,sans-serif;color:var(--r2);font-style:normal;letter-spacing:.04em}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin:18px 0 16px}
+.meta .col:first-child{border-right:2px solid var(--r);padding-right:16px}
+.meta p{margin:0 0 7px;font-size:17px;display:flex;gap:8px;align-items:baseline}
+.meta p b{font-style:normal;font-weight:600;white-space:nowrap}
+.meta p span{flex:1;border-bottom:1px dotted #777;min-height:1.2em;font-size:20px;padding-left:4px}
+.meta p span.plain{border-bottom:0;font-size:17px}
+table.t{width:100%;border-collapse:separate;border-spacing:0;border:1.5px solid var(--r);border-radius:12px;overflow:hidden;font-size:16px}
+.t th{background:linear-gradient(#a50f18,#7d0a10);color:#fff;font-weight:600;padding:9px 6px;font-size:15px;border-right:1px solid rgba(255,255,255,.55)}
+.t th:last-child{border-right:0}
+.t td{border-top:1px solid var(--r);border-right:1px solid var(--r);padding:8px 8px;height:44px;text-align:right;font-size:18px;white-space:nowrap}
+.t td:last-child{border-right:0}
+.t td:first-child{text-align:left;white-space:normal;font-size:17px}
+.t td.q{text-align:center}
+.t tr.blank td{height:36px}
+.bot{display:flex;gap:18px;margin-top:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+table.tva{border:1.5px solid var(--r);border-radius:10px;overflow:hidden;border-collapse:separate;border-spacing:0;font-size:14px;min-width:290px}
+.tva th{background:linear-gradient(#a50f18,#7d0a10);color:#fff;text-align:center;padding:4px;font-size:15px}
+.tva td{text-align:center;padding:4px 8px;background:var(--cream);border-top:1px solid var(--r);font-size:15px}
+.tva td+td{border-left:1px solid var(--r)}
+.tva .h td{background:var(--cream);font-weight:600;border-top:0;font-size:13px}
+.total{display:flex;border:1.5px solid var(--r);border-radius:10px;overflow:hidden;min-width:320px;flex:1;max-width:420px;margin-left:auto}
+.total .l{background:linear-gradient(#a50f18,#7d0a10);color:#fff;font-weight:700;font-size:25px;padding:10px 16px;font-style:normal;font-family:Inter,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.total .v{background:var(--cream);flex:1;text-align:center;font-weight:700;font-size:32px;padding:6px 10px}
+.mention{text-align:center;margin:16px 0 12px;font-size:16.5px;line-height:1.35}
+.sh-foot{border-top:2px solid var(--r);padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.id{border:1.5px solid var(--r);border-radius:12px;padding:10px 14px;text-align:center;font-size:14px;line-height:1.5;align-self:start}
+.id .logo{justify-content:center}
+.id .rest{font-size:22px}.id .badge{font-size:20px;padding:2px 9px 4px}
+.sig{font-size:15px;text-align:center;position:relative;min-height:130px}
+.sig b{font-weight:500}
+.stamp{position:absolute;right:0;bottom:-4px;border:3px solid var(--r);border-radius:8px;padding:6px 14px;color:var(--r);font-weight:700;font-size:25px;line-height:1.05;transform:rotate(-7deg);text-align:center;opacity:.85;font-style:italic}
+@media (max-width:640px){.sheet{padding:16px 14px}.sh-title{font-size:40px}.logo .rest{font-size:20px}.logo .rest small{font-size:14px}.badge{font-size:20px}.t td{font-size:14px;padding:6px 3px}.t th{font-size:11px}.meta{grid-template-columns:1fr}.meta .col:first-child{border-right:0;padding:0}.sh-num{position:static;margin:4px 0}.total .l{font-size:18px}.total .v{font-size:22px}.total,.tva{min-width:0;width:100%}}
+@media print{
+  @page{size:A4;margin:10mm}
+  html,body{background:#fff!important}
+  header.top,section:first-child,.bar,.hint{display:none!important}
+  .wrap{display:block;padding:0;max-width:none}
+  .prevcol{position:static}
+  .sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid;outline-offset:-9px}
+  .t th,.tva th,.total .l,.badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+
+<script>
+(function(){
+var API="/api/notes-de-frais.php",NOTES=[],MOI={nom:"",admin:false};
+var TVA=[10,20,5.5];
+var S={mode:"ttc",lines:[],id:null,sync:true};
+var $=function(i){return document.getElementById(i)};
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fr(d){if(!d)return "";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function r2(x){return Math.round((x+1e-9)*100)/100}
+function eur(x){return r2(x).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/ /g," ")+" €"}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function num(v){var n=parseFloat(String(v).replace(",","."));return isNaN(n)?0:n}
+function load(){return NOTES}
+function post(action,data){return fetch(API,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:action},data||{}))}).then(function(r){return r.json().catch(function(){return{ok:false,erreur:"Réponse illisible"}}).then(function(d){if(!d.ok){var e=new Error(d.erreur||("Erreur "+r.status));e.status=r.status;throw e}return d})})}
+function login(msg){
+  var v=document.createElement("div");v.className="login";
+  v.innerHTML='<form><h2>Notes de frais</h2><p>Mêmes identifiants que le portail et les réservations.</p>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+
+  '<div class="f"><label>Identifiant</label><input name="identifiant" required autocapitalize="none" autocomplete="username"></div>'+
+  '<div class="f"><label>Mot de passe</label><input name="mdp" type="password" required autocomplete="current-password"></div>'+
+  '<button class="btn" type="submit">Se connecter</button></form>';
+  document.body.appendChild(v);
+  v.querySelector("form").onsubmit=function(ev){ev.preventDefault();var f=ev.target,b=f.querySelector("button");b.disabled=true;
+    fetch("/api/equipe.php",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"connexion",identifiant:f.identifiant.value.trim(),mdp:f.mdp.value})})
+    .then(function(r){return r.json()}).then(function(d){if(!d.ok)throw new Error(d.erreur||"Identifiants refusés.");location.reload()})
+    .catch(function(e){b.disabled=false;var p=f.querySelector(".err");if(!p){p=document.createElement("p");p.className="err";f.insertBefore(p,f.querySelector(".f"))}p.textContent=e.message})};
+}
+
+function blank(){S.id=null;S.sync=true;S.mode="ttc";S.lines=[{d:"Repas complet (menu)",q:2,p:"",t:10}];
+  $("client").value="";$("societe").value="";$("motif").value="Perte de la facture originale";$("dnote").value=today();$("drepas").value=today();$("couverts").value=2;
+  renderForm();draw()}
+
+function calc(){
+  var groups={},rows=[];
+  S.lines.forEach(function(l){
+    var q=num(l.q),p=num(l.p),t=num(l.t)/100;
+    if(!l.d&&!p)return;
+    var ttc,ht;
+    if(S.mode==="ttc"){ttc=q*p;ht=ttc/(1+t)}else{ht=q*p;ttc=ht*(1+t)}
+    var g=groups[l.t]=groups[l.t]||{t:num(l.t),ht:0,ttc:0};
+    g.ht+=ht;g.ttc+=ttc;
+    rows.push({d:l.d,q:q,t:num(l.t),pu:q?ht/q:0,ht:ht,ttc:ttc});
+  });
+  var tot=0,det=[];
+  Object.keys(groups).forEach(function(k){
+    var g=groups[k],base,tva,ttc;
+    if(S.mode==="ttc"){ttc=r2(g.ttc);base=r2(g.ttc/(1+g.t/100));tva=r2(ttc-base)}
+    else{base=r2(g.ht);tva=r2(base*g.t/100);ttc=r2(base+tva)}
+    det.push({t:g.t,base:base,tva:tva,ttc:ttc});tot+=ttc;
+  });
+  det.sort(function(a,b){return a.t-b.t});
+  return{rows:rows,det:det,total:r2(tot)};
+}
+
+function renderForm(){
+  document.querySelectorAll("#mode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===S.mode)});
+  var h="";
+  S.lines.forEach(function(l,i){
+    h+='<div class="line"><button class="x" data-del="'+i+'">Supprimer</button>'+
+    '<label>Désignation</label><input data-i="'+i+'" data-k="d" value="'+esc(l.d)+'" placeholder="Repas complet (menu)">'+
+    '<div class="row"><div><label>Qté</label><input data-i="'+i+'" data-k="q" inputmode="decimal" value="'+esc(l.q)+'"></div>'+
+    '<div><label>Prix unitaire '+(S.mode==="ttc"?"TTC":"HT")+' (€)</label><input data-i="'+i+'" data-k="p" inputmode="decimal" value="'+esc(l.p)+'" placeholder="0,00"></div>'+
+    '<div><label>TVA</label><select data-i="'+i+'" data-k="t">'+TVA.map(function(t){return'<option value="'+t+'"'+(num(l.t)===t?" selected":"")+'>'+String(t).replace(".",",")+' %</option>'}).join("")+'</select></div></div></div>';
+  });
+  $("lines").innerHTML=h;
+}
+
+function draw(){
+  var c=calc(),blanks=Math.max(0,4-c.rows.length);
+  var tr=c.rows.map(function(r){return'<tr><td>'+esc(r.d)+'</td><td class="q">'+String(r.q).replace(".",",")+'</td><td>'+eur(r.pu)+'</td><td>'+eur(r.ht)+'</td><td>'+eur(r.ttc-r.ht)+'</td><td>'+eur(r.ttc)+'</td></tr>'}).join("");
+  for(var i=0;i<blanks;i++)tr+='<tr class="blank"><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+  var tvaRows=c.det.length?c.det.map(function(d){return'<tr><td>'+String(d.t).replace(".",",")+' %</td><td>'+eur(d.base)+'</td><td>'+eur(d.tva)+'</td></tr>'}).join(""):'<tr><td>—</td><td>—</td><td>—</td></tr>';
+  var thTva=c.det.length===1?'TVA<br>'+String(c.det[0].t).replace(".",",")+' %':'TVA';
+  var dn=fr($("dnote").value),dr=fr($("drepas").value);
+  var logo='<div class="logo"><div class="rest">Restaurant<small>Beinheim</small></div><div class="badge">Le 76</div></div>';
+  var logo2='<div class="logo"><div class="rest">Restaurant</div><div class="badge">Le 76</div></div>';
+  $("sheet-host").innerHTML=
+  '<div class="sheet" id="sheet">'+
+  '<div class="sh-head">'+logo+'</div>'+
+  '<div class="sh-num">'+(S.id?esc(S.id):"")+'</div>'+
+  '<div class="sh-title">Note de frais</div>'+
+  '<div class="sh-sub">(en remplacement d\'une facture égarée)</div>'+
+  '<div class="meta"><div class="col">'+
+    '<p><b>Client :</b><span>'+esc($("client").value)+'</span></p>'+
+    '<p><b>Société :</b><span>'+esc($("societe").value)+'</span></p>'+
+    '<p><b>Motif :</b><span class="plain">'+esc($("motif").value)+'</span></p>'+
+  '</div><div class="col">'+
+    '<p><b>Date de la note :</b><span>'+dn+'</span></p>'+
+    '<p><b>Date du repas :</b><span>'+dr+'</span></p>'+
+    '<p><b>Nombre de couverts :</b><span>'+esc($("couverts").value)+'</span></p>'+
+  '</div></div>'+
+  '<table class="t"><thead><tr><th style="width:32%">Désignation</th><th>Qté</th><th>PU HT</th><th>Montant HT</th><th>'+thTva+'</th><th>Montant TTC</th></tr></thead><tbody>'+tr+'</tbody></table>'+
+  '<div class="bot"><table class="tva"><tr><th colspan="3">Détail TVA</th></tr><tr class="h"><td>Taux</td><td>Base HT</td><td>Montant TVA</td></tr>'+tvaRows+'</table>'+
+  '<div class="total"><div class="l">Total TTC</div><div class="v">'+eur(c.total)+'</div></div></div>'+
+  '<div class="mention">Cette note de frais tient lieu de justificatif en remplacement<br>de la facture perdue par le client.</div>'+
+  '<div class="sh-foot"><div class="id">'+logo2+'<br>76, rue Principale<br>67930 Beinheim<br>Tél. : 03 88 86 31 87<br>Siret : 817 863 112 00013</div>'+
+  '<div class="sig"><b>Fait à Beinheim, le '+dn+'</b><br><span style="font-size:14px">Cachet et signature</span><div class="stamp">Restaurant<br>Le 76</div></div></div>'+
+  '</div>';
+}
+
+function renderHist(){
+  var a=load();
+  if(!a.length){$("hist").innerHTML='<li class="empty">Aucune note enregistrée pour l\'instant.</li>';return}
+  $("hist").innerHTML=a.slice().reverse().map(function(n){
+    return'<li><div class="t"><b>'+esc(n.client||"Sans nom")+'</b><span>'+esc(n.id)+' · repas du '+fr(n.drepas)+' · '+eur(n.total)+(n.auteur?' · '+esc(n.auteur):'')+'</span></div>'+
+    '<button class="btn ghost sm" data-open="'+esc(n.id)+'">Ouvrir</button>'+(MOI.admin?'<button class="btn ghost sm danger" data-rm="'+esc(n.id)+'">×</button>':'')+'</li>'}).join("");
+}
+
+$("add").onclick=function(){S.lines.push({d:"",q:1,p:"",t:10});renderForm();draw()};
+$("new").onclick=blank;
+$("mode").onclick=function(e){var b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;renderForm();draw()};
+$("lines").addEventListener("input",function(e){
+  var t=e.target,i=t.dataset.i;if(i==null)return;
+  S.lines[i][t.dataset.k]=t.value;if(i==="0"&&t.dataset.k==="q")S.sync=false;draw()});
+$("lines").addEventListener("change",function(e){var t=e.target;if(t.dataset.k==="t"){S.lines[t.dataset.i].t=t.value;draw()}});
+$("lines").addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;S.lines.splice(+b.dataset.del,1);if(!S.lines.length)S.lines.push({d:"",q:1,p:"",t:10});renderForm();draw()});
+["client","societe","motif","dnote","drepas"].forEach(function(i){$(i).addEventListener("input",draw)});
+$("couverts").addEventListener("input",function(){
+  if(S.sync&&S.lines[0]){S.lines[0].q=$("couverts").value||0;renderForm()}draw()});
+$("save").onclick=function(){
+  var c=calc(),b=$("save");
+  var n={client:$("client").value,societe:$("societe").value,motif:$("motif").value,dnote:$("dnote").value,drepas:$("drepas").value,couverts:$("couverts").value,mode:S.mode,lines:S.lines,total:c.total};
+  b.disabled=true;
+  post("enregistrer",{id:S.id||"",note:n}).then(function(d){S.id=d.id;NOTES=d.notes;renderHist();draw();b.textContent="Enregistrée ✓"})
+  .catch(function(e){b.textContent=e.status===401?"Reconnecte-toi":"Échec : "+e.message})
+  .then(function(){b.disabled=false;setTimeout(function(){b.textContent="Enregistrer"},2200)})};
+$("print").onclick=function(){try{window.print()}catch(e){}};
+$("hist").addEventListener("click",function(e){
+  var o=e.target.closest("[data-open]"),r=e.target.closest("[data-rm]"),a=load();
+  if(o){var n=a.filter(function(x){return x.id===o.dataset.open})[0];if(!n)return;
+    S.id=n.id;S.mode=n.mode||"ttc";S.lines=n.lines;S.sync=false;
+    $("client").value=n.client;$("societe").value=n.societe;$("motif").value=n.motif;$("dnote").value=n.dnote;$("drepas").value=n.drepas;$("couverts").value=n.couverts;
+    renderForm();draw();window.scrollTo({top:0,behavior:"smooth"})}
+  if(r){if(r.dataset.armed!=="1"){r.dataset.armed="1";r.textContent="Supprimer ?";return}
+    post("supprimer",{id:r.dataset.rm}).then(function(d){NOTES=d.notes;renderHist()}).catch(function(e){r.textContent=e.message})}
+});
+blank();
+post("charger").then(function(d){MOI=d.moi;NOTES=d.notes;renderHist()}).catch(function(e){if(e.status===401)login();else{$("hist").innerHTML='<li class="empty">Connexion au serveur impossible.</li>'}});
+})();
+</script>
+</body>
+</html>
