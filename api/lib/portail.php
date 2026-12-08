@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/club.php';
+require_once __DIR__ . '/stats.php';
 
 function portail_resume(array $moi): array
 {
@@ -19,6 +20,7 @@ function portail_resume(array $moi): array
         'club' => portail_club($auj),
         'pain' => portail_pain($auj),
         'cout' => portail_cout(),
+        'site' => stats_portail(),
         'demo' => defined('DEMO'),
     ];
 }

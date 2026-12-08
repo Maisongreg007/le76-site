@@ -47,6 +47,15 @@ try {
         repondre(['ok' => true] + portail_resume($moi));
     }
 
+    // Audience du site (compteur maison, sans cookie) : écran « Site internet » du portail
+    if ($action === 'stats') {
+        if (empty($moi['admin'])) {
+            erreur('Réservé aux responsables.', 403);
+        }
+        require_once __DIR__ . '/lib/stats.php';
+        repondre(['ok' => true] + stats_detail(max(0, min(400, (int) ($q['jours'] ?? 30)))));
+    }
+
     // Le Club (fidélité et offres par e-mail) : onglet « Club » de l'appli
     if (str_starts_with($action, 'club_')) {
         require __DIR__ . '/lib/club-equipe.php';
