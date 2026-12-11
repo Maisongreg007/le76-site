@@ -43,6 +43,17 @@
   .moi { font-size: .85rem; color: #d8c6ad; background: rgba(255,255,255,.1); border: 0; border-radius: 999px; padding: 6px 12px; }
   .top h1 { font: 700 2.2rem/1.1 var(--display); letter-spacing: -.025em; color: #fff; margin-top: 16px; }
   .top p { margin: 4px 0 0; color: #cbb69a; font-size: 1rem; }
+  .top.camping { background: #1f3a2a; }
+  .top.camping .logo span { color: #8fd19e; }
+
+  /* Choix de l'activité : Le 76 / Camping */
+  .espaces { display: flex; background: rgba(255,255,255,.12); border-radius: 11px; padding: 3px; margin-top: 18px; max-width: 420px; }
+  .espaces button { flex: 1; border: 0; background: none; border-radius: 9px; padding: 9px 8px; font-size: .95rem; font-weight: 500; color: #e9dccb; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .espaces button i { font-style: normal; font-size: 1.05rem; }
+  .espaces button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .camping .espaces button[aria-pressed="true"] { color: #1f3a2a; }
+  .section .commun { color: var(--muted); letter-spacing: .04em; text-transform: none; font-weight: 500; margin-left: 6px; }
+  .vide-jour { background: var(--paper); border: 1px dashed var(--line); border-radius: var(--r); padding: 18px; color: var(--muted); font-size: .92rem; }
 
   main { max-width: 980px; margin: 0 auto; padding: 22px 22px calc(40px + var(--bot)); }
   @media (max-width: 480px) { main { padding: 18px 14px 36px; } .top { padding-left: 16px; padding-right: 16px; } }
@@ -171,34 +182,47 @@ const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const plur = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
 
-/* Outils de gestion. « tous » : toute l'équipe ; sinon réservé aux responsables. */
+/* Outils de gestion. « tous » : toute l'équipe ; sinon réservé aux responsables.
+   « espace » : 'le76' (restaurant), 'camping' (restaurant du camping) ou 'commun' (servent aux deux). */
 const APPLIS = [
-  { nom: 'Réservations', desc: 'Carnet, demandes, soirées', url: BASE + '/equipe/', icone: '/equipe/icone-192.png', tous: true },
-  { nom: 'Le Club', desc: 'Cartes, visites, cadeaux, offres', url: BASE + '/equipe/#club', icone: '/club/icone-192.png?v=2', tous: true },
-  { nom: 'Registre hygiène', desc: 'Températures, ménage, DLC', url: BASE + '/hygiene/', icone: '/hygiene/icone-192.png', tous: true },
-  { nom: 'Pointeuse · Le 76', desc: 'Arrivées et départs', url: BASE + '/personnel/pointeuse.php?site=le76', icone: '/personnel/assets/icons/pointeuse-le76-192.png?v=2', tous: true, lettre: 'P', couleur: '#4a2c1d' },
-  { nom: 'Pointeuse · Camping', desc: 'Arrivées et départs', url: BASE + '/personnel/pointeuse.php?site=camping', icone: '/personnel/assets/icons/pointeuse-camping-192.png?v=2', tous: true, lettre: 'P', couleur: '#2f7a46' },
-  { nom: 'Pain du camping', desc: 'Commandes du jour, encaissement', url: BASE + '/pain/equipe/', icone: '/pain/icone-192.png', tous: true },
-  { nom: 'Camping · livraison', desc: 'Commandes, cuisine, livreurs', url: BASE + '/camping/#equipe', icone: '/camping/icone-192.png', tous: true },
-  { nom: 'Scan des documents', desc: 'Factures, livraisons → Drive', url: BASE + '/scan/', icone: '/scan/icon-192.png', tous: true },
-  { nom: 'Pilotage camping', desc: 'Résultat du jour et de la saison', url: BASE + '/pilotage/', icone: '/pilotage/icone-192.png' },
-  { nom: 'Personnel', desc: 'Planning, heures, coûts, congés', url: BASE + '/personnel/admin.php', icone: '/personnel/assets/icons/admin-192.png?v=2', lettre: 'P', couleur: '#5a4fcf' },
-  { nom: 'Coût matière', desc: 'Fiches, marges, allergènes, factures', url: BASE ? '/demo/cout-matiere/' : '/cout-matiere/', icone: BASE ? '' : '/cout-matiere/icone-192.png', tous: true, lettre: '€', couleur: 'linear-gradient(160deg,#34a0ff,#0a6bd6)' },
-  ...(BASE ? [] : [{ nom: 'Carte du 76', desc: 'Carte de saison, validation, impression', url: '/carte/', icone: '/carte/icone-192.png', tous: true }]),
-  ...(BASE ? [] : [{ nom: 'Factures · Notes de frais', desc: 'Factures et notes de frais à imprimer', url: '/notes-de-frais/', tous: true, lettre: 'NF', couleur: 'linear-gradient(160deg,#c4252d,#7d0a10)' }]),
-  { nom: 'ComptaCaisse', desc: 'Caisse espèces, banque', url: BASE ? '/demo/caisse/' : 'https://comptacaisse.fr', icone: '/demo/caisse/icone-192.png' },
+  { espace: 'le76', nom: 'Réservations', desc: 'Carnet, demandes, soirées', url: BASE + '/equipe/', icone: '/equipe/icone-192.png', tous: true },
+  { espace: 'le76', nom: 'Le Club', desc: 'Cartes, visites, cadeaux, offres', url: BASE + '/equipe/#club', icone: '/club/icone-192.png?v=2', tous: true },
+  { espace: 'le76', nom: 'Registre hygiène', desc: 'Températures, ménage, DLC', url: BASE + '/hygiene/', icone: '/hygiene/icone-192.png', tous: true },
+  { espace: 'le76', nom: 'Pointeuse · Le 76', desc: 'Arrivées et départs', url: BASE + '/personnel/pointeuse.php?site=le76', icone: '/personnel/assets/icons/pointeuse-le76-192.png?v=2', tous: true, lettre: 'P', couleur: '#4a2c1d' },
+  { espace: 'camping', nom: 'Pointeuse · Camping', desc: 'Arrivées et départs', url: BASE + '/personnel/pointeuse.php?site=camping', icone: '/personnel/assets/icons/pointeuse-camping-192.png?v=2', tous: true, lettre: 'P', couleur: '#2f7a46' },
+  { espace: 'camping', nom: 'Pain du camping', desc: 'Commandes du jour, encaissement', url: BASE + '/pain/equipe/', icone: '/pain/icone-192.png', tous: true },
+  { espace: 'camping', nom: 'Camping · livraison', desc: 'Commandes, cuisine, livreurs', url: BASE + '/camping/#equipe', icone: '/camping/icone-192.png', tous: true },
+  { espace: 'commun', nom: 'Scan des documents', desc: 'Factures, livraisons → Drive', url: BASE + '/scan/', icone: '/scan/icon-192.png', tous: true },
+  { espace: 'camping', nom: 'Pilotage camping', desc: 'Résultat du jour et de la saison', url: BASE + '/pilotage/', icone: '/pilotage/icone-192.png' },
+  { espace: 'commun', nom: 'Personnel', desc: 'Planning, heures, coûts, congés', url: BASE + '/personnel/admin.php', icone: '/personnel/assets/icons/admin-192.png?v=2', lettre: 'P', couleur: '#5a4fcf' },
+  { espace: 'commun', nom: 'Coût matière', desc: 'Fiches, marges, allergènes, factures', url: BASE ? '/demo/cout-matiere/' : '/cout-matiere/', icone: BASE ? '' : '/cout-matiere/icone-192.png', tous: true, lettre: '€', couleur: 'linear-gradient(160deg,#34a0ff,#0a6bd6)' },
+  ...(BASE ? [] : [{ espace: 'le76', nom: 'Carte du 76', desc: 'Carte de saison, validation, impression', url: '/carte/', icone: '/carte/icone-192.png', tous: true }]),
+  ...(BASE ? [] : [{ espace: 'le76', nom: 'Factures · Notes de frais', desc: 'Factures et notes de frais à imprimer', url: '/notes-de-frais/', tous: true, lettre: 'NF', couleur: 'linear-gradient(160deg,#c4252d,#7d0a10)' }]),
+  { espace: 'le76', nom: 'ComptaCaisse', desc: 'Caisse espèces, banque', url: BASE ? '/demo/caisse/' : 'https://comptacaisse.fr', icone: '/demo/caisse/icone-192.png' },
 ];
 
 /* Pages que voient les clients. */
 const CLIENTS = [
-  { nom: 'Réserver une table', chemin: '/reserver/', icone: '/equipe/icone-192.png', desc: 'Demande de réservation en ligne (FR / DE)' },
-  { nom: 'Le Club', chemin: '/club/', qr: '/club/?t=1', icone: '/club/icone-192.png?v=2', desc: 'Carte de fidélité, QR des tables' },
-  { nom: 'Pain du camping', chemin: '/pain/', icone: '/pain/icone-192.png', desc: 'Précommande des campeurs' },
-  { nom: 'Commander au camping', chemin: '/camping/', icone: '/camping/icone-192.png', desc: 'Commande depuis le mobil-home, livraison en golfette' },
-  { nom: 'Livreurs du camping', chemin: '/camping/livreur/', icone: '/camping/icone-192.png', desc: 'Connexion des livreurs (prénom + code)' },
-  { nom: 'La carte imprimable', chemin: '/carte/#carte', icone: '/carte/icone-192.png', desc: 'Carte publiée, toutes les pages (FR / DE)' },
-  { nom: 'Site du 76', chemin: '/', lettre: '76', couleur: '#2b1d16', desc: 'La carte, les soirées, les horaires' },
+  { espace: 'le76', nom: 'Réserver une table', chemin: '/reserver/', icone: '/equipe/icone-192.png', desc: 'Demande de réservation en ligne (FR / DE)' },
+  { espace: 'le76', nom: 'Le Club', chemin: '/club/', qr: '/club/?t=1', icone: '/club/icone-192.png?v=2', desc: 'Carte de fidélité, QR des tables' },
+  { espace: 'camping', nom: 'Pain du camping', chemin: '/pain/', icone: '/pain/icone-192.png', desc: 'Précommande des campeurs' },
+  { espace: 'camping', nom: 'Commander au camping', chemin: '/camping/', icone: '/camping/icone-192.png', desc: 'Commande depuis le mobil-home, livraison en golfette' },
+  { espace: 'camping', nom: 'Livreurs du camping', chemin: '/camping/livreur/', icone: '/camping/icone-192.png', desc: 'Connexion des livreurs (prénom + code)' },
+  { espace: 'le76', nom: 'La carte imprimable', chemin: '/carte/#carte', icone: '/carte/icone-192.png', desc: 'Carte publiée, toutes les pages (FR / DE)' },
+  { espace: 'le76', nom: 'Site du 76', chemin: '/', lettre: '76', couleur: '#2b1d16', desc: 'La carte, les soirées, les horaires' },
 ];
+
+const appli = nom => APPLIS.find(a => a.nom === nom);
+
+/* Activité affichée : Le 76 ou Camping (gardée sur cet appareil). */
+const ESPACES = {
+  le76: { nom: 'Le 76', emoji: '🍽️', titre: 'Le <span>76</span>', sous: 'Restaurant · Beinheim', vide: 'Rien de prévu aujourd’hui.' },
+  camping: { nom: 'Camping', emoji: '⛺', titre: 'Camping <span>76</span>', sous: 'Restaurant du camping · saisonnier', vide: 'Hors saison : pas de commande en cours.' },
+};
+let espace = 'le76';
+try { espace = location.hash === '#camping' ? 'camping' : location.hash === '#le76' ? 'le76' : (localStorage.getItem('portail-espace') || 'le76'); } catch {}
+if (!ESPACES[espace]) espace = 'le76';
+let derniereReponse = null;
 
 function icone(a, cls = '') {
   const repli = `<span class="ico ${cls}" style="background:${a.couleur || '#c98a3a'}">${esc(a.lettre || a.nom[0])}</span>`;
@@ -238,21 +262,61 @@ function ecranConnexion() {
 async function afficher(silencieux) {
   const d = await api('portail');
   if (!d.ok) { if (d.statut === 401) return ecranConnexion(); if (!silencieux) root.innerHTML = `<div class="loading">${esc(d.erreur)}</div>`; return; }
+  derniereReponse = d; dessiner(d);
+}
+
+function changerEspace(e) {
+  if (!ESPACES[e] || e === espace) return;
+  espace = e;
+  try { localStorage.setItem('portail-espace', e); } catch {}
+  history.replaceState(null, '', location.pathname + '#' + e);
+  if (derniereReponse) { dessiner(derniereReponse); window.scrollTo(0, 0); }
+}
+
+function dessiner(d) {
+  const E = ESPACES[espace], cmp = espace === 'camping';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cmp ? '#1f3a2a' : '#2b1d16');
   const admin = d.moi.admin, x = new Date();
   const h = x.getHours(), salut = h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour';
   const date = `${JOURS[x.getDay()]} ${x.getDate() === 1 ? '1er' : x.getDate()} ${MOIS[x.getMonth()]}`;
   const r = d.resa, c = d.club, p = d.pain, cm = d.cout;
-  const applis = APPLIS.filter(a => a.tous || admin);
+  const visibles = APPLIS.filter(a => a.tous || admin);
+  const applis = visibles.filter(a => a.espace === espace), communes = visibles.filter(a => a.espace === 'commun');
+  const clients = CLIENTS.map((cl, i) => ({ ...cl, i })).filter(cl => cl.espace === espace);
+  const tuile = a => `<a class="appli" href="${esc(a.url)}">${icone(a)}<div><b>${esc(a.nom)}</b><small>${esc(a.desc)}</small></div>${a.tous ? '' : '<span class="resp">Responsable</span>'}</a>`;
+  const jour = cmp ? cartesCamping(p) : cartesLe76(d, r, c, cm, admin);
   root.innerHTML = `
-    <header class="top"><div class="top-in">
-      <div class="top-row"><div class="logo">Le <span>76</span></div><button class="moi" id="deco">${esc(d.moi.nom)}${admin ? ' · responsable' : ''}</button></div>
-      <h1>${salut} ${esc(d.moi.nom)}</h1><p>${date[0].toUpperCase() + date.slice(1)}</p>
+    <header class="top${cmp ? ' camping' : ''}"><div class="top-in">
+      <div class="top-row"><div class="logo">${E.titre}</div><button class="moi" id="deco">${esc(d.moi.nom)}${admin ? ' · responsable' : ''}</button></div>
+      <h1>${salut} ${esc(d.moi.nom)}</h1><p>${date[0].toUpperCase() + date.slice(1)} · ${E.sous}</p>
+      <div class="espaces" role="group" aria-label="Activité">${Object.entries(ESPACES).map(([k, x]) => `<button data-espace="${k}" aria-pressed="${k === espace}"><i>${x.emoji}</i>${x.nom}</button>`).join('')}</div>
     </div></header>
     <main>
-      <div class="section">Aujourd’hui</div>
-      <div class="jour">
+      <div class="section">Aujourd’hui · ${esc(E.nom)}</div>
+      <div class="jour">${jour.trim() ? jour : `<div class="vide-jour">${esc(E.vide)}</div>`}</div>
+
+      <div class="section">Gestion · ${esc(E.nom)}</div>
+      <div class="applis">${applis.map(tuile).join('')}</div>
+
+      ${communes.length ? `<div class="section">Commun<span class="commun">· Le 76 et camping</span></div>
+      <div class="applis">${communes.map(tuile).join('')}</div>` : ''}
+
+      <div class="section">Côté clients · ${esc(E.nom)}</div>
+      <div class="group">${clients.map(cl => `<div class="row">${icone(cl)}
+        <div class="grow"><b>${esc(cl.nom)}</b><small>${esc(cl.desc)} · le76.fr${esc(cl.chemin === '/' ? '' : cl.chemin)}</small></div>
+        <div class="bt"><a class="pill" href="${BASE}${cl.chemin}" target="_blank" rel="noopener">Ouvrir</a><button class="pill" data-qr="${cl.i}">QR</button><button class="pill" data-copie="${cl.i}">Copier</button></div></div>`).join('')}</div>
+
+      <footer>${d.demo ? 'Démo · données fictives · ' : ''}${cmp ? 'Restaurant du camping · saison 2027' : 'Le 76 · 76 rue Principale, Beinheim'}<br><button id="deco2">Se déconnecter</button></footer>
+    </main>`;
+  root.querySelectorAll('[data-espace]').forEach(b => b.onclick = () => changerEspace(b.dataset.espace));
+  bindPortail();
+}
+
+/* Cartes « Aujourd’hui » du restaurant */
+function cartesLe76(d, r, c, cm, admin) {
+  return `
         ${r ? `<a class="carte" href="${BASE}/equipe/${r.demandes ? '#demandes' : ''}">
-          <div class="t">${icone(APPLIS[0])}Réservations</div>
+          <div class="t">${icone(appli('Réservations'))}Réservations</div>
           ${r.demandes ? `<span class="alerte">${plur(r.demandes, 'demande')} à valider</span>` : ''}
           <div class="chiffres">
             <div class="${r.ouvert_midi ? '' : 'off'}"><b>${r.ouvert_midi || r.midi ? r.midi : '—'}</b><span>${r.ouvert_midi || r.midi ? 'couverts midi' : 'fermé midi'}</span></div>
@@ -260,35 +324,31 @@ async function afficher(silencieux) {
           </div>
           <div class="pied">${plur(r.tables, 'table')} réservée${r.tables > 1 ? 's' : ''}</div></a>` : ''}
         ${c ? `<a class="carte" href="${BASE}/equipe/#club">
-          <div class="t">${icone(APPLIS[1])}Le Club</div>
+          <div class="t">${icone(appli('Le Club'))}Le Club</div>
           ${c.cadeaux ? `<span class="alerte or">🎁 ${plur(c.cadeaux, 'cadeau')} à offrir</span>` : ''}
           <div class="chiffres"><div><b>${c.visites}</b><span>visites aujourd’hui</span></div><div><b>${c.membres}</b><span>membres</span></div></div>
           <div class="pied">${c.en_attente ? `📨 ${plur(c.en_attente, 'e-mail')} d’offre en cours d’envoi` : 'Scanne les cartes pour compter les visites'}</div></a>` : ''}
         ${cm && cm.a_verifier && admin ? `<a class="carte" href="${BASE}/cout-matiere/">
-          <div class="t">${icone(APPLIS.find(a => a.nom === 'Coût matière'))}Coût matière</div>
+          <div class="t">${icone(appli('Coût matière'))}Coût matière</div>
           <span class="alerte">${plur(cm.a_verifier, 'facture')} à vérifier</span>
           <div class="chiffres"><div><b>${cm.a_verifier}</b><span>nouvelle${cm.a_verifier > 1 ? 's' : ''} facture${cm.a_verifier > 1 ? 's' : ''}</span></div></div>
           <div class="pied">À vérifier pour mettre les prix à jour</div></a>` : ''}
         ${admin && d.site ? `<a class="carte" href="#site" data-stats>
           <div class="t"><span class="ico" style="background:#2b1d16;font-size:.95rem">76</span>Site internet</div>
           <div class="chiffres"><div><b>${d.site.aujourdhui}</b><span>visiteur${d.site.aujourdhui > 1 ? 's' : ''} aujourd’hui</span></div><div><b>${d.site.semaine}</b><span>sur 7 jours</span></div></div>
-          <div class="pied">${d.site.depuis ? `${plur(d.site.vues_semaine, 'page vue', 'pages vues')} cette semaine · voir le détail` : 'Compteur installé · les premières visites arrivent'}</div></a>` : ''}
+          <div class="pied">${d.site.depuis ? `${plur(d.site.vues_semaine, 'page vue', 'pages vues')} cette semaine · voir le détail` : 'Compteur installé · les premières visites arrivent'}</div></a>` : ''}`;
+}
+
+/* Cartes « Aujourd’hui » du camping */
+function cartesCamping(p) {
+  return `
         ${p ? `<a class="carte" href="${BASE}/pain/equipe/">
-          <div class="t">${icone(APPLIS[5])}Pain du camping</div>
+          <div class="t">${icone(appli('Pain du camping'))}Pain du camping</div>
           <div class="chiffres"><div><b>${p.aujourdhui - p.retirees}</b><span>à retirer aujourd’hui</span></div><div><b>${p.demain}</b><span>pour demain</span></div></div>
-          <div class="pied">${plur(p.retirees, 'commande retirée', 'commandes retirées')} aujourd’hui</div></a>` : ''}
-      </div>
+          <div class="pied">${plur(p.retirees, 'commande retirée', 'commandes retirées')} aujourd’hui</div></a>` : ''}`;
+}
 
-      <div class="section">Gestion</div>
-      <div class="applis">${applis.map(a => `<a class="appli" href="${esc(a.url)}">${icone(a)}<div><b>${esc(a.nom)}</b><small>${esc(a.desc)}</small></div>${a.tous ? '' : '<span class="resp">Responsable</span>'}</a>`).join('')}</div>
-
-      <div class="section">Côté clients</div>
-      <div class="group">${CLIENTS.map((cl, i) => `<div class="row">${icone(cl)}
-        <div class="grow"><b>${esc(cl.nom)}</b><small>${esc(cl.desc)} · le76.fr${esc(cl.chemin === '/' ? '' : cl.chemin)}</small></div>
-        <div class="bt"><a class="pill" href="${BASE}${cl.chemin}" target="_blank" rel="noopener">Ouvrir</a><button class="pill" data-qr="${i}">QR</button><button class="pill" data-copie="${i}">Copier</button></div></div>`).join('')}</div>
-
-      <footer>${d.demo ? 'Démo · données fictives · ' : ''}Le 76 · 76 rue Principale, Beinheim<br><button id="deco2">Se déconnecter</button></footer>
-    </main>`;
+function bindPortail() {
   const deco = async () => { if (!confirm('Se déconnecter de ce portail ?')) return; await api('deconnexion'); ecranConnexion(); };
   document.getElementById('deco').onclick = deco;
   document.getElementById('deco2').onclick = deco;
