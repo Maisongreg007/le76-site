@@ -55,7 +55,7 @@
   var svg = '<svg viewBox="0 0 240 150" role="img" aria-label="' + ordre[n - 1] + '"><defs><radialGradient id="nl-lueur"><stop offset="0" stop-color="#ffd96a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd96a" stop-opacity="0"/></radialGradient></defs>' + h + '</svg>';
   var bloc = document.createElement("div");
   bloc.className = "nl-avent";
-  bloc.innerHTML = svg + '<p><b>' + G.cap + '</b>' + ordre[n - 1] + '<br>' + (n === 4 ? (de ? "Alle vier Kerzen brennen" : "Les quatre bougies sont allumées") : (n + (de ? " Kerze" + (n > 1 ? "n" : "") + " brennt" : " bougie" + (n > 1 ? "s allumées" : " allumée")))) + '</p>';
+  bloc.innerHTML = svg;
   var actions = document.querySelector(".hero .hero-actions");
   if (actions) actions.parentNode.insertBefore(bloc, actions); else if (ld) ld.insertAdjacentElement("afterend", bloc);
 
