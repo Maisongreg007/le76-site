@@ -1,5 +1,5 @@
 /*
- * Habillage de Noël et de l'Avent : guirlande lumineuse, neige, couronne de l'Avent (1 à 4 bougies).
+ * Habillage de Noël et de l'Avent (rouge et blanc) : guirlande lumineuse, neige, couronne de l'Avent (1 à 4 bougies).
  * Ne fait rien si <html> n'a pas la classe « noel » (posée dans l'en-tête aux bonnes dates).
  */
 (function () {
@@ -27,7 +27,7 @@
   var ld = document.querySelector(".hero .lead"); if (ld) ld.innerHTML = G.lead;
   var nt = document.querySelector(".logo-xl .note"); if (nt) nt.textContent = G.note;
   var ph = document.querySelector(".hero-photo .note"); if (ph) ph.textContent = G.photo;
-  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", "#0a1611");
+  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", "#b30f27");
 
   // Couronne de l'Avent
   var NS = "http://www.w3.org/2000/svg", cx = 120, cy = 112, rx = 98, ry = 22, h = "";
@@ -63,7 +63,7 @@
   if (!hero) return;
 
   // Guirlande lumineuse
-  var cols = ["#c8322f", "#efd592", "#2a8657", "#efd592"], w = 1200, bulbs = "";
+  var cols = ["#ffffff", "#f2c14e", "#2a8657", "#ffffff"], w = 1200, bulbs = "";
   for (var g = 0; g < 24; g++) {
     var gx = 25 + g * 50, gy = 18 + Math.sin(g / 24 * Math.PI * 8) * 0 + (g % 2 ? 10 : 4);
     bulbs += '<circle class="amp" style="animation-delay:-' + ((g * .37) % 2.6).toFixed(2) + 's" cx="' + gx + '" cy="' + (gy + 6) + '" r="4.5" fill="' + cols[g % 4] + '"/>';
@@ -86,7 +86,7 @@
   hero.insertBefore(zone, hero.firstChild);
 })();
 
-/* ---- Décor de Noël : scène de village enneigé (Père Noël, bonhomme de neige, rennes, sapins, cadeaux) + traîneau volant ---- */
+/* ---- Décor de Noël : nuit rouge et neige (Père Noël, crèche, bonhomme de neige, renne, sapins, cadeaux) + traîneau volant ---- */
 (function () {
   var html = document.documentElement;
   if (!html.classList.contains("noel")) return;
@@ -121,53 +121,130 @@
     '</defs>';
 
   var etoiles = "";
-  for (var i = 0; i < 46; i++) {
-    etoiles += '<circle cx="' + (Math.random() * 1200).toFixed(0) + '" cy="' + (Math.random() * 150).toFixed(0) + '" r="' + (0.6 + Math.random() * 1.6).toFixed(1) + '" fill="#fff6dc" opacity="' + (0.4 + Math.random() * 0.6).toFixed(2) + '"/>';
+  for (var i = 0; i < 60; i++) {
+    etoiles += '<circle cx="' + (Math.random() * 1200).toFixed(0) + '" cy="' + (Math.random() * 170).toFixed(0) + '" r="' + (0.6 + Math.random() * 1.7).toFixed(1) + '" fill="#fff" opacity="' + (0.35 + Math.random() * 0.6).toFixed(2) + '"/>';
   }
 
+  // Le Père Noël, avec sa hotte de cadeaux, qui fait coucou
   var pere =
-    '<g transform="translate(868 252)">' +
-      '<rect x="-26" y="-14" width="20" height="16" rx="4" fill="#15110d"/><rect x="6" y="-14" width="20" height="16" rx="4" fill="#15110d"/>' +
-      '<path d="M-34 -22 L34 -22 L26 -118 Q0 -128 -26 -118Z" fill="#c8322f"/>' +
-      '<path d="M-34 -22 Q0 -12 34 -22 L34 -34 Q0 -24 -34 -34Z" fill="#f6fbfa"/>' +
-      '<rect x="-30" y="-74" width="60" height="9" fill="#15110d"/><rect x="-7" y="-76" width="14" height="13" rx="2" fill="#efd592"/><rect x="-3" y="-72" width="6" height="5" fill="#15110d"/>' +
-      '<path d="M0 -118 L0 -34" stroke="#f6fbfa" stroke-width="5" opacity=".9"/>' +
-      '<g class="nl-bras"><path d="M26 -108 Q56 -112 62 -142" stroke="#c8322f" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="62" cy="-146" r="9" fill="#15110d"/><circle cx="62" cy="-146" r="6" fill="#f6fbfa"/></g>' +
-      '<path d="M-26 -108 Q-48 -92 -44 -66" stroke="#c8322f" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="-44" cy="-62" r="8" fill="#f6fbfa"/>' +
-      '<circle cx="0" cy="-138" r="21" fill="#f2c9a5"/><circle cx="-8" cy="-142" r="2.2" fill="#2b1d16"/><circle cx="8" cy="-142" r="2.2" fill="#2b1d16"/><circle cx="0" cy="-136" r="4" fill="#e8a687"/>' +
-      '<path d="M-22 -138 Q-26 -108 0 -98 Q26 -108 22 -138 Q10 -124 0 -126 Q-10 -124 -22 -138Z" fill="#f6fbfa"/>' +
-      '<path d="M-12 -132 Q0 -122 12 -132 Q0 -138 -12 -132Z" fill="#fff"/>' +
-      '<path d="M-24 -144 Q0 -190 30 -150 L22 -146 Q0 -166 -22 -142Z" fill="#c8322f"/><path d="M-24 -144 Q0 -160 24 -144 L24 -134 Q0 -148 -24 -134Z" fill="#f6fbfa"/>' +
-      '<circle cx="34" cy="-152" r="8" fill="#f6fbfa"/>' +
+    '<g transform="translate(765 262)">' +
+      '<ellipse cx="0" cy="2" rx="62" ry="9" fill="#d9dfe6" opacity=".7"/>' +
+      // hotte
+      '<path d="M-74 -150 Q-104 -128 -98 -76 Q-92 -46 -58 -50 L-40 -140 Q-56 -158 -74 -150Z" fill="#8a5a34"/>' +
+      '<path d="M-74 -150 Q-60 -168 -44 -150 Q-52 -140 -62 -142Z" fill="#6e4426"/>' +
+      '<use href="#nl-cadeau-r" transform="translate(-70 -150) scale(.55)"/><use href="#nl-cadeau-v" transform="translate(-50 -158) scale(.5)"/>' +
+      // bottes et pantalon
+      '<rect x="-30" y="-34" width="22" height="30" fill="#c8102e"/><rect x="8" y="-34" width="22" height="30" fill="#c8102e"/>' +
+      '<path d="M-34 -10 h28 v12 h-34 q-6 0 -6 -6z" fill="#1a1414"/><path d="M6 -10 h28 q8 0 8 6 v6 h-36z" fill="#1a1414"/>' +
+      // manteau
+      '<path d="M-46 -36 Q-50 -118 0 -124 Q50 -118 46 -36Z" fill="#d0142f"/>' +
+      '<path d="M-46 -36 Q0 -24 46 -36 L46 -50 Q0 -38 -46 -50Z" fill="#fff"/>' +
+      '<path d="M-5 -122 L5 -122 L5 -42 L-5 -42Z" fill="#fff"/>' +
+      '<rect x="-47" y="-74" width="94" height="11" fill="#1a1414"/><rect x="-10" y="-77" width="20" height="17" rx="2" fill="#f2c14e"/><rect x="-5" y="-72" width="10" height="7" fill="#1a1414"/>' +
+      // bras gauche (tient la hotte)
+      '<path d="M-38 -112 Q-62 -104 -62 -128" stroke="#d0142f" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="-62" cy="-132" r="9" fill="#1a1414"/>' +
+      // bras droit qui salue
+      '<g class="nl-bras"><path d="M38 -112 Q66 -116 70 -148" stroke="#d0142f" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M60 -136 l20 2" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="70" cy="-154" r="10" fill="#1a1414"/></g>' +
+      // tête
+      '<circle cx="0" cy="-146" r="23" fill="#f6cfae"/>' +
+      '<circle cx="-12" cy="-140" r="5" fill="#f2a3a0" opacity=".7"/><circle cx="12" cy="-140" r="5" fill="#f2a3a0" opacity=".7"/>' +
+      '<path d="M-11 -150 q3 -4 6 0" stroke="#2b1d16" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M5 -150 q3 -4 6 0" stroke="#2b1d16" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="0" cy="-142" r="5" fill="#e99a86"/>' +
+      // barbe et moustache bien fournies
+      '<path d="M-25 -146 Q-34 -112 -14 -98 Q0 -88 14 -98 Q34 -112 25 -146 Q16 -130 0 -132 Q-16 -130 -25 -146Z" fill="#fff"/>' +
+      '<circle cx="-18" cy="-112" r="9" fill="#fff"/><circle cx="18" cy="-112" r="9" fill="#fff"/><circle cx="0" cy="-100" r="11" fill="#fff"/>' +
+      '<path d="M0 -138 Q-10 -142 -18 -134 Q-10 -128 0 -134 Q10 -128 18 -134 Q10 -142 0 -138Z" fill="#f4f6f8"/>' +
+      '<path d="M-6 -128 q6 5 12 0" stroke="#c46a63" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      // bonnet
+      '<path d="M-26 -158 Q-6 -206 34 -186 Q44 -170 42 -150 L30 -156 Q20 -176 -4 -170 Z" fill="#d0142f"/>' +
+      '<rect x="-29" y="-166" width="58" height="14" rx="7" fill="#fff"/><circle cx="44" cy="-146" r="9" fill="#fff"/>' +
     '</g>';
 
   var bonhomme =
-    '<g class="nl-bonhomme" transform="translate(300 252)">' +
+    '<g transform="translate(300 262)"><g class="nl-bonhomme">' +
       '<g stroke="#5a3a20" stroke-width="4" stroke-linecap="round"><path d="M-28 -90 L-66 -112 M-56 -106 L-62 -124 M30 -90 L68 -70 M58 -76 L66 -92"/></g>' +
-      '<circle cx="0" cy="-36" r="38" fill="#f6fbfa"/><circle cx="0" cy="-92" r="29" fill="#f6fbfa"/><circle cx="0" cy="-138" r="22" fill="#fbfffe"/>' +
+      '<circle cx="0" cy="-36" r="38" fill="#fff"/><circle cx="0" cy="-92" r="29" fill="#fff"/><circle cx="0" cy="-138" r="22" fill="#fff"/>' +
       '<circle cx="-5" cy="-60" r="2.8" fill="#2b1d16"/><circle cx="-5" cy="-44" r="2.8" fill="#2b1d16"/><circle cx="-5" cy="-28" r="2.8" fill="#2b1d16"/>' +
       '<circle cx="-8" cy="-142" r="2.6" fill="#2b1d16"/><circle cx="8" cy="-142" r="2.6" fill="#2b1d16"/><path d="M-1 -136 L24 -131 L-1 -128Z" fill="#e8892b"/>' +
       '<path d="M-10 -126 q10 6 20 0" stroke="#2b1d16" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-      '<rect x="-23" y="-119" width="46" height="11" rx="4" fill="#c8322f"/><path d="M12 -112 L22 -90 L10 -88 L4 -108Z" fill="#a52a27"/>' +
-      '<rect x="-17" y="-184" width="34" height="26" fill="#15110d"/><rect x="-27" y="-161" width="54" height="7" rx="3" fill="#15110d"/><rect x="-17" y="-168" width="34" height="6" fill="#c8322f"/>' +
+      '<rect x="-23" y="-119" width="46" height="11" rx="4" fill="#c8102e"/><path d="M12 -112 L22 -90 L10 -88 L4 -108Z" fill="#9c0c22"/>' +
+      '<rect x="-17" y="-184" width="34" height="26" fill="#1a1414"/><rect x="-27" y="-161" width="54" height="7" rx="3" fill="#1a1414"/><rect x="-17" y="-168" width="34" height="6" fill="#c8102e"/>' +
+    '</g></g>';
+
+  // La crèche : étable, étoile du berger, Marie, Joseph, l'Enfant Jésus, le bœuf et l'âne
+  var creche =
+    '<g transform="translate(525 262) scale(1.12)">' +
+      '<circle class="nl-lumiere" cx="0" cy="-70" r="120" fill="url(#nl-chaud)"/>' +
+      '<ellipse cx="0" cy="2" rx="118" ry="10" fill="#d9dfe6" opacity=".7"/>' +
+      // étable
+      '<rect x="-96" y="-118" width="12" height="120" fill="#7a4a26"/><rect x="84" y="-118" width="12" height="120" fill="#7a4a26"/>' +
+      '<rect x="-84" y="-112" width="168" height="112" fill="#5c3418"/>' +
+      '<g stroke="#6c3f1f" stroke-width="2"><path d="M-84 -84 H84 M-84 -56 H84 M-84 -28 H84"/></g>' +
+      '<rect x="-84" y="-112" width="168" height="112" fill="url(#nl-chaud-int)"/>' +
+      // toit de chaume enneigé
+      '<path d="M-118 -110 L0 -176 L118 -110 L104 -102 L0 -160 L-104 -102Z" fill="#8a5a34"/>' +
+      '<path d="M-118 -110 L0 -176 L118 -110 L110 -118 L0 -182 L-110 -118Z" fill="#fff"/>' +
+      '<path d="M-104 -102 q10 8 20 0 q10 8 20 0 q10 8 20 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M44 -102 q10 8 20 0 q10 8 20 0 q10 8 20 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      // étoile du berger
+      '<g transform="translate(0 -214)"><g class="nl-etoile">' +
+        '<circle r="26" fill="url(#nl-halo-etoile)"/>' +
+        '<path d="M0 -20 L5 -5 L20 0 L5 5 L0 28 L-5 5 L-20 0 L-5 -5Z" fill="#fff6c8"/>' +
+        '<path d="M0 -10 L3 -3 L10 0 L3 3 L0 12 L-3 3 L-10 0 L-3 -3Z" fill="#f2c14e"/>' +
+      '</g></g>' +
+      // le bœuf (gauche) et l'âne (droite), au fond
+      '<g transform="translate(-50 -64)"><ellipse cx="0" cy="0" rx="16" ry="13" fill="#b07a4a"/><ellipse cx="0" cy="9" rx="10" ry="7" fill="#e3c4a0"/><path d="M-14 -8 q-12 -8 -10 -18 M14 -8 q12 -8 10 -18" stroke="#f4ead4" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="-6" cy="-3" r="1.8" fill="#2b1d16"/><circle cx="6" cy="-3" r="1.8" fill="#2b1d16"/></g>' +
+      '<g transform="translate(52 -64)"><ellipse cx="0" cy="0" rx="12" ry="14" fill="#8e8e94"/><ellipse cx="0" cy="10" rx="8" ry="6" fill="#d6d6da"/><path d="M-7 -12 l-6 -18 l8 12z M7 -12 l6 -18 l-8 12z" fill="#7a7a80"/><circle cx="-5" cy="-3" r="1.7" fill="#2b1d16"/><circle cx="5" cy="-3" r="1.7" fill="#2b1d16"/></g>' +
+      // Marie, à genoux à gauche
+      '<g transform="translate(-36 0)">' +
+        '<path d="M-20 0 Q-24 -40 -8 -54 Q8 -48 14 0Z" fill="#3d6fb6"/>' +
+        '<path d="M-14 -40 Q-2 -70 12 -50 L14 0 L4 0 Q2 -30 -14 -40Z" fill="#f4f1ea"/>' +
+        '<circle cx="2" cy="-60" r="10" fill="#f3cfb0"/>' +
+        '<path d="M-12 -56 Q-10 -78 6 -74 Q16 -70 14 -54 L10 -56 Q8 -68 2 -68 Q-6 -66 -8 -54Z" fill="#2f5aa0"/>' +
+        '<circle cx="2" cy="-62" r="15" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".8"/>' +
+      '</g>' +
+      // Joseph, debout à droite avec son bâton
+      '<g transform="translate(40 0)">' +
+        '<path d="M16 -96 L20 0" stroke="#6c3f1f" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M-16 0 Q-18 -52 0 -64 Q16 -52 14 0Z" fill="#8a5a34"/>' +
+        '<path d="M-6 -60 Q0 -40 6 -60 L6 -10 L-6 -10Z" fill="#c9a26a"/>' +
+        '<circle cx="0" cy="-74" r="10" fill="#f3cfb0"/>' +
+        '<path d="M-9 -72 Q-8 -58 0 -58 Q8 -58 9 -72 Q4 -66 0 -66 Q-4 -66 -9 -72Z" fill="#6e4426"/>' +
+        '<path d="M-11 -72 Q-10 -88 0 -88 Q10 -88 11 -72 L8 -74 Q6 -82 0 -82 Q-6 -82 -8 -74Z" fill="#a6763f"/>' +
+        '<path d="M8 -46 Q14 -50 16 -60" stroke="#8a5a34" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="0" cy="-76" r="15" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".8"/>' +
+      '</g>' +
+      // la mangeoire et l'Enfant Jésus
+      '<g transform="translate(2 0)">' +
+        '<circle cx="0" cy="-26" r="22" fill="url(#nl-halo-etoile)"/>' +
+        '<path d="M-22 -18 L22 -18 L16 -4 L-16 -4Z" fill="#8a5a34"/><path d="M-16 -4 L-20 0 M16 -4 L20 0" stroke="#6c3f1f" stroke-width="3"/>' +
+        '<path d="M-22 -18 q6 -6 12 -2 q6 -6 12 -2 q6 -6 12 -2 q6 -6 8 2" fill="#e8c56a"/>' +
+        '<ellipse cx="0" cy="-24" rx="14" ry="6" fill="#fff"/><circle cx="-10" cy="-25" r="5" fill="#f3cfb0"/>' +
+        '<circle cx="-10" cy="-25" r="8.5" fill="none" stroke="#f2c14e" stroke-width="1.6"/>' +
+      '</g>' +
     '</g>';
 
   var cadeaux =
-    '<use href="#nl-cadeau-r" x="990" y="252"/><use href="#nl-cadeau-v" x="1034" y="252"/><use href="#nl-cadeau-o" x="1012" y="226"/>' +
-    '<use href="#nl-cadeau-v" x="150" y="252"/><use href="#nl-cadeau-r" x="186" y="252" transform="translate(0 0) scale(.8)" style="transform-origin:186px 252px"/>';
+    '<use href="#nl-cadeau-r" x="1060" y="262"/><use href="#nl-cadeau-v" x="1104" y="262"/><use href="#nl-cadeau-o" x="1082" y="236"/>' +
+    '<use href="#nl-cadeau-v" x="160" y="262"/><use href="#nl-cadeau-r" x="200" y="262"/>';
 
   var scene =
-    '<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="' + (de ? "Verschneites Weihnachtsdorf" : "Décor de Noël : Père Noël, bonhomme de neige et rennes") + '">' + defs +
-    '<defs><linearGradient id="nl-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08130e"/><stop offset=".7" stop-color="#12372c"/><stop offset="1" stop-color="#1c4a3a"/></linearGradient></defs>' +
+    '<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="' + (de ? "Weihnachtsnacht: Weihnachtsmann, Krippe, Schneemann und Rentier" : "Nuit de Noël : le Père Noël, la crèche, un bonhomme de neige et un renne") + '">' + defs +
+    '<defs>' +
+      '<linearGradient id="nl-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f0a12"/><stop offset=".6" stop-color="#a10e22"/><stop offset="1" stop-color="#c8102e"/></linearGradient>' +
+      '<radialGradient id="nl-chaud"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="nl-chaud-int" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="nl-halo-etoile"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>' +
+    '</defs>' +
     '<rect width="1200" height="300" fill="url(#nl-ciel)"/>' + etoiles +
-    '<g><circle cx="1040" cy="64" r="30" fill="#fbf1cf"/><circle cx="1052" cy="58" r="27" fill="#12372c"/></g>' +
-    '<path d="M0 214 Q200 170 420 204 T820 196 T1200 190 L1200 300 L0 300Z" fill="#cfe0dc"/>' +
-    '<use href="#nl-sapin" transform="translate(60 214) scale(1.15)"/><use href="#nl-sapin" transform="translate(120 224) scale(.8)"/>' +
-    '<use href="#nl-sapin" transform="translate(560 208) scale(.9)"/><use href="#nl-sapin" transform="translate(1150 208) scale(1.2)"/><use href="#nl-sapin" transform="translate(1100 220) scale(.75)"/>' +
-    '<path d="M0 246 Q260 214 520 242 T1060 238 T1200 236 L1200 300 L0 300Z" fill="#f4faf8"/>' +
-    '<path d="M0 270 Q300 250 640 268 T1200 262 L1200 300 L0 300Z" fill="#ffffff"/>' +
-    bonhomme + pere +
-    '<g transform="translate(690 236) scale(.95)"><use href="#nl-renne"/></g><g transform="translate(560 262) scale(.8) translate(0 0)"></g>' +
+    '<g><circle cx="1080" cy="60" r="28" fill="#fff"/><circle cx="1092" cy="54" r="25" fill="#7a0b16"/></g>' +
+    '<path d="M0 218 Q200 176 420 208 T820 200 T1200 194 L1200 300 L0 300Z" fill="#f1d4d8"/>' +
+    '<use href="#nl-sapin" transform="translate(60 218) scale(1.15)"/><use href="#nl-sapin" transform="translate(122 228) scale(.8)"/>' +
+    '<use href="#nl-sapin" transform="translate(1150 212) scale(1.2)"/><use href="#nl-sapin" transform="translate(1000 222) scale(.75)"/>' +
+    '<path d="M0 250 Q260 220 520 246 T1060 242 T1200 240 L1200 300 L0 300Z" fill="#f7f9fb"/>' +
+    '<path d="M0 274 Q300 256 640 272 T1200 266 L1200 300 L0 300Z" fill="#ffffff"/>' +
+    creche + bonhomme + pere +
+    '<g transform="translate(960 246) scale(.95)"><use href="#nl-renne"/></g>' +
     cadeaux +
     '</svg>';
 
@@ -185,7 +262,7 @@
       '<g transform="translate(176 66) scale(.9)"><use href="#nl-renne"/></g>' +
       '<path d="M200 56 L134 66 M270 54 L200 56" stroke="#d6b062" stroke-width="1.6" fill="none"/>' +
       '<g transform="translate(76 76)">' +
-        '<path d="M-60 -2 Q-70 -26 -48 -34 L50 -34 Q60 -20 48 -2Z" fill="#c8322f"/>' +
+        '<path d="M-60 -2 Q-70 -26 -48 -34 L50 -34 Q60 -20 48 -2Z" fill="#7d0c14" stroke="#fff" stroke-width="2.5"/>' +
         '<path d="M-48 -34 Q-52 -50 -34 -52 L-30 -34Z" fill="#a52a27"/>' +
         '<path d="M-64 14 Q-8 22 56 14 Q66 12 62 4" stroke="#d6b062" stroke-width="4" fill="none" stroke-linecap="round"/>' +
         '<path d="M-44 -2 L-48 14 M0 -2 L-2 16 M40 -2 L38 16" stroke="#d6b062" stroke-width="2.6"/>' +
