@@ -262,8 +262,9 @@
       '<g transform="translate(176 66) scale(.9)"><use href="#nl-renne"/></g>' +
       '<path d="M200 56 L134 66 M270 54 L200 56" stroke="#d6b062" stroke-width="1.6" fill="none"/>' +
       '<g transform="translate(76 76)">' +
-        '<path d="M-60 -2 Q-70 -26 -48 -34 L50 -34 Q60 -20 48 -2Z" fill="#7d0c14" stroke="#fff" stroke-width="2.5"/>' +
-        '<path d="M-48 -34 Q-52 -50 -34 -52 L-30 -34Z" fill="#a52a27"/>' +
+        '<path d="M-60 -2 Q-70 -26 -48 -34 L50 -34 Q60 -20 48 -2Z" fill="#f2c14e" stroke="#fff" stroke-width="2.5"/>' +
+        '<path d="M-56 -10 Q0 -4 52 -10" stroke="#c8102e" stroke-width="4" fill="none"/>' +
+        '<path d="M-48 -34 Q-52 -50 -34 -52 L-30 -34Z" fill="#d9a536"/>' +
         '<path d="M-64 14 Q-8 22 56 14 Q66 12 62 4" stroke="#d6b062" stroke-width="4" fill="none" stroke-linecap="round"/>' +
         '<path d="M-44 -2 L-48 14 M0 -2 L-2 16 M40 -2 L38 16" stroke="#d6b062" stroke-width="2.6"/>' +
         '<ellipse cx="-30" cy="-44" rx="26" ry="16" fill="#8a5a34"/><path d="M-50 -48 q4 -14 16 -12" stroke="#d6b062" stroke-width="2" fill="none"/>' +

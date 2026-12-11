@@ -186,11 +186,13 @@ html.noel .evenings .leaves, html.noel .giftcard .leafc { display: none; }
 @keyframes nl-salue { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
 @keyframes nl-balance { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
 @keyframes nl-scintille { from { transform: scale(.92); opacity: .85; } to { transform: scale(1.08); opacity: 1; } }
-.nl-traineau { position: absolute; top: 44px; left: 0; width: min(330px, 46vw); z-index: 2; pointer-events: none;
-  animation: nl-traverse 34s linear infinite; filter: drop-shadow(0 10px 18px rgba(60,0,6,.4)); }
+.nl-traineau { position: absolute; top: 62px; left: 0; width: min(340px, 58vw); z-index: 3; pointer-events: none;
+  animation: nl-traverse 26s linear infinite;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 12px 18px rgba(60,0,6,.45)); }
+@media (max-width: 860px) { .nl-traineau { top: 64px; } }
 .nl-traineau svg { width: 100%; height: auto; display: block; overflow: visible; }
 .nl-traineau .nl-vol { animation: nl-bob 2.4s ease-in-out infinite alternate; transform-box: fill-box; }
-@keyframes nl-traverse { 0% { transform: translateX(-120%); } 60%, 100% { transform: translateX(calc(100vw + 20%)); } }
+@keyframes nl-traverse { 0% { transform: translateX(-110%); } 75%, 100% { transform: translateX(calc(100vw + 10%)); } }
 @keyframes nl-bob { from { transform: translateY(-5px) rotate(-1.5deg); } to { transform: translateY(6px) rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) {
   .nl-neige, .nl-traineau { display: none; }
