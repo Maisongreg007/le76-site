@@ -256,8 +256,8 @@ function historique(m) {
   const lignes = [
     ...m.visites.map(v => [v.quand, `Visite${v.par ? ' · ' + esc(v.par) : ''}`]),
     ...m.cadeaux.map(c => [c.quand, `🎁 ${esc(c.libelle)}${c.par ? ' · ' + esc(c.par) : ''}`]),
-    ...m.accords.map(a => [a.quand, `${a.accord ? 'Accepte' : 'Refuse'} les offres · ${({ inscription: 'à l’inscription', carte: 'depuis sa carte', lien: 'lien de l’e-mail', 'email-1clic': 'désinscription de sa messagerie', equipe: 'noté par ' + esc(a.par || 'l’équipe') })[a.source] || esc(a.source)}`]),
-    [m.inscrit_le, `Inscription ${({ table: 'par le QR des tables', site: 'sur le site', equipe: 'au comptoir' + (m.inscrit_par ? ' par ' + esc(m.inscrit_par) : '') })[m.origine] || ''}`],
+    ...m.accords.map(a => [a.quand, `${a.accord ? 'Accepte' : 'Refuse'} les offres · ${({ inscription: 'à l’inscription', carte: 'depuis sa carte', lien: 'lien de l’e-mail', 'email-1clic': 'désinscription de sa messagerie', equipe: 'noté par ' + esc(a.par || 'l’équipe'), reservation: 'case cochée en réservant', 'infos-soirees': 'case « infos des soirées » cochée en réservant' })[a.source] || esc(a.source)}`]),
+    [m.inscrit_le, `Inscription ${({ table: 'par le QR des tables', site: 'sur le site', reservation: 'en réservant sur le site', telephone: 'avec une résa au téléphone' + (m.inscrit_par ? ' (' + esc(m.inscrit_par) + ')' : ''), 'infos-soirees': 'liste « infos des soirées » (réservations)', equipe: 'au comptoir' + (m.inscrit_par ? ' par ' + esc(m.inscrit_par) : '') })[m.origine] || ''}`],
   ].sort((a, b) => b[0].localeCompare(a[0]));
   X().sheet(`<h2>Historique de ${esc(m.prenom)}</h2><div class="group cl-journal">${lignes.map(([q, t]) => `<div class="row"><div class="grow">${t}</div><small style="color:var(--muted)">${jourCourt(q)}</small></div>`).join('')}</div>
     <button class="btn ghost block" data-fermer>Fermer</button>`);

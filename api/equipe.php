@@ -553,6 +553,11 @@ function enregistrer(array $q, array $moi): never
         if (!empty($q['envoyer_email'])) {
             mail_client($resa, 'confirmee');
         }
+        // Client d'accord (question posée au téléphone) : il rejoint le Club et la liste des e-mails
+        if (!empty($q['club']) && $email !== '') {
+            require_once __DIR__ . '/lib/club.php';
+            club_depuis_resa(explode(' ', $nom)[0], $email, $champs['langue'], 'telephone', $moi['nom']);
+        }
     }
     $etat = etat_service($resa['date'], $resa['service']);
     repondre(['ok' => true, 'reservation' => resa_equipe($resa), 'depasse' => $etat['occupe'] > $etat['capacite'] ? $etat['occupe'] - $etat['capacite'] : 0]);

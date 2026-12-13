@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/lib/base.php';
 require __DIR__ . '/lib/messages.php';
+require __DIR__ . '/lib/club.php';
 
 rappels_en_arriere_plan();
 
@@ -76,6 +77,7 @@ function calendrier(): never
         'midi_debut' => $r['midi_debut'],
         'soir_debut' => $r['soir_debut'],
         'telephone' => $r['telephone'],
+        'club' => ['ouvert' => (bool) club_reglages()['inscriptions'], 'seuil' => (int) club_reglages()['seuil'], 'cadeau' => club_cadeau_texte()],
         'delai' => $r['delai_mode'] === 'veille' ? 'veille' : (int) $r['delai_heures'],
         'jours' => $jours,
     ]);
@@ -183,12 +185,14 @@ function demande(array $q): never
     }
 
     // Réponse rapide au client, puis e-mails et notifications.
+    $club = null;
     if (!empty($q['infos'])) {
         abonner($email, $nom, $tel);
+        $club = club_depuis_resa($prenom, $email, langue(), 'reservation');
     }
     mail_client($resa, 'recue');
     alerter_equipe($resa, 'nouvelle');
-    repondre(['ok' => true, 'reservation' => resa_publique($resa)]);
+    repondre(['ok' => true, 'reservation' => resa_publique($resa), 'club' => $club ? ($club['existe'] ? 'existe' : 'nouveau') : null]);
 }
 
 function annulation(array $q, bool $confirmer): never
@@ -245,6 +249,16 @@ function desinscrire(array $q): never
     }
     $st = db()->prepare('UPDATE abonnes SET desinscrit_le = ? WHERE jeton = ?');
     $st->execute([maintenant(), $j]);
+    // Même adresse au Club : plus d'e-mails non plus (la carte de fidélité reste)
+    $e = db()->prepare('SELECT email FROM abonnes WHERE jeton = ?');
+    $e->execute([$j]);
+    if ($email = $e->fetchColumn()) {
+        $m = club_db()->prepare('SELECT * FROM club_membres WHERE email = ?');
+        $m->execute([$email]);
+        if ($m = $m->fetch()) {
+            club_accord($m, false, 'lien');
+        }
+    }
     $st->rowCount() ? repondre(['ok' => true]) : erreur(t('Lien invalide.', 'Ungültiger Link.'), 404);
 }
 

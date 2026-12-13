@@ -644,6 +644,7 @@ function formulaireResa(r, date) {
       ${nouveau ? `<div class="field">Prise par<div class="seg" id="src">${['telephone', 'sur_place', 'autre'].map(s => `<button type="button" data-s="${s}" class="${r.source === s ? 'on' : ''}">${SOURCES[s]}</button>`).join('')}</div></div>` : ''}
       <div class="field">Langue des e-mails<div class="seg" id="lng"><button type="button" data-l="fr" class="${r.langue !== 'de' ? 'on' : ''}">🇫🇷 Français</button><button type="button" data-l="de" class="${r.langue === 'de' ? 'on' : ''}">🇩🇪 Deutsch</button></div></div>
       <label class="checkline"><input type="checkbox" name="envoyer_email" ${nouveau ? '' : 'checked'}>${nouveau ? 'Envoyer une confirmation par e-mail au client' : 'Prévenir le client par e-mail si la date, l\'heure ou le nombre change'}</label>
+      ${nouveau ? `<label class="checkline" style="align-items:flex-start"><input type="checkbox" name="club"><span>⭐ Inscrire au Club du 76 <small style="display:block;color:var(--muted);font-weight:400">Demandez : « Je vous inscris au Club ? Vous recevrez nos soirées et nos offres par e-mail, et votre carte de fidélité. » Cochez seulement si le client dit oui.</small></span></label>` : ''}
       <div class="actions"><button type="button" class="btn ghost" data-fermer>Annuler</button><button class="btn">${nouveau ? 'Ajouter' : 'Enregistrer'}</button></div>
     </form>`, (el, fermer) => {
     const f = el.querySelector('#fr');
@@ -651,13 +652,13 @@ function formulaireResa(r, date) {
     el.querySelector('#lng').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; langue = b.dataset.l; el.querySelectorAll('#lng button').forEach(x => x.classList.toggle('on', x === b)); });
     el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { f.couverts.value = Math.max(1, (+f.couverts.value || 0) + +b.dataset.n); });
     el.querySelector('#src')?.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; source = b.dataset.s; el.querySelectorAll('#src button').forEach(x => x.classList.toggle('on', x === b)); });
-    const majMail = () => { const c = f.envoyer_email; c.disabled = !f.email.value.trim(); if (c.disabled) c.checked = false; };
+    const majMail = () => { const c = f.envoyer_email; c.disabled = !f.email.value.trim(); if (c.disabled) c.checked = false; if (f.club) { f.club.disabled = c.disabled; if (c.disabled) f.club.checked = false; } };
     f.email.addEventListener('input', () => { majMail(); if (nouveau && f.email.value.trim()) f.envoyer_email.checked = true; }); majMail();
     if (nouveau) setTimeout(() => f.heure.focus(), 250);
     f.onsubmit = async ev => {
       ev.preventDefault();
       const x = await api('enregistrer', { id: nouveau ? 0 : r.id, date: f.date.value, heure: f.heure.value, couverts: +f.couverts.value, nom: f.nom.value,
-        telephone: f.telephone.value, email: f.email.value, remarque: f.remarque.value, note_interne: f.note_interne.value, source, langue, envoyer_email: f.envoyer_email.checked });
+        telephone: f.telephone.value, email: f.email.value, remarque: f.remarque.value, note_interne: f.note_interne.value, source, langue, envoyer_email: f.envoyer_email.checked, club: !!(f.club && f.club.checked) });
       if (!x.ok) return toast(x.erreur, true);
       fermer();
       toast(x.depasse ? `Enregistré · attention : ${x.depasse} couvert(s) au-dessus de la capacité` : 'Enregistré', !!x.depasse);

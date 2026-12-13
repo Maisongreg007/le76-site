@@ -107,6 +107,8 @@
   label.f small { color: var(--muted); font-weight: 400; }
   .check { display: flex; gap: 12px; align-items: flex-start; background: #fff3e0; border: 1.5px solid #f0cf9d; border-radius: 12px; padding: 12px 14px; font-size: .94rem; }
   .check input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--rust); }
+  .club-case { background: #fbf1e3; border-color: #e7c99a; }
+  .club-case b { color: var(--rust); }
   .pot { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
 
   .recap { background: var(--sand); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
@@ -286,6 +288,14 @@
     return h || `<div class="info">${L('Fermé ce jour-là.', 'An diesem Tag geschlossen.')}</div>`;
   }
 
+  function clubTexte() {
+    const c = data.club || {};
+    const fid = c.ouvert && c.seuil ? (DE ? ` Mit Ihrer Treuekarte: nach ${c.seuil} Besuchen ${esc(c.cadeau || '').replace(/^./, x => x.toLowerCase())}.` : ` Avec la carte de fidélité : ${esc(c.cadeau || '').replace(/^./, x => x.toLowerCase())} au bout de ${c.seuil} visites.`) : '';
+    return DE
+      ? `<b>Dem Club vom Le 76 beitreten</b>: Sie erfahren als Erste von unseren Themenabenden und Angeboten per E-Mail (einige Male im Jahr, Abmeldung mit einem Klick).${fid}`
+      : `<b>Rejoindre le Club du 76</b> : soyez les premiers informés de nos soirées à thème et de nos offres par e-mail (quelques fois par an, désinscription en un clic).${fid}`;
+  }
+
   function vueFormulaire() {
     const v = parJour[st.date].services[st.service];
     return `<div class="fields">
@@ -300,7 +310,7 @@
       <label class="f">${L('Un message ?', 'Eine Nachricht?')} <small>${L('(facultatif : anniversaire, allergie, chaise bébé, terrasse…)', '(optional: Geburtstag, Allergie, Kinderstuhl, Terrasse…)')}</small><textarea name="remarque" maxlength="500">${esc(form.remarque)}</textarea></label>
       ${v.menu_impose ? `<label class="check"><input type="checkbox" name="menu" ${form.menu ? 'checked' : ''}><span>${DE ? `Ich habe zur Kenntnis genommen, dass heute Abend <b>${esc(v.soiree?.titre || 'ein Themenabend')}</b> stattfindet${v.soiree?.details ? `, mit diesem Menü: ${esc(v.soiree.details)}` : ''}.` : `J'ai bien noté que ce soir, c'est la soirée <b>${esc(v.soiree?.titre || 'spéciale')}</b>${v.soiree?.details ? ` avec son menu : ${esc(v.soiree.details)}` : ''}.`}</span></label>` : ''}
       <label class="check" style="background:#fff;border-color:var(--line)"><input type="checkbox" name="accord" ${form.accord ? 'checked' : ''}><span>${L("J'accepte que mes coordonnées soient utilisées par Le 76 pour gérer ma réservation (confirmation, contact si besoin). Elles ne sont jamais transmises à des tiers.", 'Ich bin einverstanden, dass Le 76 meine Kontaktdaten zur Verwaltung meiner Reservierung verwendet (Bestätigung, Kontakt bei Bedarf). Sie werden niemals an Dritte weitergegeben.')} <a href="/mentions-legales.html" target="_blank">${L('En savoir plus', 'Mehr erfahren')}</a> *</span></label>
-      <label class="check" style="background:#fff;border-color:var(--line)"><input type="checkbox" name="infos" ${form.infos ? 'checked' : ''}><span>${L('Je souhaite recevoir les infos des soirées et événements du 76 par e-mail (2 à 3 par mois maximum, désinscription en un clic).', 'Ich möchte per E-Mail über Abende und Veranstaltungen im Le 76 informiert werden (höchstens 2 bis 3 pro Monat, Abmeldung mit einem Klick).')} <i style="color:var(--muted)">${L('Facultatif', 'Optional')}</i></span></label>
+      <label class="check club-case"><input type="checkbox" name="infos" ${form.infos ? 'checked' : ''}><span>${clubTexte()} <i style="color:var(--muted)">${L('Facultatif', 'Optional')}</i></span></label>
       <p class="hint" style="margin:0">* ${L('Champs obligatoires', 'Pflichtfelder')}</p>
       <div class="pot" aria-hidden="true"><label>Site web<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
     </div>`;
@@ -413,6 +423,7 @@
     app.innerHTML = `<div class="card"><div class="done"><div class="ok">✓</div><h2>${L('Demande envoyée !', 'Anfrage gesendet!')}</h2>
       <p>${DE ? `Danke, ${esc(form.prenom.trim())}. Eine Eingangsbestätigung wurde gerade an <b>${esc(form.email.trim())}</b> geschickt, die Bestätigung der Reservierung folgt sehr bald.` : `Merci ${esc(form.prenom.trim())}. Un e-mail de réception vient de partir à <b>${esc(form.email.trim())}</b>, et nous vous confirmons la réservation très vite.`}</p>
       <div class="recap"><b>${quand(st.date, st.heure)}</b><br>${pers(st.n)}</div>
+      ${r.club === 'nouveau' ? `<p>🎉 ${L('Bienvenue au Club du 76 ! Votre carte de fidélité vous attend aussi dans vos e-mails.', 'Willkommen im Club vom Le 76! Ihre Treuekarte wartet ebenfalls in Ihrem Postfach.')}</p>` : ''}
       <p>${L("Pas d'e-mail ? Regardez dans les indésirables, ou appelez-nous au ", 'Keine E-Mail? Schauen Sie im Spam-Ordner nach oder rufen Sie uns an: ')}${tel()}.</p>
       <p style="margin-top:22px"><a class="btn ghost" href="${accueil}">${L('Retour au site', 'Zurück zur Website')}</a></p></div></div>`;
     window.scrollTo({ top: 0, behavior: 'smooth' });

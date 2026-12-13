@@ -25,6 +25,7 @@ function club_db(): PDO
     if (!$pret) {
         $pret = true;
         club_tables($pdo);
+        club_reprendre_abonnes($pdo);
         if (defined('DEMO') && !(int) $pdo->query('SELECT COUNT(*) FROM club_membres')->fetchColumn()) {
             require_once __DIR__ . '/demo-club.php';
             demo_club_seed($pdo);
@@ -124,6 +125,61 @@ function club_tables(PDO $pdo): void
         detail TEXT NOT NULL DEFAULT ''
     )");
     $pdo->exec("CREATE TABLE IF NOT EXISTS club_reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)");
+}
+
+/**
+ * Une seule fois : les clients qui avaient coché « infos des soirées » en réservant
+ * deviennent membres du Club avec l'accord aux e-mails (sans leur envoyer de message).
+ */
+function club_reprendre_abonnes(PDO $pdo): void
+{
+    if (defined('DEMO') || $pdo->query("SELECT 1 FROM club_reglages WHERE cle = 'reprise_abonnes'")->fetchColumn()) {
+        return;
+    }
+    $now = maintenant();
+    $pdo->exec('BEGIN IMMEDIATE');
+    try {
+        $existe = $pdo->prepare('SELECT 1 FROM club_membres WHERE email = ?');
+        $ins = $pdo->prepare('INSERT INTO club_membres (carte, jeton, prenom, email, langue, offres, offres_le, origine, inscrit_le, inscrit_par)
+            VALUES (?, ?, ?, ?, ?, 1, ?, \'infos-soirees\', ?, \'\')');
+        $acc = $pdo->prepare("INSERT INTO club_accords (membre_id, quand, accord, source, version, par) VALUES (?, ?, 1, 'infos-soirees', 'resa-infos-v1', '')");
+        foreach ($pdo->query('SELECT * FROM abonnes WHERE desinscrit_le IS NULL')->fetchAll() as $a) {
+            $existe->execute([$a['email']]);
+            if ($existe->fetchColumn()) {
+                continue;
+            }
+            $prenom = explode(' ', trim($a['nom']))[0] ?: $a['nom'];
+            $ins->execute([club_nouvelle_carte($pdo), jeton(), mb_substr($prenom, 0, 40), mb_strtolower($a['email']), ($a['langue'] ?? 'fr') === 'de' ? 'de' : 'fr', $a['inscrit_le'], $a['inscrit_le']]);
+            $acc->execute([(int) $pdo->lastInsertId(), $a['inscrit_le']]);
+        }
+        $pdo->prepare("INSERT INTO club_reglages (cle, valeur) VALUES ('reprise_abonnes', ?)")->execute([json_encode($now)]);
+        $pdo->exec('COMMIT');
+    } catch (Throwable $e) {
+        $pdo->exec('ROLLBACK');
+        error_log('[club] reprise abonnés : ' . $e->getMessage());
+    }
+}
+
+/**
+ * Inscription au Club depuis une réservation (case cochée par le client, ou résa prise au téléphone).
+ * Ne casse jamais la réservation : en cas de souci, on note l'erreur et on continue.
+ */
+function club_depuis_resa(string $prenom, string $email, string $l, string $origine, string $par = ''): ?array
+{
+    try {
+        $x = club_inscrire($prenom, $email, $l, true, $origine, $par);
+        if ($x['existe']) {
+            if (!(int) $x['membre']['offres']) {
+                club_accord($x['membre'], true, $origine === 'telephone' ? 'equipe' : 'reservation', $par);
+            }
+        } else {
+            club_mail_bienvenue($x['membre']);
+        }
+        return $x;
+    } catch (Throwable $e) {
+        error_log('[club] inscription depuis une résa : ' . $e->getMessage());
+        return null;
+    }
 }
 
 function club_journal(string $action, ?int $membre_id = null, string $detail = '', string $qui = ''): void
@@ -333,7 +389,7 @@ function club_inscrire(string $prenom, string $email, string $l, bool $offres, s
         $id = (int) $pdo->lastInsertId();
         if ($offres) {
             $pdo->prepare('INSERT INTO club_accords (membre_id, quand, accord, source, version, par) VALUES (?, ?, 1, ?, ?, ?)')
-                ->execute([$id, $now, $origine === 'equipe' ? 'equipe' : 'inscription', CLUB_VERSION_ACCORD, $par]);
+                ->execute([$id, $now, in_array($origine, ['equipe', 'telephone'], true) ? 'equipe' : ($origine === 'reservation' ? 'reservation' : 'inscription'), CLUB_VERSION_ACCORD, $par]);
         }
         club_journal('inscription', $id, ($offres ? 'avec' : 'sans') . " accord offres · $origine", $par);
         $st = $pdo->prepare('SELECT * FROM club_membres WHERE id = ?');
