@@ -565,11 +565,13 @@ function changer_statut(array $q, array $moi): never
     if (!in_array($statut, STATUTS, true)) {
         erreur('Statut inconnu.');
     }
+    $avant = $resa['statut'];
     db()->prepare('UPDATE reservations SET statut = ?, modifie_le = ?, traite_par = ? WHERE id = ?')
         ->execute([$statut, maintenant(), $moi['nom'], $resa['id']]);
     $resa['statut'] = $statut;
     $mail = false;
-    if (!empty($q['prevenir']) && $statut !== 'attente') {
+    // Un seul e-mail par changement : re-confirmer une résa déjà confirmée (double appui, 2 iPad…) n'envoie rien de plus.
+    if (!empty($q['prevenir']) && $statut !== 'attente' && $statut !== $avant) {
         $mail = mail_client($resa, $statut, nettoyer_texte($q['message'] ?? '', 600));
     }
     repondre(['ok' => true, 'reservation' => resa_equipe($resa), 'mail' => $mail, 'demandes' => nb_demandes()]);
