@@ -26,12 +26,6 @@
   "agenda_titre": "Les prochaines dates",
   "agenda": [
     {
-      "date": "2026-12-12",
-      "heure": "20h",
-      "titre": "Soirée de Noël avec l'orchestre Santa Lucia",
-      "details": "COMPLET · Menu 27 € : saumon fumé, suprême de pintade sauce forestière, bûche de Noël"
-    },
-    {
       "date": "2026-12-19",
       "date_fin": "2026-12-26",
       "titre": "Restaurant fermé",
