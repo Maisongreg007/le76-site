@@ -3,26 +3,26 @@
   "petit_titre": "Du mardi au vendredi · midi",
   "titre": "Les plats du jour",
   "mot_en_valeur": "plats du jour",
-  "semaine": "Semaine du 8 au 11 décembre 2026",
+  "semaine": "Semaine du 15 au 18 décembre 2026",
   "jours": [
     {
-      "jour": "Mardi 8 décembre",
-      "plat": "Mignon de porc à la crème",
-      "details": "pâtes"
+      "jour": "Mardi 15 décembre",
+      "plat": "Menu de Noël : foie gras de canard maison, mignon de porc Wellington, bûche de Noël",
+      "details": ""
     },
     {
-      "jour": "Mercredi 9 décembre",
-      "plat": "Kassler sauce savoyarde",
+      "jour": "Mercredi 16 décembre",
+      "plat": "Suprême de pintade à la crème",
+      "details": "spätzle"
+    },
+    {
+      "jour": "Jeudi 17 décembre",
+      "plat": "Noix de jambon rôti à l'orange et au miel",
       "details": "frites"
     },
     {
-      "jour": "Jeudi 10 décembre",
-      "plat": "Colombo de poulet",
-      "details": "riz"
-    },
-    {
-      "jour": "Vendredi 11 décembre",
-      "plat": "Hachis parmentier",
+      "jour": "Vendredi 18 décembre",
+      "plat": "Lasagnes de bœuf maison",
       "details": "salade verte"
     }
   ],
