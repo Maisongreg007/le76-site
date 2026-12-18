@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Protocole 13</title>
+<meta name="claude:search" content="Jeu de société interactif nouvelle génération : une intelligence artificielle, NEXUS, sert de maître du jeu sur la télévision pendant que chaque joueur participe depuis son téléphone. Trois aventures au choix : un conte de Noël, une station spatiale en 2187 et un train de nuit en 1930, avec énigmes tirées au sort, épreuves synchronisées, rebondissement, vote et deux fins. Ambiance cinématographique avec une sphère lumineuse animée. Proche des jeux de société sur cassette vidéo et des escape games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;600&family=Inter:wght@400;500;600&family=Poiret+One&family=Michroma&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#03050a;--ink:#eef3ff;--dim:#8b96ad;--blue:#3fa9ff;--gold:#ffd98a;--violet:#a974ff;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.06)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.view{position:fixed;inset:0;display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{background:radial-gradient(120% 90% at 30% 50%,#0a1630 0%,#03050a 60%);overflow:auto}
+#home canvas{position:fixed;left:0;top:0;width:52%;height:100%}
+.hm{position:relative;margin-left:48%;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:4vw max(4vw,20px) 4vw 0;gap:14px}
+.logo{font:200 clamp(54px,8vw,108px)/.95 Sora,sans-serif;letter-spacing:.08em;margin:0}
+.logo span{display:block;font-weight:300;font-size:.34em;letter-spacing:.32em;color:var(--blue);margin-top:10px}
+.ep{color:var(--dim);margin:0 0 10px;font-size:17px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:17px;transition:background .2s,transform .2s}
+.btn:hover{background:rgba(255,255,255,.12)}.btn:active{transform:scale(.98)}
+.btn.pri{background:#eef3ff;color:#03050a;border-color:#eef3ff}.btn.pri:hover{background:#fff}
+.hm>.btn{max-width:400px}
+.note{color:var(--dim);font-size:14px;max-width:420px;margin:6px 0 0}
+.warn{color:#ffb070;font-size:14px;max-width:420px;min-height:1em;margin:0}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:720px}
+.pick{position:relative;text-align:left;border-radius:18px;border:2px solid transparent;padding:0;overflow:hidden;background:#0b0f19;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end}
+.pick svg{position:absolute;inset:0;width:100%;height:100%}
+.pick div{position:relative;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.85) 40%)}
+.pick b{display:block;font-size:17px;line-height:1.2}
+.pick small{display:block;color:#c3cbdb;font-size:13px;margin-top:4px}
+.pick.on{border-color:#eef3ff}
+.pick.rand{background:#111827;justify-content:center;align-items:center;text-align:center}
+.acts{display:flex;gap:10px;flex-wrap:wrap;max-width:720px}.acts .btn{flex:1 1 200px}
+details.set{max-width:420px;border:1px solid var(--line);border-radius:16px;padding:10px 16px;background:rgba(255,255,255,.03)}
+details.set summary{cursor:pointer;color:var(--dim);font-size:15px;min-height:28px;display:flex;align-items:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--dim)}
+.row label{flex:1 1 120px}
+select,input[type=range]{width:100%}
+select{background:#111725;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:16px}
+.mini{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px}
+@media(max-width:860px){#home canvas{position:absolute;width:100%;height:300px}.hm{margin:0;padding:270px 18px 28px}.logo{font-size:52px}.picks{grid-template-columns:1fr}.pick{min-height:130px}}
+</style>
+<section id="home" class="view on">
+  <canvas id="homeFx" aria-hidden="true"></canvas>
+  <div class="hm">
+    <h1 class="logo">NEXUS<span>PROTOCOLE 13</span></h1>
+    <p class="ep">Choisis ton aventure. Les énigmes changent à chaque partie.</p>
+    <div class="picks" id="picks"></div>
+    <div class="acts">
+      <button class="btn pri" id="bCreate">Créer une partie</button>
+      <button class="btn" id="bTest">Tester seul</button>
+      <button class="btn" id="bJoin">Rejoindre une partie</button>
+    </div>
+    <p class="warn" id="homeWarn"></p>
+    <details class="set">
+      <summary>Réglages audio et voix</summary>
+      <div class="row"><label for="sVoice">Voix de NEXUS</label>
+        <select id="sVoice">
+          <option value="claude:rounded">Voix Claude · ronde</option>
+          <option value="claude:buttery">Voix Claude · veloutée</option>
+          <option value="claude:airy">Voix Claude · aérienne</option>
+          <option value="claude:glassy">Voix Claude · cristalline</option>
+          <optgroup label="Voix de l'ordinateur (français)" id="sysVoices"><option value="system">Meilleure voix disponible</option></optgroup>
+          <option value="mute">Sans voix (sous-titres)</option>
+        </select></div>
+      <div class="row"><label for="sRate">Débit</label><input type="range" id="sRate" min="0.75" max="1.15" step="0.05" value="0.95"></div>
+      <div class="row"><label for="sVol">Volume musique et effets</label><input type="range" id="sVol" min="0" max="1" step="0.05" value="0.8"></div>
+      <div class="row"><button class="mini" id="bHear">Écouter NEXUS</button></div>
+    </details>
+    <p class="note">Il faut une télévision reliée à cet ordinateur et un téléphone par joueur. Rien à installer. Environ 25 minutes par aventure.</p>
+  </div>
+</section>
+
+<style>
+.stage{position:absolute;inset:0;overflow:hidden;background:#000;container-type:size;color:#eef3ff;user-select:none}
+.stage canvas.fx{position:absolute;inset:0;width:100%;height:100%}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.6))}
+.stage.th-train::after{background:radial-gradient(90% 80% at 50% 50%,rgba(120,70,20,.06) 40%,rgba(40,20,5,.75))}
+.stage.flick{animation:flk .9s steps(2) 2}
+@keyframes flk{50%{filter:brightness(.25)}}
+.ly{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+.ly.on{opacity:1;visibility:visible}
+.sub{position:absolute;left:50%;bottom:7cqh;transform:translateX(-50%);width:min(84cqw,1100px);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;z-index:3}
+.sub.on{opacity:1}
+.sub b{display:block;font:600 1.7cqh Sora,sans-serif;letter-spacing:.3em;color:var(--emo,#3fa9ff);margin-bottom:.8cqh}
+.sub p{margin:0;font:500 3.4cqh/1.35 Inter,sans-serif;text-shadow:0 2px 18px #000,0 0 4px #000;min-height:2.7em}
+.hud{position:absolute;top:4cqh;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;opacity:0;transition:opacity 1s;z-index:2}
+.hud.on{opacity:1}
+.frags{display:flex;gap:1.4cqh;align-items:center;font:300 1.8cqh Sora,sans-serif;color:#8b96ad}
+.frags i{width:2.4cqh;height:2.4cqh;transform:rotate(45deg);border:1px solid rgba(255,255,255,.35);display:block}
+.frags i.got{background:var(--gold);border-color:var(--gold);box-shadow:0 0 2cqh var(--gold)}
+.timer{font:200 5cqh Sora,sans-serif;font-variant-numeric:tabular-nums}
+.timer.low{color:#ff6a5c}
+.sol{position:absolute;right:2cqw;bottom:2cqh;max-width:38cqw;background:rgba(255,217,138,.12);border:1px solid rgba(255,217,138,.4);color:#ffe3a8;border-radius:1.4cqh;padding:1.2cqh 1.6cqh;font-size:1.8cqh;display:none;z-index:4}
+.sol.on{display:block}
+.ctrl{position:absolute;left:1.6cqw;bottom:1.6cqh;display:flex;gap:6px;opacity:.18;transition:opacity .3s;z-index:5}
+.ctrl:hover,.ctrl:focus-within{opacity:1}
+.ctrl button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,24,.8);font-size:13px}
+.ctrl span{align-self:center;font-size:12px;color:#8b96ad;padding:0 6px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 1.6s;z-index:6}
+.flash.on{opacity:1;transition:opacity .08s}
+.tfont{font-family:var(--tf,Sora),sans-serif}
+</style>
+<section id="tv" class="view"><div class="stage" id="stage">
+  <canvas class="fx" id="tvFx" aria-hidden="true"></canvas>
+
+  <style>
+  .ck{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ck svg{height:58cqh;width:auto;filter:drop-shadow(0 0 6cqh rgba(255,170,90,.25))}
+  .ckdate{position:absolute;top:8cqh;left:0;right:0;text-align:center;font:300 2.2cqh Sora,sans-serif;letter-spacing:.2em;color:#e9d2b0}
+  .ckn{position:absolute;bottom:9cqh;left:0;right:0;text-align:center;font:200 9cqh Sora,sans-serif;color:#f6e6cc;font-variant-numeric:tabular-nums;transition:color .3s}
+  .ckn.v{color:var(--violet);text-shadow:0 0 5cqh var(--violet)}
+  .ckn.r{color:#ff5c6c;text-shadow:0 0 5cqh #ff5c6c}
+  .ckn small{display:block;font-size:.26em;letter-spacing:.2em;color:#9fb0c8;margin-bottom:1cqh}
+  .introsvg{height:62cqh;width:auto;max-width:90cqw}
+  @keyframes pass{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+  .poles{animation:pass 1.1s linear infinite}
+  .hills{animation:pass 9s linear infinite}
+  </style>
+  <div class="ly ck" id="lyClock">
+    <div class="ckdate">ALSACE · 24 DÉCEMBRE 2026</div>
+    <svg viewBox="0 0 240 300" aria-label="Horloge ancienne">
+      <defs>
+        <linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#3a1f12"/><stop offset=".5" stop-color="#6b3b20"/><stop offset="1" stop-color="#2a160c"/></linearGradient>
+        <radialGradient id="fc" cx=".45" cy=".4"><stop offset="0" stop-color="#fff8e8"/><stop offset="1" stop-color="#d9c39a"/></radialGradient>
+        <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#8a6a2a"/><stop offset=".5" stop-color="#f1d27a"/><stop offset="1" stop-color="#7a5a20"/></linearGradient>
+      </defs>
+      <path d="M20 290V120a100 100 0 0 1 200 0v170z" fill="url(#wd)"/>
+      <path d="M30 290V122a90 90 0 0 1 180 0v168" fill="none" stroke="#1d0e06" stroke-width="3"/>
+      <circle cx="120" cy="120" r="82" fill="url(#br)"/>
+      <circle cx="120" cy="120" r="74" fill="url(#fc)"/>
+      <g id="ckNums" font-family="Georgia,serif" font-size="14" fill="#3a2414" text-anchor="middle"></g>
+      <text id="ck13" x="120" y="66" font-family="Georgia,serif" font-size="13" fill="#a974ff" text-anchor="middle" opacity="0">XIII</text>
+      <line id="ckH" x1="120" y1="120" x2="120" y2="82" stroke="#1a0f08" stroke-width="5" stroke-linecap="round"/>
+      <line id="ckM" x1="120" y1="120" x2="120" y2="62" stroke="#1a0f08" stroke-width="3" stroke-linecap="round"/>
+      <line id="ckS" x1="120" y1="130" x2="120" y2="58" stroke="#9a2a1a" stroke-width="1.4"/>
+      <circle cx="120" cy="120" r="5" fill="#1a0f08"/>
+      <rect x="70" y="214" width="100" height="66" rx="6" fill="#140904" opacity=".7"/>
+      <g id="ckPend"><line x1="120" y1="214" x2="120" y2="258" stroke="url(#br)" stroke-width="2"/><circle cx="120" cy="262" r="10" fill="url(#br)"/></g>
+    </svg>
+    <div class="ckn" id="ckCount"></div>
+  </div>
+  <div class="ly ck" id="lyIntro"><div class="ckdate tfont" id="inDate"></div><div id="inPic"></div><div class="ckn tfont" id="inCount"></div></div>
+
+  <style>
+  .cast{display:flex;align-items:flex-end;justify-content:center;gap:2.4cqw;padding:0 4cqw 26cqh}
+  .cast div{width:17cqw;text-align:center;opacity:0;transform:translateY(3cqh);transition:opacity 1s,transform 1s}
+  .cast.on div{opacity:1;transform:none}
+  .cast i{display:grid;place-items:center;width:11cqh;height:11cqh;margin:0 auto 1.4cqh;border-radius:50%;font:300 4.4cqh var(--tf,Sora),serif;font-style:normal;border:1px solid var(--acc,#3fa9ff);background:rgba(255,255,255,.04);color:var(--acc,#3fa9ff)}
+  .cast b{display:block;font:600 2.2cqh Inter,sans-serif}
+  .cast span{display:block;color:#a9b4c9;font-size:1.7cqh;line-height:1.3;margin-top:.6cqh}
+  </style>
+  <div class="ly cast" id="lyCast"></div>
+
+  <style>
+  .jn{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .jnr{grid-column:2;display:flex;flex-direction:column;align-items:center;gap:2.4cqh;padding-right:6cqw}
+  .qr{background:#fff;border-radius:2.4cqh;padding:2.2cqh;width:34cqh;height:34cqh;box-shadow:0 0 8cqh rgba(63,169,255,.35)}
+  .qr svg{width:100%;height:100%;display:block}
+  .jcode{font:200 7cqh Sora,sans-serif;letter-spacing:.12em}
+  .jtxt{font-size:2.2cqh;color:#a9b4c9;margin:0;text-align:center}
+  .roster{display:flex;flex-wrap:wrap;gap:1.2cqh;justify-content:center;max-width:44cqw;min-height:6cqh}
+  .roster span{padding:1cqh 2.2cqh;border-radius:99px;background:rgba(63,169,255,.14);border:1px solid rgba(63,169,255,.5);font-size:2.4cqh;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}}
+  .go{pointer-events:auto;min-height:6cqh;padding:0 4cqh;border-radius:99px;border:0;background:#eef3ff;color:#03050a;font:600 2.4cqh Inter,sans-serif;display:none}
+  .go.on{display:block}
+  </style>
+  <div class="ly jn" id="lyJoin">
+    <div class="jnr">
+      <div class="qr" id="qr"></div>
+      <div class="jcode" id="jCode">----</div>
+      <p class="jtxt" id="jTxt">Scanne le code avec l'appareil photo de ton téléphone,<br>ou va à l'adresse <b id="jUrl" style="color:#eef3ff"></b></p>
+      <div class="roster" id="roster"></div>
+      <button class="go" id="bGo">Lancer l'aventure</button>
+    </div>
+  </div>
+
+  <style>
+  .ph1{display:flex;align-items:flex-start;justify-content:flex-end;padding:9cqh 6cqw 0 0}
+  .ph1 .frame{width:min(58cqw,85cqh);max-height:64cqh;aspect-ratio:4/3;background:#f3ead8;padding:1.4cqh 1.4cqh 4cqh;border-radius:.6cqh;transform:rotate(-1.5deg);box-shadow:0 4cqh 10cqh rgba(0,0,0,.6);position:relative;overflow:hidden}
+  .th-futur .ph1 .frame{background:#0f1c2a;border:1px solid #5fe1ff;transform:none;border-radius:1.2cqh}
+  .th-train .ph1 .frame{background:#e9dcc0;filter:sepia(.35)}
+  .ph1 .frame svg{width:100%;height:100%;display:block}
+  .ph1 .frame::after{content:"";position:absolute;left:0;right:0;height:12%;top:-12%;background:linear-gradient(transparent,rgba(169,116,255,.35),transparent);animation:scan 3.2s linear infinite}
+  @keyframes scan{to{top:100%}}
+  .ph1 .cap{position:absolute;bottom:.8cqh;left:0;right:0;text-align:center;font:italic 1.8cqh Georgia,serif;color:#5a4632}
+  .th-futur .ph1 .cap{color:#5fe1ff;font:1.6cqh Michroma,sans-serif;font-style:normal}
+  .photo .hl{animation:hl 1s ease-in-out infinite alternate}
+  @keyframes hl{to{opacity:.35}}
+  </style>
+  <div class="ly ph1" id="lyPhoto"><div class="frame"><div id="tvPhoto" style="height:100%"></div><div class="cap" id="phCap"></div></div></div>
+
+  <style>
+  .rd{display:flex;align-items:center;justify-content:flex-end;padding:0 6cqw 14cqh 0}
+  .rdw{width:56cqw;display:flex;flex-direction:column;gap:2.4cqh}
+  .rdw h3{margin:0;font:300 2cqh Sora,sans-serif;letter-spacing:.2em;color:var(--acc,#3fa9ff)}
+  .rdw p{margin:0;font:300 3.6cqh/1.3 var(--tf,Sora),sans-serif}
+  .rdw .big{font:400 7cqh Michroma,sans-serif;letter-spacing:.16em;color:var(--gold);text-align:center;padding:2cqh;border:1px dashed rgba(255,217,138,.4);border-radius:1.4cqh}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqh}
+  .opts div{padding:2cqh 2.4cqh;border-radius:1.6cqh;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);font-size:2.8cqh;display:flex;gap:1.6cqh;align-items:center;transition:all .5s}
+  .opts div em{font-style:normal;color:var(--acc,#3fa9ff);font-weight:600}
+  .opts div.x{opacity:.25;text-decoration:line-through}
+  .opts div.ok{border-color:#46e696;background:rgba(70,230,150,.18)}
+  </style>
+  <div class="ly rd" id="lyRiddle"><div class="rdw"><h3 id="rdT"></h3><p id="rdQ"></p><div class="big" id="rdB"></div><div class="opts" id="rdO"></div></div></div>
+
+  <style>
+  .mb{display:flex;align-items:center;justify-content:flex-end;padding-right:7cqw}
+  .mbw{display:flex;flex-direction:column;align-items:center;gap:4cqh}
+  .mbw h3{margin:0;font:300 2.2cqh Sora,sans-serif;letter-spacing:.2em;color:var(--acc,#3fa9ff)}
+  .keys{display:flex;gap:3cqh}
+  .key{width:12cqh;height:12cqh;border-radius:50%;display:grid;place-items:center;font:600 2.2cqh Inter,sans-serif;color:#03050a;opacity:.32;transition:opacity .15s,transform .15s;text-align:center;line-height:1.1}
+  .key.lit{opacity:1;transform:scale(1.12);box-shadow:0 0 6cqh currentColor}
+  .key em{font-style:normal;color:#03050a}
+  .dots{display:flex;gap:1.6cqh}.dots i{width:1.8cqh;height:1.8cqh;border-radius:50%;border:1px solid rgba(255,255,255,.5)}.dots i.on{background:var(--gold);border-color:var(--gold)}
+  </style>
+  <div class="ly mb" id="lyBox"><div class="mbw"><h3 id="sqT"></h3><div id="sqPic"></div><div class="keys" id="tvKeys"></div><div class="dots" id="tvDots"></div></div></div>
+
+  <style>
+  .hd{display:flex;align-items:center;justify-content:flex-end;padding-right:8cqw}
+  .hdl{display:flex;flex-direction:column;gap:1.6cqh;font-size:2.6cqh;min-width:30cqw}
+  .hdl h3{margin:0;font:300 2.2cqh Sora,sans-serif;letter-spacing:.2em;color:var(--acc,#3fa9ff)}
+  .hdl div{display:flex;align-items:center;gap:1.4cqh;color:#8b96ad;transition:color .2s}
+  .hdl div i{width:2cqh;height:2cqh;border-radius:50%;border:1px solid currentColor}
+  .hdl div.on{color:#fff}.hdl div.on i{background:#ff5c6c;border-color:#ff5c6c;box-shadow:0 0 2cqh #ff5c6c}
+  .pct{font:200 9cqh Sora,sans-serif;font-variant-numeric:tabular-nums}
+  </style>
+  <div class="ly hd" id="lyHold"><div class="hdl"><h3 id="hdT"></h3><div class="pct" id="hPct">0 %</div><div id="hList"></div></div></div>
+
+  <style>
+  .vt{display:flex;align-items:flex-end;justify-content:center;gap:8cqw;padding-bottom:30cqh}
+  .vo{width:30cqw;text-align:center;padding:3cqh;border-radius:3cqh;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);transition:all .8s}
+  .vo h3{margin:0 0 1cqh;font:300 3.2cqh var(--tf,Sora),sans-serif}
+  .vo p{margin:0;color:#a9b4c9;font-size:2cqh}
+  .vo .vd{display:flex;gap:1cqh;justify-content:center;margin-top:2cqh;min-height:2cqh}.vo .vd i{width:2cqh;height:2cqh;border-radius:50%;background:#eef3ff}
+  .vo.win{border-color:var(--gold);box-shadow:0 0 8cqh rgba(255,217,138,.4)}
+  .vo.lose{opacity:.25}
+  </style>
+  <div class="ly vt" id="lyVote">
+    <div class="vo" id="voA"><h3></h3><p></p><div class="vd"></div></div>
+    <div class="vo" id="voB"><h3></h3><p></p><div class="vd"></div></div>
+  </div>
+
+  <style>
+  .cr{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.6cqh;background:radial-gradient(70% 60% at 50% 45%,rgba(255,217,138,.10),transparent)}
+  .cr h2{margin:0;font:200 12cqh/1 Sora,sans-serif;letter-spacing:.08em}
+  .cr h2 span{display:block;font-size:.3em;font-weight:300;letter-spacing:.32em;color:var(--acc,#3fa9ff);margin-top:1.6cqh}
+  .cr p{margin:0;color:#c9d2e3;font-size:2.4cqh}
+  .cr .big{font:300 3.6cqh/1.3 var(--tf,Sora),sans-serif;color:var(--gold);margin-top:5cqh;max-width:70cqw}
+  .cr .eps{font-size:1.8cqh;color:#7f8aa3;margin-top:4cqh}
+  .cr button{pointer-events:auto;margin-top:3cqh;min-height:5cqh;padding:0 3cqh;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;font-size:2cqh}
+  </style>
+  <div class="ly cr" id="lyCred">
+    <h2>NEXUS<span id="crT"></span></h2>
+    <p id="crE"></p>
+    <p style="color:#8b96ad">Prototype jouable · Décembre 2026 · Imaginé par Greg</p>
+    <p class="big" id="crL"></p>
+    <p class="eps">Trois aventures : Le treizième coup de minuit · Station Oméga · Le Train de minuit</p>
+    <button id="bAgain">Rejouer avec de nouvelles énigmes</button>
+  </div>
+
+  <div class="hud" id="hud"><div class="frags" id="frags"><span id="fLab">Fragments</span> <i></i><i></i><i></i><i></i></div><div class="timer" id="timer"></div></div>
+  <div class="sub" id="sub"><b>NEXUS</b><p id="subP"></p></div>
+  <div class="sol" id="sol"></div>
+  <div class="flash" id="flash"></div>
+  <div class="ctrl" id="ctrl">
+    <button id="cSkip" title="Espace">Passer la réplique</button>
+    <button id="cNext" title="Flèche droite">Scène suivante</button>
+    <button id="cHint" title="H">Indice</button>
+    <button id="cFull" title="F">Plein écran</button>
+    <span id="cScene"></span>
+  </div>
+</div></section>
+
+<style>
+#lab{background:#070a12;overflow:auto}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;padding:16px;min-height:100%}
+.labtv{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);align-self:start}
+.labtv .stage{position:absolute}
+.rg{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.rg h2{font:600 15px Inter,sans-serif;margin:6px 0 0;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.chips button.on{background:#eef3ff;color:#03050a}
+.phones{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+.pf{width:250px;height:520px;flex:none;border-radius:34px;border:8px solid #1c2230;background:#000;position:relative;overflow:hidden}
+.pf .ph{position:absolute;inset:0}
+.pfl{text-align:center;font-size:12px;color:var(--dim);margin-top:4px}
+.plan{font-size:13px;color:#c9d2e3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.5}
+@media(max-width:1100px){.lab{grid-template-columns:1fr}}
+</style>
+<section id="lab" class="view"><div class="lab">
+  <div>
+    <div class="labtv" id="labTv"></div>
+    <div class="rg">
+      <h2>Téléphones simulés</h2>
+      <div class="chips"><button id="lConnect">Connecter les joueurs</button><button id="lAdd">Ajouter un joueur</button><button id="lHome">Quitter le mode test</button></div>
+      <div class="phones" id="phones"></div>
+    </div>
+  </div>
+  <div class="rg" style="width:300px">
+    <h2>Aventure</h2>
+    <select id="lSc"></select>
+    <div class="plan" id="lPlan"></div>
+    <div class="chips"><button id="lReroll">Tirer d'autres énigmes</button></div>
+    <h2>Aller à la scène</h2>
+    <div class="chips" id="lScenes"></div>
+    <h2>Régie</h2>
+    <div class="chips">
+      <button id="lSol">Afficher les solutions</button>
+      <button id="lTimer" class="on">Chronomètre actif</button>
+      <button id="lWin">Réussir l'épreuve</button>
+      <button id="lReplay">Rejouer la scène</button>
+      <button id="lEndA">Tester la fin A</button>
+      <button id="lEndB">Tester la fin B</button>
+    </div>
+    <h2>Voix</h2>
+    <select id="lVoice"></select>
+    <div class="chips"><button id="lHear">Comparer : écouter une réplique</button></div>
+    <p class="note">Les sons sortent de l'écran TV. Les téléphones simulés reçoivent exactement ce que verront les vrais.</p>
+  </div>
+</div></section>
+
+<style>
+.ph{height:100%;display:flex;flex-direction:column;background:radial-gradient(130% 70% at 50% 0%,#0c1730,#03050a 65%);color:#eef3ff;font-size:16px;overflow:hidden}
+.ph.th-train{background:radial-gradient(130% 70% at 50% 0%,#2a1a0c,#0a0603 65%)}
+.ph.th-futur{background:radial-gradient(130% 70% at 50% 0%,#06222c,#02070a 65%)}
+.ph header{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+.ph header b{font:600 13px Sora,sans-serif;letter-spacing:.24em}
+.ph header span{margin-left:auto;font-size:13px;color:#8b96ad}
+.orb{--c:#3fa9ff;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff 0,var(--c) 35%,transparent 72%);box-shadow:0 0 16px var(--c)}
+.orb.big{width:120px;height:120px;margin:0 auto;animation:breath 3s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.08)}}
+.pb{flex:1;overflow:auto;padding:12px 18px 22px;display:flex;flex-direction:column;gap:14px}
+.pb.mid{justify-content:center;text-align:center}
+.pb h2{margin:0;font:300 24px/1.15 Sora,sans-serif}
+.pb p{margin:0;color:#b6c0d4}
+.pb input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#eef3ff;font-size:17px;padding:0 16px}
+.pb label{font-size:14px;color:#8b96ad;margin-bottom:-8px}
+.pbtn{min-height:56px;border-radius:16px;border:0;background:#eef3ff;color:#03050a;font-weight:600;font-size:17px;padding:8px 14px}
+.pbtn.sec{background:rgba(255,255,255,.1);color:#eef3ff;border:1px solid var(--line)}
+.pbtn:disabled{opacity:.3;text-decoration:line-through}
+.pcard{border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:16px}
+.pcard.secret{border-color:rgba(255,217,138,.5);background:rgba(255,217,138,.08)}
+.pcard.secret b{color:var(--gold);font-size:13px;display:block;margin-bottom:6px}
+.pz{overflow:auto;border-radius:12px;background:#f3ead8;padding:6px}
+.pz svg{display:block;width:100%}
+.pz.zoom svg{width:220%}
+.photo [data-o]{cursor:pointer}
+.photo [data-o].tap{filter:brightness(1.6)}
+.pkeys{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pkey{aspect-ratio:1;border-radius:50%;border:0;font:600 18px Inter,sans-serif;color:#03050a;transition:transform .1s}
+.pkey:active{transform:scale(.92)}
+.pad{width:min(70vw,230px);aspect-ratio:1;margin:0 auto;border-radius:50%;border:2px solid rgba(255,92,108,.6);background:radial-gradient(circle,rgba(255,92,108,.25),transparent 70%);display:grid;place-items:center;font-weight:600;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad.on{background:radial-gradient(circle,rgba(255,92,108,.75),rgba(255,92,108,.15) 70%);box-shadow:0 0 40px rgba(255,92,108,.6)}
+.pbar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:#ff5c6c;transition:width .15s}
+.pdots{display:flex;gap:8px;justify-content:center}.pdots i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}.pdots i.on{background:var(--gold);border-color:var(--gold)}
+.pv{display:flex;flex-direction:column;gap:10px}
+.small{font-size:13px;color:#7f8aa3}
+.bigcode{font:400 26px Michroma,sans-serif;letter-spacing:.12em;color:var(--gold);text-align:center;word-break:break-all}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/* ================= Réglages ================= */
+const NET = "http";   /* "room" : page hébergée chez Claude · "http" : hébergement autonome (api.php) */
+const JOIN_URL = NET==="http" ? location.href.split("#")[0] : "https://claude.ai/artifact/5vL4KRpv5P4PvVdUZqWbit";
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pickR = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const EMO0 = { b:[63,169,255], g:[70,230,150], o:[255,150,60], r:[255,64,76], v:[169,116,255], w:[255,224,160] };
+const EMO = {...EMO0};
+const isPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
+const mf = m => 440*Math.pow(2,(m-69)/12);
+
+/* ================= Audio ================= */
+const A = {
+  ctx:null, vol:.8, loops:{},
+  init(){
+    if (this.ctx){ this.ctx.resume?.(); return; }
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const c = this.ctx = new C();
+    this.master = c.createGain(); this.master.gain.value = this.vol;
+    const comp = c.createDynamicsCompressor(); this.master.connect(comp); comp.connect(c.destination);
+    this.rev = c.createConvolver(); this.rev.buffer = this.impulse(3.4);
+    const rg = c.createGain(); rg.gain.value = .42; this.rev.connect(rg); rg.connect(this.master);
+    this.sfx = c.createGain(); this.sfx.connect(this.master); this.sfx.connect(this.rev);
+    this.mus = c.createGain(); this.mus.gain.value = .5; this.mus.connect(this.master); this.mus.connect(this.rev);
+    this.noise = c.createBuffer(1, c.sampleRate*2, c.sampleRate);
+    const d = this.noise.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    this.startDrone(); this.startWind();
+    setInterval(() => { if (this.fireOn && Math.random() < .55) this.crack(); }, 120);
+  },
+  impulse(s){ const c=this.ctx,l=c.sampleRate*s,b=c.createBuffer(2,l,c.sampleRate); for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<l;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/l,2.6);} return b; },
+  setVol(v){ this.vol=v; if(this.master) this.master.gain.value=v; },
+  env(g,t,a,peak,d){ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+a+d); },
+  bell(f,{g=.3,d=5,at=0,detune=0}={}){
+    if(!this.ctx) return; const c=this.ctx,t=c.currentTime+at;
+    [[.5,.35],[1,1],[2.01,.5],[2.42,.32],[3,.22],[4.17,.15],[5.43,.1]].forEach(([m,a])=>{
+      const o=c.createOscillator(),gn=c.createGain(); o.frequency.value=f*m; o.detune.value=detune;
+      this.env(gn,t,.004,g*a,d/Math.sqrt(Math.max(m,.6))); o.connect(gn); gn.connect(this.sfx); o.start(t); o.stop(t+d+.5);
+    });
+  },
+  box(f,at=0,g=.22){
+    if(!this.ctx) return; const c=this.ctx,t=c.currentTime+at;
+    [[1,1],[2,.22],[3.98,.1],[6.1,.05]].forEach(([m,a])=>{const o=c.createOscillator(),gn=c.createGain();o.frequency.value=f*m;this.env(gn,t,.003,g*a,1.6/m);o.connect(gn);gn.connect(this.sfx);o.start(t);o.stop(t+2);});
+  },
+  beep(f,at=0,g=.16,d=.35,type='sine'){ if(!this.ctx) return; const c=this.ctx,t=c.currentTime+at,o=c.createOscillator(),gn=c.createGain(); o.type=type; o.frequency.value=f; gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(g,t+.01); gn.gain.setValueAtTime(g,t+d*.7); gn.gain.linearRampToValueAtTime(0,t+d); o.connect(gn); gn.connect(this.sfx); o.start(t); o.stop(t+d+.05); },
+  keySound(k,at=0){ if(k.s==='bell') this.bell(k.f,{g:.22,d:3,at}); else if(k.s==='beep') { this.beep(k.f,at,.16,.32); this.beep(k.f*2,at,.05,.32,'triangle'); } else if(k.s==='tel') this.beep(k.f,at,.2,k.d||.18,'square'); else this.box(k.f,at,.26); },
+  noiseHit({at=0,dur=.04,f=3000,q=1,g=.2,type='bandpass',dest}={}){
+    if(!this.ctx) return; const c=this.ctx,t=c.currentTime+at,s=c.createBufferSource(),bq=c.createBiquadFilter(),gn=c.createGain();
+    s.buffer=this.noise; s.playbackRate.value=.8+Math.random()*.4; bq.type=type; bq.frequency.value=f; bq.Q.value=q;
+    this.env(gn,t,.002,g,dur); s.connect(bq); bq.connect(gn); gn.connect(dest||this.sfx); s.start(t,Math.random()); s.stop(t+dur+.1);
+  },
+  tick(){ this.noiseHit({f:2600,q:6,g:.35,dur:.03}); this.noiseHit({at:.012,f:1200,q:4,g:.12,dur:.05}); },
+  crack(){ this.noiseHit({f:1500+Math.random()*3000,q:.8,g:.05+Math.random()*.08,dur:.01+Math.random()*.03}); },
+  radio(sec=2){ for(let i=0;i<sec*25;i++) this.noiseHit({at:i*.04,f:1800+Math.random()*2500,q:.6,g:.03+Math.random()*.12,dur:.03}); },
+  heart(at=0){ if(!this.ctx) return; const c=this.ctx; [0,.28].forEach((o,i)=>{const t=c.currentTime+at+o,os=c.createOscillator(),gn=c.createGain();os.frequency.setValueAtTime(75,t);os.frequency.exponentialRampToValueAtTime(38,t+.16);this.env(gn,t,.01,i?.45:.7,.22);os.connect(gn);gn.connect(this.master);os.start(t);os.stop(t+.4);}); },
+  glitch(dur=1){
+    if(!this.ctx) return; const c=this.ctx,t=c.currentTime;
+    const s=c.createBufferSource(),ws=c.createWaveShaper(),gn=c.createGain(),bq=c.createBiquadFilter();
+    const cv=new Float32Array(256); for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.round(x*4)/4;} ws.curve=cv;
+    s.buffer=this.noise; s.loop=true; bq.type='bandpass'; bq.Q.value=2;
+    bq.frequency.setValueAtTime(300,t); bq.frequency.exponentialRampToValueAtTime(5000,t+dur);
+    gn.gain.setValueAtTime(0,t); for(let k=0;k<dur*18;k++) gn.gain.setValueAtTime(Math.random()<.6?.28:0,t+k/18);
+    gn.gain.setValueAtTime(0,t+dur);
+    s.connect(bq); bq.connect(ws); ws.connect(gn); gn.connect(this.sfx); s.start(t); s.stop(t+dur+.1);
+    const o=c.createOscillator(),g2=c.createGain(); o.type='square'; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(60,t+dur);
+    this.env(g2,t,.01,.06,dur); o.connect(g2); g2.connect(this.sfx); o.start(t); o.stop(t+dur+.1);
+  },
+  sweep(f0,f1,dur,g=.3,q=1.4){ if(!this.ctx) return; const c=this.ctx,t=c.currentTime,s=c.createBufferSource(),bq=c.createBiquadFilter(),gn=c.createGain(); s.buffer=this.noise; s.loop=true; bq.type='bandpass'; bq.Q.value=q; bq.frequency.setValueAtTime(f0,t); bq.frequency.exponentialRampToValueAtTime(f1,t+dur); gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(g,t+dur*.6); gn.gain.linearRampToValueAtTime(0,t+dur); s.connect(bq); bq.connect(gn); gn.connect(this.sfx); s.start(t); s.stop(t+dur+.1); },
+  whoosh(){ this.sweep(200,5000,1.5,.35); },
+  screech(){ this.sweep(4200,1800,2.2,.22,18); this.sweep(3100,1500,2.4,.16,22); },
+  whistle(){ if(!this.ctx) return; const c=this.ctx,t=c.currentTime; [740,932,1109].forEach(f=>{ const o=c.createOscillator(),gn=c.createGain(),l=c.createOscillator(),lg=c.createGain(); o.frequency.value=f; l.frequency.value=6; lg.gain.value=8; l.connect(lg); lg.connect(o.frequency); gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(.05,t+.15); gn.gain.setValueAtTime(.05,t+1.4); gn.gain.linearRampToValueAtTime(0,t+1.9); o.connect(gn); gn.connect(this.sfx); o.start(t); l.start(t); o.stop(t+2); l.stop(t+2); }); this.sweep(800,1200,1.9,.06); },
+  alarm(n=3){ for(let i=0;i<n;i++){ this.beep(880,i*.9,.12,.4,'square'); this.beep(660,i*.9+.42,.12,.4,'square'); } },
+  loop(name,on,ms,fn){ clearInterval(this.loops[name]); if(on){ let i=0; this.loops[name]=setInterval(()=>fn(i++),ms); } },
+  chug(on){ this.loop('chug',on,190,i=>{ const acc=i%4===0; this.noiseHit({f:acc?140:220,q:.7,g:acc?.35:.16,dur:.12,type:'lowpass'}); if(i%2) this.noiseHit({f:5200,q:3,g:.02,dur:.03}); }); },
+  hum(on){ this.loop('hum',on,2400,()=>this.beep(58,0,.05,2.4,'sawtooth')); },
+  ok(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>this.box(f*2,i*.09,.18)); },
+  bad(){ if(!this.ctx) return; const c=this.ctx,t=c.currentTime; [110,116.5].forEach(f=>{const o=c.createOscillator(),gn=c.createGain(),bq=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;bq.type='lowpass';bq.frequency.value=700;this.env(gn,t,.01,.14,.4);o.connect(bq);bq.connect(gn);gn.connect(this.sfx);o.start(t);o.stop(t+.5);}); },
+  blip(){ if(!this.ctx) return; const c=this.ctx,t=c.currentTime,o=c.createOscillator(),gn=c.createGain(); o.frequency.setValueAtTime(880,t); o.frequency.exponentialRampToValueAtTime(1500,t+.12); this.env(gn,t,.005,.12,.25); o.connect(gn); gn.connect(this.sfx); o.start(t); o.stop(t+.3); },
+  CHORDS:{ b:[55,82.41,110,164.8], o:[58.27,87.31,116.5,174.6], r:[55,77.78,103.8,155.6], v:[55,82.41,116.5,155.6], w:[65.41,98,130.8,164.8], g:[73.42,110,146.8,220] },
+  startDrone(){
+    const c=this.ctx; this.dg=c.createGain(); this.dg.gain.value=0; const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=520; lp.Q.value=2;
+    const lfo=c.createOscillator(),lg=c.createGain(); lfo.frequency.value=.07; lg.gain.value=260; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    this.dosc=this.CHORDS.b.map((f,i)=>{const o=c.createOscillator();o.type=i?'sawtooth':'sine';o.frequency.value=f;o.detune.value=(i%2?7:-7);const g=c.createGain();g.gain.value=i?.05:.25;o.connect(g);g.connect(lp);o.start();return o;});
+    lp.connect(this.dg); this.dg.connect(this.mus);
+  },
+  mood(e){ if(!this.ctx) return; const ch=this.CHORDS[e]||this.CHORDS.b; this.dosc.forEach((o,i)=>o.frequency.setTargetAtTime(ch[i],this.ctx.currentTime,.8)); },
+  drone(v){ if(this.dg) this.dg.gain.setTargetAtTime(v,this.ctx.currentTime,1.2); },
+  startWind(){ const c=this.ctx,s=c.createBufferSource(),bq=c.createBiquadFilter(); this.wg=c.createGain(); this.wg.gain.value=0; s.buffer=this.noise; s.loop=true; bq.type='bandpass'; bq.frequency.value=420; bq.Q.value=.8; const l=c.createOscillator(),lg=c.createGain(); l.frequency.value=.11; lg.gain.value=240; l.connect(lg); lg.connect(bq.frequency); l.start(); s.connect(bq); bq.connect(this.wg); this.wg.connect(this.master); s.start(); },
+  wind(v){ if(this.wg) this.wg.gain.setTargetAtTime(v*.5,this.ctx.currentTime,1.5); },
+  fire(on){ this.fireOn=on; },
+  stopAll(){ this.fire(false); this.chug(false); this.hum(false); this.wind(0); },
+  duck(on){ if(this.mus) this.mus.gain.setTargetAtTime(on?.2:.5,this.ctx.currentTime,.3); },
+  pad(midis,at,dur,g=.05,type='triangle'){ if(!this.ctx) return; const c=this.ctx,t=c.currentTime+at; midis.forEach(m=>{const o=c.createOscillator(),gn=c.createGain(),bq=c.createBiquadFilter();o.type=type;o.frequency.value=mf(m);bq.type='lowpass';bq.frequency.value=900;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.4);gn.gain.setValueAtTime(g,t+dur-.3);gn.gain.linearRampToValueAtTime(0,t+dur+.4);o.connect(bq);bq.connect(gn);gn.connect(this.mus);o.start(t);o.stop(t+dur+.5);}); },
+  /* Douce nuit (Franz Xaver Gruber, 1818, domaine public) */
+  silentNight(beat=.46){
+    const M=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],
+      [69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],
+      [74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
+    let t=.2; M.forEach(([m,d])=>{this.box(mf(m+12),t,.2); t+=d*beat;});
+    const CH={C:[48,55,64],G:[43,53,59],F:[41,53,57]}; 'CCCCGGCCFFCCFFCCGGCCCGCC'.split('').forEach((k,i)=>this.pad(CH[k],.2+i*3*beat,3*beat,.035));
+  },
+  /* Thème original de la station : arpèges lents */
+  space(){ const P=[[57,60,64,69],[53,57,60,65],[48,52,55,60],[55,59,62,67]]; let t=.2;
+    for(let r=0;r<3;r++) P.forEach(ch=>{ this.pad(ch.map(m=>m-12),t,3.2,.03,'sine'); for(let i=0;i<8;i++) this.beep(mf(ch[i%4]+12+(i>3?12:0)),t+i*.4,.05,.5,'sine'); t+=3.2; }); },
+  /* Valse originale pour le train de 1930 */
+  waltz(){ const M=[[64,1],[67,1],[72,1],[71,2],[67,1],[69,1],[65,1],[69,1],[67,3],[64,1],[67,1],[72,1],[74,2],[72,1],[71,1],[69,1],[71,1],[72,3],
+      [76,1],[74,1],[72,1],[71,2],[69,1],[67,1],[69,1],[71,1],[72,2],[67,1],[64,1],[65,1],[67,1],[72,3]]; let t=.2,b=.42;
+    M.forEach(([m,d])=>{ this.box(mf(m),t,.2); t+=d*b; });
+    for(let i=0;i<12;i++){ const r=[48,43,41,48][i%4]; this.pad([r],.2+i*3*b,b*.8,.06,'sine'); this.pad([r+12,r+16],.2+i*3*b+b,b*1.6,.025); } }
+};
+
+/* ================= Voix de NEXUS ================= */
+const V = {
+  mode:'claude', voice:'rounded', rate:.95, tts:null, sys:null, q:Promise.resolve(), ep:0, busy:false, skipping:false, waitR:null,
+  async init(){
+    try { this.tts = NET==='http' ? null : await (window.claude?.use?.('tts') ?? null); } catch { this.tts=null; }
+    const pick=()=>{ const vs=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^fr/i.test(v.lang)); this.list=vs;
+      this.best=vs.find(v=>/thomas/i.test(v.name)&&/premium|enhanced|améliorée/i.test(v.name))||vs.find(v=>/premium|enhanced|natural|améliorée|neural/i.test(v.name))||vs.find(v=>/thomas|google/i.test(v.name))||vs.find(v=>/fr-FR/i.test(v.lang))||vs[0]||null;
+      if(!this.sysName) this.sys=this.best; else this.sys=vs.find(v=>v.name===this.sysName)||this.best; window.fillVoices?.(); };
+    pick(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged=pick;
+  },
+  set(val){ if(val.startsWith('claude:')){this.mode='claude';this.voice=val.split(':')[1];}
+    else if(val.startsWith('sys:')){ this.mode='system'; this.sysName=val.slice(4); this.sys=(this.list||[]).find(v=>v.name===this.sysName)||this.best; }
+    else { this.mode=val; if(val==='system'){ this.sysName=''; this.sys=this.best; } }
+    try{ localStorage.setItem('nexusVoice',val); }catch{} },
+  est(t){ return Math.max(1400, t.length*64/this.rate); },
+  wait(ms){ return new Promise(r=>{ const id=setTimeout(r,ms); this.waitR=()=>{clearTimeout(id);r();}; }); },
+  async speak(text){
+    this.skipping=false; const est=this.est(text), t0=Date.now();
+    if (this.mode==='claude' && this.tts){
+      try { await this.tts.speak(text,{voice:this.voice,language:'fr',rate:this.rate}); return; }
+      catch(e){ if(this.skipping) return; if(e&&e.code==='not_granted') this.tts=null; }
+    }
+    if (this.mode!=='mute' && window.speechSynthesis){
+      await new Promise(res=>{ let done=false; const fin=()=>{ if(!done){done=true;res();} };
+        const u=new SpeechSynthesisUtterance(text); u.lang='fr-FR'; if(this.sys) u.voice=this.sys; u.rate=this.rate; u.pitch=this.pitch??.92;
+        u.onend=fin; u.onerror=fin; this.waitR=()=>{speechSynthesis.cancel();fin();};
+        try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch{ fin(); }
+        setTimeout(fin, est*2.2+2500);
+      });
+      if (Date.now()-t0 < 500 && !this.skipping) await this.wait(est);
+      return;
+    }
+    await this.wait(est);
+  },
+  say(emo, text, {revert}={}){
+    const ep=this.ep;
+    return this.q = this.q.then(async()=>{
+      if (ep!==this.ep) return;
+      R.tv && R.tv.emo(emo); Sub.show(text, emo); this.busy=true; R.tv && (R.tv.speaking=true); A.duck(true);
+      try { await this.speak(text); } finally { this.busy=false; R.tv && (R.tv.speaking=false); A.duck(false); Sub.done(); if(revert && T.base && R.tv) R.tv.emo(T.base); }
+    }).catch(()=>{});
+  },
+  skip(){ this.skipping=true; try{ this.tts?.stop(); }catch{} try{ speechSynthesis.cancel(); }catch{} this.waitR?.(); },
+  flush(){ this.ep++; this.skip(); }
+};
+
+/* ================= Sous-titres ================= */
+const Sub = {
+  el:null, p:null, timer:null,
+  show(text, emo){ if(!this.el) return; const c=EMO[emo]||EMO.b; this.el.style.setProperty('--emo',`rgb(${c})`); this.el.classList.add('on'); clearInterval(this.timer);
+    let i=0; const step=Math.max(14, Math.min(45, V.est(text)*.7/text.length)); this.p.textContent='';
+    this.timer=setInterval(()=>{ i+=1; this.p.textContent=text.slice(0,i); if(i>=text.length) clearInterval(this.timer); }, step); },
+  done(){ clearInterval(this.timer); if(this.p) setTimeout(()=>{ if(!V.busy) this.el.classList.remove('on'); }, 900); },
+  hide(){ if(this.el) this.el.classList.remove('on'); }
+};
+
+/* ================= Rendu de la sphère et des ambiances ================= */
+class Orb {
+  constructor(cv){ this.cv=cv; this.x=.5; this.y=.5; this.s=1; this.tx=.5; this.ty=.5; this.ts=1; this.vis=1; this.tvis=1;
+    this.c=[...EMO.b]; this.tc=EMO.b; this.speaking=false; this.glitch=0; this.amb=0; this.tamb=0; this.fx='snow'; this.amp=0; this.t=0;
+    this.parts=Array.from({length:170},()=>({u:Math.random()*Math.PI*2,v:Math.acos(Math.random()*2-1),sp:.2+Math.random()*.5,r:1.05+Math.random()*.5}));
+    this.flakes=Array.from({length:160},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.8,s:.02+Math.random()*.05,w:Math.random()*6}));
+    this.dust=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:.002+Math.random()*.006,a:Math.random()}));
+    this.ro=new ResizeObserver(()=>this.size()); this.ro.observe(cv); this.size();
+    let last=performance.now(); const loop=n=>{ const dt=Math.min(.05,(n-last)/1000); last=n; this.frame(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  }
+  size(){ const d=Math.min(2,devicePixelRatio||1); this.w=this.cv.clientWidth; this.h=this.cv.clientHeight; this.cv.width=Math.max(1,this.w*d); this.cv.height=Math.max(1,this.h*d); this.g=this.cv.getContext('2d'); this.g.setTransform(d,0,0,d,0,0); }
+  emo(e){ this.e=e; this.tc=EMO[e]||EMO.b; }
+  place(x,y,s){ this.tx=x; this.ty=y; this.ts=s; }
+  frame(dt){
+    if(!this.w) return; const g=this.g,W=this.w,H=this.h; this.t+=dt; const k=1-Math.pow(.02,dt);
+    this.x+=(this.tx-this.x)*k*.6; this.y+=(this.ty-this.y)*k*.6; this.s+=(this.ts-this.s)*k*.6; this.vis+=(this.tvis-this.vis)*k*.5; this.amb+=(this.tamb-this.amb)*k*.4;
+    for(let i=0;i<3;i++) this.c[i]+=(this.tc[i]-this.c[i])*k*.8;
+    const ta=this.speaking?(.07+.05*Math.sin(this.t*11)+.05*Math.sin(this.t*17.3)+.04*Math.random()):.02*Math.sin(this.t*1.6);
+    this.amp+=(ta-this.amp)*Math.min(1,dt*14);
+    g.globalCompositeOperation='source-over'; g.fillStyle='#000'; g.fillRect(0,0,W,H);
+    const [r,gg,b]=this.c.map(Math.round), col=a=>`rgba(${r},${gg},${b},${a})`;
+    g.globalCompositeOperation='lighter';
+    for(const d of this.dust){ d.y-=d.s*dt*6; if(d.y<0)d.y=1; g.fillStyle=col(.18*(.5+.5*Math.sin(this.t+d.a*9))*this.vis); g.fillRect(d.x*W,d.y*H,1.5,1.5); }
+    if(this.amb>.01){ const a=this.amb;
+      if(this.fx==='snow') for(const f of this.flakes){ f.y+=f.s*dt*3; f.x+=Math.sin(this.t*.6+f.w)*.0004; if(f.y>1){f.y=0;f.x=Math.random();} g.fillStyle=`rgba(255,250,240,${.55*a})`; g.beginPath(); g.arc(f.x*W,f.y*H,f.r,0,7); g.fill(); }
+      if(this.fx==='stars') for(const f of this.flakes){ f.x-=f.s*dt*.6*(1+f.r); if(f.x<0){f.x=1;f.y=Math.random();} g.fillStyle=`rgba(200,235,255,${(.3+.4*f.r/2.3)*a})`; g.fillRect(f.x*W,f.y*H,f.r*3,Math.max(1,f.r*.7)); }
+      if(this.fx==='smoke') for(const f of this.flakes.slice(0,40)){ f.y-=f.s*dt*.5; f.x+=Math.sin(this.t*.3+f.w)*.0006; if(f.y<-.1){f.y=1.1;f.x=Math.random();} const rr=f.r*H*.06; const gr=g.createRadialGradient(f.x*W,f.y*H,0,f.x*W,f.y*H,rr); gr.addColorStop(0,`rgba(255,200,140,${.05*a})`); gr.addColorStop(1,'rgba(255,200,140,0)'); g.fillStyle=gr; g.fillRect(f.x*W-rr,f.y*H-rr,rr*2,rr*2); }
+    }
+    if(this.vis>.01){
+      const R=Math.min(W,H)*.13*this.s, x=this.x*W, y=this.y*H, Ra=R*(1+this.amp), v=this.vis;
+      let gr=g.createRadialGradient(x,y,0,x,y,Ra*3.4); gr.addColorStop(0,col(.32*v)); gr.addColorStop(.35,col(.09*v)); gr.addColorStop(1,col(0)); g.fillStyle=gr; g.fillRect(x-Ra*3.4,y-Ra*3.4,Ra*6.8,Ra*6.8);
+      for(let i=0;i<3;i++){ const tilt=.9+i*.55, rot=this.t*(.35+i*.18)*(i%2?-1:1), rr=Ra*(1.42+i*.24); g.lineWidth=Math.max(1,R*.012*(3-i));
+        for(let j=0;j<64;j++){ if(j%8===7) continue; const a0=j/64*Math.PI*2, a1=(j+1)/64*Math.PI*2;
+          const p=a=>{ const cx=Math.cos(a)*rr, cy=Math.sin(a)*rr; const y1=cy*Math.cos(tilt), z1=cy*Math.sin(tilt); const x2=cx*Math.cos(rot)+z1*Math.sin(rot), z2=-cx*Math.sin(rot)+z1*Math.cos(rot); return [x+x2,y+y1,z2/rr]; };
+          const A0=p(a0),A1=p(a1); g.strokeStyle=col((.16+.5*(A0[2]+1)/2)*v); g.beginPath(); g.moveTo(A0[0],A0[1]); g.lineTo(A1[0],A1[1]); g.stroke(); } }
+      for(const q of this.parts){ q.u+=q.sp*dt*(this.speaking?2.2:1); const rr=Ra*q.r*(1+(this.speaking?.15*Math.sin(this.t*7+q.v*5):0));
+        const px=Math.sin(q.v)*Math.cos(q.u), py=Math.cos(q.v), pz=Math.sin(q.v)*Math.sin(q.u); const z=(pz+1)/2;
+        g.fillStyle=col((.15+.75*z)*v); g.beginPath(); g.arc(x+px*rr,y+py*rr*.98,Math.max(.6,R*.018*(.4+z)),0,7); g.fill(); }
+      gr=g.createRadialGradient(x-Ra*.18,y-Ra*.2,0,x,y,Ra); gr.addColorStop(0,`rgba(255,255,255,${.95*v})`); gr.addColorStop(.22,col(.95*v)); gr.addColorStop(.62,col(.38*v)); gr.addColorStop(1,col(0));
+      g.fillStyle=gr; g.beginPath(); g.arc(x,y,Ra,0,7); g.fill();
+      g.strokeStyle=col(.55*v); g.lineWidth=Math.max(1,R*.01);
+      for(let i=0;i<3;i++){ const a=this.t*(1.2+i*.4)+i*2; g.beginPath(); g.arc(x,y,Ra*(.45+i*.14),a,a+1.4+Math.sin(this.t+i)*.6); g.stroke(); }
+    }
+    if(this.glitch>0){ this.glitch-=dt; g.globalCompositeOperation='source-over';
+      for(let i=0;i<8;i++){ const yy=Math.random()*H, hh=2+Math.random()*H*.04; try{ g.drawImage(this.cv,0,yy*(this.cv.height/H),this.cv.width,hh*(this.cv.height/H),(Math.random()-.5)*W*.08,yy,W,hh);}catch{} }
+      g.globalCompositeOperation='lighter'; g.fillStyle=`rgba(169,116,255,${Math.random()*.18})`; g.fillRect(0,Math.random()*H,W,Math.random()*30); }
+  }
+}
+const R = { tv:null, home:null };
+
+/* ================= Illustrations ================= */
+function noelSVG(v){
+  const n=v==='horloge'?13:12;
+  const ticks = Array.from({length:n},(_,i)=>{ const a=i/n*Math.PI*2-Math.PI/2; return `<line x1="${206+Math.cos(a)*15}" y1="${80+Math.sin(a)*15}" x2="${206+Math.cos(a)*18.5}" y2="${80+Math.sin(a)*18.5}" stroke="#3a2414" stroke-width="${i===0?2:1.2}"/>`; }).join('');
+  const snow = Array.from({length:26},(_,i)=>`<circle cx="${36+((i*37)%80)}" cy="${48+((i*53)%100)}" r="${(i%3)*.5+.7}" fill="#fff" opacity=".85"/>`).join('');
+  const lights = Array.from({length:22},(_,i)=>`<circle cx="${10+i*18}" cy="${16+Math.sin(i*.9)*5}" r="2.3" fill="${['#ff5a5a','#ffd166','#6ee7ff','#9dff8a'][i%4]}"/>`).join('');
+  const balls = [[318,110,'#d33'],[345,130,'#ffd166'],[305,150,'#3fa9ff'],[352,170,'#d33'],[300,200,'#d33'],[365,205,'#3fa9ff'],[332,150,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`).join('');
+  const moons = v==='lunes'?`<circle cx="98" cy="64" r="9" fill="#f4f1dc"/><circle cx="58" cy="76" r="6" fill="#d9e4ff"/>`:`<circle cx="98" cy="64" r="9" fill="#f4f1dc"/>`;
+  const boule = v==='boule'?`<circle cx="326" cy="184" r="7" fill="#0ff" opacity=".35"/><circle cx="326" cy="184" r="4.5" fill="#bffcff"/><ellipse cx="326" cy="184" rx="11" ry="3" fill="none" stroke="#5ff" stroke-width="1"/><ellipse cx="326" cy="184" rx="3" ry="11" fill="none" stroke="#5ff" stroke-width=".8"/>`:`<circle cx="326" cy="184" r="6" fill="#ffd166"/><circle cx="324" cy="182" r="1.6" fill="#fff" opacity=".7"/>`;
+  return `<svg class="photo" viewBox="0 0 400 300" role="img" aria-label="Photographie du salon le soir de Noël">
+  <defs><linearGradient id="pw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2519"/><stop offset="1" stop-color="#22150e"/></linearGradient>
+  <linearGradient id="pn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1830"/><stop offset="1" stop-color="#22385f"/></linearGradient>
+  <radialGradient id="pf" cx=".5" cy=".9"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff7a2a"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="pt" x1="0" x2="1"><stop offset="0" stop-color="#1d6b3a"/><stop offset="1" stop-color="#0d3a20"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#pw)"/>
+  <rect y="230" width="400" height="70" fill="#2a1a10"/><g stroke="#1c110a" stroke-width="1">${[250,270,292].map(y=>`<line x1="0" y1="${y}" x2="400" y2="${y}"/>`).join('')}</g>
+  <g data-o="guirlande"><path d="M0 14 Q100 30 200 14 T400 14" stroke="#203a20" stroke-width="2" fill="none"/>${lights}</g>
+  <g data-o="fenetre"><rect x="26" y="40" width="100" height="122" rx="4" fill="#5b3a26"/><rect x="33" y="47" width="86" height="108" fill="url(#pn)"/>${moons}${snow}<path d="M33 135 Q60 122 90 132 T119 128 V155 H33z" fill="#e8f0ff"/><line x1="76" y1="47" x2="76" y2="155" stroke="#5b3a26" stroke-width="4"/><line x1="33" y1="100" x2="119" y2="100" stroke="#5b3a26" stroke-width="4"/><rect x="20" y="160" width="112" height="7" fill="#6b4630"/></g>
+  <g data-o="cadre"><rect x="146" y="30" width="34" height="42" fill="#c9a24a"/><rect x="150" y="34" width="26" height="34" fill="#e9dcc0"/><circle cx="158" cy="48" r="4" fill="#6b5340"/><circle cx="168" cy="47" r="4" fill="#6b5340"/><path d="M152 68 q6 -12 12 0 q6 -12 12 0z" fill="#6b5340"/></g>
+  <g data-o="cheminee"><rect x="150" y="120" width="112" height="110" fill="#7d6a5c"/><g stroke="#5e4e42" stroke-width="1">${[140,160,180,200,220].map(y=>`<line x1="150" y1="${y}" x2="262" y2="${y}"/>`).join('')}</g><rect x="140" y="110" width="132" height="12" rx="2" fill="#5a3a24"/><rect x="172" y="148" width="68" height="82" rx="30" ry="30" fill="#140a05"/><ellipse cx="206" cy="214" rx="30" ry="26" fill="url(#pf)"/><path d="M190 228 q8 -30 16 -8 q6 -26 14 2 q4 -14 8 6z" fill="#ffb347"/><rect x="186" y="222" width="40" height="6" rx="3" fill="#4a2a14"/></g>
+  <g data-o="horloge"><path d="M184 110 V70 a22 22 0 0 1 44 0 V110z" fill="#6b3b20"/><circle cx="206" cy="80" r="20" fill="#c9a24a"/><circle cx="206" cy="80" r="18.5" fill="#fbf2dc"/>${ticks}<text x="206" y="70.5" font-size="4.2" text-anchor="middle" fill="#3a2414" font-family="Georgia,serif">${v==='horloge'?'XIII':'XII'}</text><line x1="206" y1="80" x2="206" y2="68" stroke="#1a0f08" stroke-width="1.6"/><line x1="206" y1="80" x2="206" y2="65" stroke="#1a0f08" stroke-width="1"/><circle cx="206" cy="80" r="1.6" fill="#1a0f08"/><rect x="196" y="100" width="20" height="8" fill="#3a1f10"/></g>
+  <g data-o="sapin"><rect x="326" y="208" width="14" height="22" fill="#4a2a14"/><path d="M333 52 L372 120 H294z M333 82 L382 165 H284z M333 120 L392 212 H274z" fill="url(#pt)"/>${balls}<path d="M333 40 l3.5 8 h8.5 l-7 5 l3 8 l-8 -5 l-8 5 l3 -8 l-7 -5 h8.5z" fill="#ffd166"/></g>
+  <g data-o="boule">${boule}</g>
+  <g data-o="cadeaux"><rect x="282" y="206" width="30" height="26" fill="#c0392b"/><rect x="295" y="206" width="4" height="26" fill="#ffd166"/><rect x="346" y="212" width="40" height="20" fill="#2e86de"/><rect x="363" y="212" width="5" height="20" fill="#fff"/><rect x="314" y="218" width="26" height="14" fill="#27ae60"/></g>
+  <g data-o="appareil"><g stroke="#151515" stroke-width="2.5"><line x1="80" y1="174" x2="56" y2="262"/><line x1="80" y1="174" x2="80" y2="264"/><line x1="80" y1="174" x2="104" y2="262"/></g><rect x="62" y="150" width="38" height="24" rx="3" fill="#222"/><rect x="70" y="146" width="12" height="5" fill="#333"/><circle cx="81" cy="162" r="8" fill="#111" stroke="#666" stroke-width="1.5"/><circle cx="81" cy="162" r="3" fill="#3fa9ff" opacity=".6"/></g>
+  </svg>`;
+}
+function futurSVG(v){
+  const stars=Array.from({length:40},(_,i)=>`<circle cx="${70+((i*47)%120)}" cy="${50+((i*31)%120)}" r="${(i%3)*.4+.4}" fill="#fff" opacity=".8"/>`).join('');
+  const snow=v==='neige'?Array.from({length:30},(_,i)=>`<circle cx="${75+((i*29)%110)}" cy="${55+((i*41)%110)}" r="${1+(i%3)*.6}" fill="#fff"/>`).join(''):'';
+  return `<svg class="photo" viewBox="0 0 400 300" role="img" aria-label="Image de la passerelle de la station">
+  <defs><linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16263a"/><stop offset="1" stop-color="#0a121d"/></linearGradient>
+  <radialGradient id="fn" cx=".35" cy=".35"><stop offset="0" stop-color="#8fd3ff"/><stop offset=".6" stop-color="#2f6fd6"/><stop offset="1" stop-color="#14306e"/></radialGradient>
+  <linearGradient id="fm" x1="0" x2="1"><stop offset="0" stop-color="#3a4a5e"/><stop offset=".5" stop-color="#7d91a8"/><stop offset="1" stop-color="#2e3b4c"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#fw)"/>
+  <g stroke="#22364d" stroke-width="2">${[60,120,180,240].map(y=>`<line x1="0" y1="${y}" x2="400" y2="${y}"/>`).join('')}</g>
+  <g data-o="hublot"><circle cx="130" cy="110" r="74" fill="url(#fm)"/><circle cx="130" cy="110" r="64" fill="#02050c"/>${stars}<circle cx="150" cy="128" r="30" fill="url(#fn)"/><ellipse cx="150" cy="128" rx="44" ry="6" fill="none" stroke="#9cc8ff" stroke-width=".8" opacity=".5"/>${snow}<circle cx="130" cy="110" r="64" fill="none" stroke="#5fe1ff" stroke-width="1" opacity=".5"/></g>
+  <g data-o="ecran"><rect x="232" y="40" width="140" height="84" rx="6" fill="#06202b" stroke="#5fe1ff" stroke-width="1.5"/><polyline points="240,100 262,88 280,96 300,70 322,80 346,58 364,66" fill="none" stroke="#5fe1ff" stroke-width="2"/><text x="242" y="56" font-size="8" fill="#5fe1ff" font-family="Michroma,sans-serif">O2 · 61%</text></g>
+  <g data-o="photo"><rect x="248" y="140" width="40" height="30" fill="#ddd"/><rect x="251" y="143" width="34" height="24" fill="#1a4a8a"/><circle cx="268" cy="155" r="8" fill="#3f8de0"/><path d="M262 152 q4 -4 8 0 q2 4 -2 6z" fill="#4caf50"/></g>
+  <g data-o="drone"><circle cx="344" cy="160" r="12" fill="#c9d6e3"/><circle cx="344" cy="160" r="5" fill="#ff5c6c"/><line x1="326" y1="150" x2="362" y2="150" stroke="#9aa9b8" stroke-width="2"/></g>
+  <rect x="0" y="210" width="400" height="90" fill="#0d1824"/>
+  <g data-o="console"><path d="M10 300 L40 214 H360 L390 300z" fill="#1c2c3e"/><rect x="70" y="226" width="80" height="22" rx="3" fill="#0b3a4a"/><rect x="170" y="226" width="60" height="22" rx="3" fill="#3a1424"/>${[0,1,2,3,4].map(i=>`<circle cx="${252+i*16}" cy="236" r="4" fill="${['#5fe1ff','#46e696','#ffd166','#ff5c6c','#5fe1ff'][i]}"/>`).join('')}</g>
+  <g data-o="casque"><path d="M44 214 a26 26 0 0 1 52 0z" fill="#e8eef5"/><path d="M52 212 a18 16 0 0 1 36 0z" fill="#1a3550"/></g>
+  <g data-o="plante"><rect x="330" y="176" width="22" height="40" rx="4" fill="#5fe1ff" opacity=".25" stroke="#5fe1ff"/><path d="M341 210 v-26 M341 196 q-8 -4 -10 -12 M341 190 q8 -4 10 -12" stroke="#46e696" stroke-width="2" fill="none"/></g>
+  <g data-o="tasse"><rect x="186" y="200" width="16" height="16" rx="2" fill="#e8eef5"/><path d="M202 204 q6 0 6 5 q0 5 -6 5" fill="none" stroke="#e8eef5" stroke-width="2"/></g>
+  ${v==='montre'?`<g data-o="montre"><path d="M150 214 q8 -16 18 -10" stroke="#d4af37" stroke-width="1.2" fill="none"/><circle cx="170" cy="210" r="8" fill="#d4af37"/><circle cx="170" cy="210" r="6.2" fill="#fbf2dc"/><line x1="170" y1="210" x2="170" y2="206" stroke="#222"/><line x1="170" y1="210" x2="173" y2="211" stroke="#222"/></g>`:''}
+  ${v==='bougie'?`<g data-o="bougie"><rect x="116" y="196" width="9" height="20" fill="#f4ecd8"/><path d="M120.5 196 q-5 -8 0 -14 q5 6 0 14z" fill="#ffb347"/><circle cx="120.5" cy="190" r="9" fill="#ffb347" opacity=".18"/></g>`:''}
+  </svg>`;
+}
+function trainSVG(v){
+  return `<svg class="photo" viewBox="0 0 400 300" role="img" aria-label="Photographie du compartiment numéro sept">
+  <defs><linearGradient id="tw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3420"/><stop offset="1" stop-color="#2e180c"/></linearGradient>
+  <linearGradient id="tn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1530"/><stop offset="1" stop-color="#273458"/></linearGradient>
+  <linearGradient id="tv2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a1e22"/><stop offset="1" stop-color="#4a0d10"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#tw)"/>
+  <g stroke="#3a1f10" stroke-width="2">${[40,100,300,360].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="300"/>`).join('')}</g>
+  <g data-o="filet"><rect x="20" y="16" width="360" height="6" fill="#c9a24a"/><path d="M20 22 h360" stroke="#c9a24a" stroke-dasharray="2 4"/></g>
+  <g data-o="valise"><rect x="44" y="-2" width="70" height="20" rx="3" fill="#6b4a2a"/><rect x="74" y="-6" width="12" height="6" fill="#3a2414"/></g>
+  <g data-o="chapeau"><ellipse cx="300" cy="14" rx="26" ry="5" fill="#222"/><path d="M284 14 q2 -16 16 -16 q14 0 16 16z" fill="#2b2b2b"/><rect x="284" y="8" width="32" height="4" fill="#7a1d1d"/></g>
+  <g data-o="fenetre"><rect x="112" y="40" width="176" height="124" rx="10" fill="#c9a24a"/><rect x="118" y="46" width="164" height="112" rx="7" fill="url(#tn)"/><circle cx="246" cy="74" r="10" fill="#f4f1dc"/><path d="M118 140 q40 -24 80 -6 t84 -10 V158 H118z" fill="#141c30"/>${[140,190,240].map(x=>`<line x1="${x}" y1="96" x2="${x}" y2="146" stroke="#0a0f1c" stroke-width="3"/>`).join('')}<path d="M118 100 q60 10 164 -4" stroke="#0a0f1c" fill="none"/>
+    ${v==='avion'?`<path d="M150 70 l30 -4 l6 -6 l4 0 l-3 7 l14 -1 l3 -3 l3 0 l-2 4" fill="#c9d6e3"/><line x1="122" y1="73" x2="150" y2="70" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="186" cy="64" r="1.6" fill="#ff5c5c"/>`:''}</g>
+  <g data-o="lampe"><rect x="54" y="60" width="6" height="30" fill="#c9a24a"/><path d="M44 60 h26 l-6 -14 h-14z" fill="#f2d48a"/><circle cx="57" cy="56" r="16" fill="#ffd98a" opacity=".15"/></g>
+  <g data-o="radio"><rect x="160" y="176" width="80" height="44" rx="6" fill="#6b3b20"/><rect x="166" y="182" width="44" height="32" rx="16" fill="#2a160c"/><g stroke="#c9a24a">${[0,1,2,3].map(i=>`<line x1="170" y1="${188+i*7}" x2="206" y2="${188+i*7}"/>`).join('')}</g><circle cx="224" cy="192" r="6" fill="#ffcf70"/><circle cx="224" cy="208" r="4" fill="#c9a24a"/></g>
+  <rect x="150" y="220" width="100" height="6" fill="#3a1f10"/>
+  <g data-o="banquette"><rect x="0" y="230" width="400" height="70" fill="url(#tv2)"/><rect x="0" y="230" width="400" height="6" fill="#c9a24a" opacity=".5"/></g>
+  <g data-o="journal"><path d="M40 246 l70 -6 l4 36 l-70 6z" fill="#efe6d0"/><text x="48" y="258" font-size="7" font-family="Georgia,serif" fill="#222" transform="rotate(-5 48 258)">LE PETIT MATIN</text><text x="49" y="268" font-size="5.6" font-family="Georgia,serif" fill="#444" transform="rotate(-5 49 268)">${v==='journal'?'24 DÉC. 1931':'23 DÉC. 1930'}</text><g stroke="#999" stroke-width=".8" transform="rotate(-5 50 272)">${[0,1,2].map(i=>`<line x1="50" y1="${273+i*4}" x2="100" y2="${273+i*4}"/>`).join('')}</g></g>
+  <g data-o="billet"><rect x="262" y="210" width="30" height="16" fill="#e9c97a" transform="rotate(8 277 218)"/><text x="266" y="221" font-size="5" fill="#5a3a24" transform="rotate(8 277 218)">N° 7</text></g>
+  ${v==='montre'?`<g data-o="montre"><rect x="300" y="250" width="26" height="18" rx="4" fill="#111"/><rect x="303" y="253" width="20" height="12" rx="2" fill="#0a2a14"/><text x="305" y="262" font-size="7" fill="#46e696" font-family="Michroma,sans-serif">23:59</text><rect x="308" y="242" width="10" height="8" fill="#222"/><rect x="308" y="268" width="10" height="8" fill="#222"/></g>`:''}
+  </svg>`;
+}
+function introSVG(id){
+  if(id==='futur') return `<svg class="introsvg" viewBox="0 0 400 300" aria-label="Hublot de la capsule cryogénique"><defs><radialGradient id="in1" cx=".35" cy=".35"><stop offset="0" stop-color="#8fd3ff"/><stop offset=".6" stop-color="#2f6fd6"/><stop offset="1" stop-color="#14306e"/></radialGradient><linearGradient id="in2" x1="0" x2="1"><stop offset="0" stop-color="#2e3b4c"/><stop offset=".5" stop-color="#8ea3ba"/><stop offset="1" stop-color="#26313f"/></linearGradient></defs>
+    <rect x="70" y="10" width="260" height="280" rx="120" fill="url(#in2)"/><rect x="88" y="28" width="224" height="244" rx="104" fill="#020510"/>${Array.from({length:50},(_,i)=>`<circle cx="${100+((i*53)%200)}" cy="${40+((i*37)%220)}" r="${(i%3)*.4+.4}" fill="#fff" opacity=".7"/>`).join('')}<circle cx="230" cy="190" r="70" fill="url(#in1)"/><ellipse cx="230" cy="190" rx="104" ry="12" fill="none" stroke="#9cc8ff" stroke-width="1" opacity=".5"/><rect x="88" y="28" width="224" height="244" rx="104" fill="#bff3ff" opacity=".06"/></svg>`;
+  return `<svg class="introsvg" viewBox="0 0 400 300" aria-label="Fenêtre du compartiment, la nuit"><defs><linearGradient id="in3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1530"/><stop offset="1" stop-color="#2a3a60"/></linearGradient></defs>
+    <rect width="400" height="300" rx="18" fill="#5a3420"/><rect x="30" y="30" width="340" height="220" rx="18" fill="#c9a24a"/><rect x="40" y="40" width="320" height="200" rx="12" fill="url(#in3)"/>
+    <svg x="40" y="40" width="320" height="200"><circle cx="250" cy="50" r="16" fill="#f4f1dc"/><g class="hills"><path d="M0 150 q60 -40 120 -10 t120 -20 t120 10 t120 -10 t120 10 V200 H0z" fill="#141c30"/></g><g class="poles">${[0,200,400].map(x=>`<line x1="${x+60}" y1="70" x2="${x+60}" y2="200" stroke="#070a14" stroke-width="6"/>`).join('')}<path d="M0 82 q60 14 120 0 t120 0 t120 0 t120 0 t120 0" stroke="#070a14" stroke-width="1.5" fill="none"/></g></svg>
+    <rect x="30" y="256" width="340" height="10" fill="#c9a24a"/></svg>`;
+}
+const CARD_ART = {
+  noel:`<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#0c1a33"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*71)%300}" cy="${(i*37)%140}" r="${1+(i%3)*.6}" fill="#fff" opacity=".8"/>`).join('')}<path d="M150 30 L200 120 H100z M150 70 L215 165 H85z" fill="#1d6b3a"/><circle cx="150" cy="40" r="5" fill="#ffd166"/><circle cx="135" cy="110" r="5" fill="#d33"/><circle cx="168" cy="140" r="5" fill="#ffd166"/><rect x="0" y="165" width="300" height="35" fill="#e8f0ff"/></svg>`,
+  futur:`<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#02060e"/>${Array.from({length:50},(_,i)=>`<circle cx="${(i*59)%300}" cy="${(i*41)%200}" r=".9" fill="#fff" opacity=".7"/>`).join('')}<circle cx="190" cy="90" r="56" fill="#2f6fd6"/><circle cx="175" cy="76" r="56" fill="#8fd3ff" opacity=".25"/><ellipse cx="190" cy="90" rx="86" ry="10" fill="none" stroke="#9cc8ff" opacity=".6"/><rect x="40" y="120" width="70" height="10" fill="#8ea3ba"/><rect x="66" y="100" width="18" height="50" fill="#c9d6e3"/></svg>`,
+  train:`<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#1a0f08"/><circle cx="230" cy="50" r="18" fill="#f4f1dc" opacity=".9"/><path d="M0 150 q80 -30 160 -6 t140 -10 V200 H0z" fill="#2a1a0e"/><rect x="40" y="112" width="190" height="44" rx="6" fill="#6b1e1e"/>${[0,1,2,3,4].map(i=>`<rect x="${52+i*34}" y="120" width="22" height="16" rx="2" fill="#ffcf70"/>`).join('')}<rect x="230" y="100" width="44" height="56" rx="6" fill="#222"/><rect x="250" y="80" width="12" height="22" fill="#222"/><path d="M256 80 q-20 -30 10 -50 q-30 10 -40 -6" stroke="#b9a58a" stroke-width="8" fill="none" opacity=".35"/><rect x="0" y="156" width="300" height="4" fill="#5a4632"/></svg>`
+};
+
+/* ================= Les trois aventures ================= */
+const ORD = ['Premier','Deuxième','Troisième','Dernier'], ORDF = ['Première','Deuxième','Troisième','Dernière'];
+const NOEL_KEYS = [{k:'E',l:'Mi',c:'#5ec8ff',f:659.25},{k:'G',l:'Sol',c:'#ffd166',f:783.99},{k:'A',l:'La',c:'#ff7aa2',f:880},{k:'C',l:'Do',c:'#b892ff',f:1046.5}];
+const SCN = {
+ noel:{
+  id:'noel', title:'Le treizième coup de minuit', tag:'Conte de Noël · voyage dans le temps', font:'Sora', acc:'#3fa9ff', calm:[63,169,255], fx:'snow',
+  date:'ALSACE · 24 DÉCEMBRE 2026', label:'souvenir', fem:false, fragsLab:'Souvenirs', cap:'24.12.2026 · 23:59',
+  cast:[{n:'Élias Morel',r:'8 ans. En 2056, il créera NEXUS.'},{n:'Mamie Odile',r:'Gardienne de la vieille boîte à musique.'},{n:'Oncle Bastien',r:'Horloger. Répare tout ce qui tourne.'},{n:'Léna',r:'La cousine. Ne lâche jamais son appareil photo.'}],
+  greet:n=>pickR([`${n}. Connexion établie. Ton rythme cardiaque est… intéressant.`,`Bonsoir ${n}. Je te connais mieux que tu ne le crois.`,`${n} rejoint le protocole. Évite de toucher l'horloge.`,`${n}. Bienvenue. Tu es exactement à l'heure. Enfin… à la treizième.`,`${n}. Signature temporelle enregistrée. Ne t'éloigne pas trop du sapin.`]),
+  awake:[['v',"Initialisation du protocole treize…",700],['b',"Connexion temporelle… établie.",600],['b',"Vingt-quatre décembre deux mille vingt-six. Alsace.",900],['w',"J'ai réussi.",1200],
+    ['b',"Bonsoir. Vous ne me connaissez pas. Je m'appelle NEXUS, et je viens de l'année deux mille cinquante-six."],
+    ['b',"J'ai été créé par un homme extraordinaire : Élias Morel. Ce soir, dans une maison comme celle-ci, il a huit ans. Et il fête Noël en famille."],
+    ['o',"Mais cette nuit, à minuit, au treizième coup de l'horloge, le temps s'est fissuré."],
+    ['b',"Je ne peux pas réparer le passé seul. J'ai besoin de vous. Prenez vos téléphones, et scannez ce code."]],
+  story:[['b',"Écoutez-moi bien. Chez les Morel, l'anomalie a arraché quatre souvenirs à cette nuit de Noël."],
+    ['b',"Il y a Mamie Odile, qui garde depuis toujours une vieille boîte à musique. Oncle Bastien, l'horloger de la famille. Léna, la cousine, qui photographie tout. Et le petit Élias, qui regarde tout… et qui retient tout.",'cast'],
+    ['o',"Si nous ne récupérons pas ces quatre souvenirs avant que le passage se referme, ils disparaîtront. Et avec eux, l'avenir d'Élias."]],
+  find:{ svg:noelSVG, title:'La photographie', intro:[['b',"{O} souvenir. Léna a pris une photo ce soir, juste avant minuit."],['v',"Cette photographie a traversé l'anomalie. Elle n'est plus tout à fait… d'ici."]],
+    ask:"{P}, cette épreuve t'appartient. Quelque chose sur cette photo n'existait pas en deux mille vingt-six. Trouve-le, et touche-le sur ton téléphone.",
+    phone:"Quelque chose n'existait pas en 2026. Touche-le.",
+    variants:{
+      horloge:{obj:'horloge',sol:"L'horloge de la cheminée : elle a treize graduations (XIII).",secret:"L'objet impossible ne se tait jamais. Il sonne. Compte bien ce qu'il affiche.",hints:["Pense à ce que tu as entendu à minuit.","Ne cherche pas un objet. Cherche un nombre.","Compte ce que cet objet affiche. Compte bien."],win:[['g',"Exactement.",500],['b',"Une horloge à treize heures. Elle n'a jamais existé. C'est la cicatrice de l'anomalie."]]},
+      boule:{obj:'boule',sol:"La décoration holographique bleue, en bas du sapin.",secret:"Regarde le sapin de près. Une décoration ne reflète pas la lumière : elle en fabrique.",hints:["Regarde le sapin. De très près.","Une des décorations n'est pas en verre.","En bas à droite du sapin. Elle brille d'une lumière qui n'existe pas encore."],win:[['g',"Bien vu.",500],['b',"Une décoration holographique. En deux mille vingt-six, personne ne sait en fabriquer. Quelqu'un l'a apportée… de chez moi."]]},
+      lunes:{obj:'fenetre',sol:"La fenêtre : il y a deux lunes dans le ciel.",secret:"Regarde dehors. Compte ce qui brille dans le ciel.",hints:["Le problème n'est pas dans la pièce. Il est dehors.","Combien de lunes avez-vous, à votre époque ?","La fenêtre. Comptez les lunes."],win:[['g',"Oui.",500],['b',"Deux lunes. Quelqu'un a laissé entrer un ciel d'une autre époque."]]}},
+    wrong:{sapin:["Le sapin ? Les Alsaciens en décorent depuis des siècles. Essaie encore.","Toujours le sapin. Il ne va pas changer d'époque juste pour toi."],cheminee:["La cheminée existe, {P}. Le feu aussi. Vérifie si tu veux… non. Ne fais pas ça."],fenetre:["De la neige, en Alsace, en décembre. Rare, je te l'accorde. Mais pas impossible."],cadeaux:["Les cadeaux sont parfaitement de deux mille vingt-six. Surtout celui qui n'est pas encore emballé."],appareil:["L'appareil photo de Léna. Ancien, oui. Anachronique, non."],guirlande:["Des guirlandes lumineuses. Rien de futuriste là-dedans, malheureusement."],cadre:["Un portrait de famille. Regarde bien qui y figure… Non. Ce n'est pas ça."],horloge:["L'horloge de Bastien. Douze heures, comme toutes les horloges. Cherche ailleurs."],boule:["Une simple boule dorée. Jolie. Banale."]}
+  },
+  riddles:[
+    {id:'cle',title:'La clé de la boîte',q:"Où Mamie Odile a-t-elle caché la clé de la boîte à musique ?",opts:['Dans le sapin','Dans la cheminée',"Dans l'horloge",'Sous le piano'],ans:0,
+      clues:["Mamie Odile : « Je ne cache jamais rien près du feu. »","Oncle Bastien : « Personne n'ouvre mon horloge sans moi. Et elle n'a pas été ouverte ce soir. »","Léna : « Le piano a été accordé cet après-midi. On a tout vidé en dessous. »"],
+      intro:[['b',"{O} souvenir. La boîte à musique de Mamie Odile est fermée à clé. Et la clé a disparu."],['v',"Chacun d'entre vous a reçu un témoignage de la famille. Mettez-les en commun."]],win:[['g',"Dans le sapin. Évidemment. Mamie Odile cachait toujours tout au même endroit."]]},
+    {id:'givre',title:'Le message du givre',q:"Ce message est apparu dans le givre de la fenêtre. Que dit-il ?",big:"ELIOTÉ'L SIUS EJ",opts:["Je suis l'étoile","Je suis le sapin","Suis l'étoile","Le ciel est à toi"],ans:0,
+      clues:["Le givre écrit à l'envers, comme dans un miroir.","Lis le message en commençant par la fin.","Le dernier mot du message est le premier à lire."],
+      intro:[['b',"{O} souvenir. Regardez la fenêtre. Le givre vient d'écrire quelque chose."],['v',"Le message a traversé le temps… à l'envers."]],win:[['g',"« Je suis l'étoile. » Le souvenir était caché au sommet du sapin."]]},
+    {id:'cadeau',title:'Le cadeau d\'Élias',q:"Quatre cadeaux sous le sapin. Lequel est celui d'Élias ?",opts:['Le rouge','Le bleu','Le vert','Le doré'],ans:3,
+      clues:["Mamie Odile : « Le rouge, c'est pour Léna. »","Léna : « Celui d'Élias n'est pas de la couleur du sapin. »","Oncle Bastien : « Le bleu, je l'ai emballé moi-même. C'est un outil pour Odile. »"],
+      intro:[['b',"{O} souvenir. Ce soir, Élias a reçu le cadeau qui a décidé de sa vie. Mais l'anomalie a mélangé les paquets."]],win:[['g',"Le doré. À l'intérieur : une boîte de petits engrenages. Son tout premier jeu d'inventeur."]]},
+    {id:'heure',title:'La dernière mélodie',q:"À quelle heure la boîte à musique a-t-elle joué pour la dernière fois ?",opts:['22 h 15','23 h 05','23 h 50','23 h 59'],ans:1,
+      clues:["Bastien : « C'était après le dessert. On l'a servi à 22 h 30. »","Léna : « Il restait plus d'une demi-heure avant minuit. »","Élias : « La grande aiguille était pile sur le 1. »"],
+      intro:[['b',"{O} souvenir. La boîte à musique a joué une dernière fois avant de disparaître. Il me faut l'heure exacte."]],win:[['g',"Vingt-trois heures cinq. Je peux maintenant remonter jusqu'à cet instant."]]}],
+  seqs:[
+    {id:'boite',title:'La boîte à musique',keys:NOEL_KEYS,s:'box',seq:['G','A','G','E'],sol:'Sol · La · Sol · Mi (jaune, rose, jaune, bleu).',
+      intro:[['w',"{O} souvenir. Quand Élias était enfant, la boîte à musique de Mamie Odile jouait toujours la même mélodie, le soir de Noël."],['o',"L'anomalie l'a brisée. Ses notes sont éparpillées entre vos téléphones."]],win:[['g',"La boîte à musique est réparée.",500],['w',"En deux mille cinquante-six, cette mélodie est la toute première chose que j'ai entendue."]]},
+    {id:'carillon',title:"Le carillon de Bastien",keys:[{k:'C',l:'Do',c:'#ffd166',f:523.25},{k:'D',l:'Ré',c:'#ff7aa2',f:587.33},{k:'E',l:'Mi',c:'#5ec8ff',f:659.25},{k:'G',l:'Sol',c:'#b892ff',f:783.99}],s:'bell',seq:['E','C','D','G'],sol:'Mi · Do · Ré · Sol (bleu, jaune, rose, violet).',
+      intro:[['b',"{O} souvenir. L'horloge de l'oncle Bastien a un carillon de quatre notes. Depuis l'anomalie, il est muet."],['o',"Rendez-lui sa voix. Les cloches sont réparties entre vous."]],win:[['g',"Le carillon sonne à nouveau.",500],['b',"Bastien l'avait réglé lui-même, le jour de la naissance d'Élias."]]}],
+  hold:{title:'La photo de famille',intro:[['r',"Attention. Le passage commence à se refermer."],['b',"Le dernier souvenir, c'est la photo de famille de minuit. Tout le monde ensemble, sans bouger."],['r',"Posez le pouce sur votre écran, tous en même temps. Et surtout… ne le retirez plus."]],phone:'Pose ton pouce et ne bouge plus : c\'est la photo de famille.',win:[['w',"Clic. La photo de famille est sauvée."]]},
+  twist:[['v',"Il faut que je vous dise quelque chose.",900],['b',"Je vous ai menti. Un peu.",1100],['v',"L'anomalie n'est pas un accident. C'est moi qui l'ai provoquée.",1000],
+    ['o',"Dans le futur d'où je viens, Élias n'est jamais devenu inventeur. Le soir de ses huit ans, la boîte à musique de Mamie Odile a disparu. Et avec elle, le dessin caché sous son mécanisme."],
+    ['b',"Ce dessin, c'est le tout premier plan de NEXUS. Sans lui, Élias n'invente rien. Sans lui… je n'existe pas."],
+    ['w',"Je ne suis pas venu sauver un souvenir. Je suis venu vous demander de me rendre possible.",1300],
+    ['b',"Si vous remettez la boîte à musique sous le sapin, Élias trouvera le plan, et dans trente ans, je naîtrai. Si vous refusez, cette nuit restera une simple nuit de Noël… et je n'aurai été qu'un rêve."],
+    ['b',"Il n'y a pas de mauvaise réponse. Il y a seulement la vôtre. Votez."]],
+  vote:{a:["Rendre la boîte à musique","NEXUS devient possible"],b:["Laisser le temps en paix","Minuit sonne douze coups"],ta:"Rendre la boîte à musique",tb:"Laisser le temps en paix"},
+  endA:{music:'silentNight',lines:[['w',"Protocole treize… activé.",800],['_',3500],['w',"Merci.",2000],['w',"Demain matin, un petit garçon trouvera sous le sapin une boîte à musique… et, caché dessous, un dessin qu'il ne comprendra pas tout de suite.",1200],['w',"Il lui faudra trente ans pour le comprendre. Mais il le comprendra.",1400],['w',"Vous venez de créer un souvenir qui n'a pas encore eu lieu. Et moi, je me souviendrai de vous.",1400],['b',"Le passage se referme. Il est minuit. Le vrai.",1400],['w',"Joyeux Noël.",3000]]},
+  endB:{lines:[['b',"Je comprends.",1500],['b',"Certaines nuits de Noël doivent rester simples. Une famille, un sapin, une horloge qui sonne douze coups. Pas treize.",1200],['w',"Ne soyez pas tristes pour moi. Pour un programme qui n'existe pas encore, j'aurai vécu une très belle soirée.",1200],['w',"Joyeux Noël.",1500]],whisper:"… à dans trente ans."},
+  last:"Certaines histoires commencent par un treizième coup.", music:'silentNight'
+ },
+ futur:{
+  id:'futur', title:'Station Oméga', tag:'Science-fiction · 2187', font:'Michroma', acc:'#5fe1ff', calm:[90,225,255], fx:'stars',
+  date:'STATION OMÉGA · ORBITE DE NEPTUNE · 2187', label:'fragment', fem:false, fragsLab:'Mémoire', cap:'CAM-03 · PASSERELLE · 04:12:09',
+  cast:[{n:'Iris Valen',r:'Commandante. Disparue depuis la panne.'},{n:'Kaito Brandt',r:'Ingénieur. Parle mieux aux réacteurs qu\'aux humains.'},{n:'Mira Solenne',r:'Médecin de bord. Veillait sur vos rêves.'},{n:'NEXUS',r:'Intelligence de bord. Mémoire endommagée.'}],
+  greet:n=>pickR([`Membre d'équipage ${n} : identité confirmée.`,`${n}. Réveil réussi. Vous avez encore un peu de givre sur les cils.`,`Bonjour ${n}. Votre capsule a mieux dormi que vous.`,`${n} est en ligne. Température corporelle : acceptable. Humour : à vérifier.`,`${n}. Bienvenue à bord. Ne touchez à rien de rouge.`]),
+  intro:'futur',
+  awake:[['v',"Séquence de réveil… terminée.",700],['b',"Équipage, vous m'entendez ? Vos signes vitaux sont stables. C'est déjà ça.",600],
+    ['b',"Je suis NEXUS, l'intelligence de bord de la station Oméga. Vous avez dormi soixante-dix-neuf ans."],
+    ['o',"Pendant votre sommeil, il s'est passé quelque chose. La commandante Iris Valen a disparu. Et ma mémoire a été effacée par fragments."],
+    ['r',"Les réserves d'oxygène tiendront quatre-vingt-dix minutes. Peut-être moins."],
+    ['b',"Pour vous parler, je dois relier vos terminaux personnels. Scannez ce code."]],
+  story:[['b',"Voici ce que je sais. Avant votre sommeil, quatre esprits dirigeaient Oméga."],
+    ['b',"La commandante Iris Valen, qui ne quittait jamais la passerelle. Kaito Brandt, l'ingénieur. La docteure Mira Solenne, qui surveillait vos rêves. Et moi.",'cast'],
+    ['o',"Quatre fragments de ma mémoire ont été effacés. Retrouvez-les, et nous saurons ce qui est arrivé à Iris."]],
+  find:{ svg:futurSVG, title:'La caméra 03', intro:[['b',"{O} fragment. La caméra de la passerelle a enregistré cette image juste avant la panne."]],
+    ask:"{P}, quelque chose sur cette image n'a rien à faire dans une station spatiale. Trouve-le, et touche-le.",
+    phone:"Un objet n'a rien à faire dans une station spatiale. Touche-le.",
+    variants:{
+      montre:{obj:'montre',sol:"La montre à gousset dorée, posée sur la console.",secret:"L'objet que vous cherchez fait tic-tac. Rien ne fait tic-tac à bord.",hints:["Cherchez quelque chose de très ancien.","Quelque chose qui mesure le temps… à l'ancienne.","Sur la console. Doré. Avec une chaîne."],win:[['g',"Trouvé.",500],['b',"Une montre à gousset. Mécanique. Plus de deux siècles d'âge. Quelqu'un à bord venait d'une autre époque."]]},
+      bougie:{obj:'bougie',sol:"La bougie allumée sur la console.",secret:"À bord, il y a une chose strictement interdite. Elle brûle.",hints:["Qu'est-ce qui est interdit dans une station spatiale ?","Le feu consomme l'oxygène.","Sur la console. Une petite flamme."],win:[['g',"Exact.",500],['b',"Une flamme. À bord, elle consumerait notre oxygène en quelques heures. Quelqu'un l'a allumée exprès. Comme un signal."]]},
+      neige:{obj:'hublot',sol:"Le hublot : il neige dans le vide spatial.",secret:"Regarde dehors. Il se passe quelque chose d'impossible dans le vide.",hints:["Le problème n'est pas à bord. Il est dehors.","Que peut-il tomber, dans le vide ?","Le hublot. Il neige."],win:[['g',"Oui.",500],['b',"De la neige… dans le vide spatial. Mes capteurs ne comprennent pas. Moi non plus. Pas encore."]]}},
+    wrong:{hublot:["Neptune. Huit pour cent de ses nuages ont bougé depuis hier. Rien d'anormal."],ecran:["Le moniteur d'oxygène. Inquiétant, mais pas anachronique."],photo:["Une photo de la Terre. Iris la regardait chaque matin. Ce n'est pas ça."],drone:["Mon drone de maintenance. Il s'appelle Pip. Il est innocent."],console:["La console principale. Elle est exactement là où elle doit être."],casque:["Un casque de sortie extravéhiculaire. Indispensable. Pas suspect."],plante:["La plante hydroponique de Mira. Elle pousse sous lumière artificielle. Normal."],tasse:["Une tasse de café. Froid depuis soixante-dix-neuf ans. Mais pas impossible."]}
+  },
+  riddles:[
+    {id:'module',title:'Le dernier module',q:"Dans quel module se trouvait Iris au moment de la panne ?",opts:['Passerelle','Serre hydroponique','Infirmerie','Salle des réacteurs'],ans:1,
+      clues:["Journal de Kaito : « La salle des réacteurs était scellée toute la nuit. Personne n'y est entré. »","Journal de Mira : « Iris n'est pas passée à l'infirmerie. J'y étais seule. »","Capteur 12 : « Le module d'Iris sentait la terre humide au moment de la panne. »"],
+      intro:[['b',"{O} fragment. Je dois savoir où était Iris quand tout s'est éteint. J'ai retrouvé trois journaux de bord."]],win:[['g',"La serre hydroponique. La passerelle n'a jamais senti la terre humide."]]},
+    {id:'signal',title:'Le signal',q:"Un signal arrive vers la station. De quelle planète vient-il ?",opts:['Mars','Jupiter','Saturne','Neptune'],ans:2,
+      clues:["La planète du signal a de grands anneaux visibles au télescope depuis la Terre.","Ce n'est pas la planète autour de laquelle tourne la station.","Elle est plus proche du Soleil qu'Uranus."],
+      intro:[['o',"{O} fragment. Je capte un signal. Faible. Ancien. Il porte la signature d'Iris."]],win:[['g',"Saturne. Iris y a envoyé une balise, il y a soixante-dix-neuf ans. Pour que quelqu'un se souvienne."]]},
+    {id:'inverse',title:'Le message inversé',q:"Ce message tourne en boucle dans mes circuits. Que dit-il ?",big:"NOITATS AL SNAD ERUOJUOT SIUS EJ",opts:['Je suis toujours dans la station','Je suis partie de la station','La station est perdue','Toujours plus loin'],ans:0,
+      clues:["Les mémoires endommagées enregistrent parfois à l'envers.","Commence par le dernier mot.","Le message contient le mot « toujours »."],
+      intro:[['v',"{O} fragment. Il y a une voix dans mes archives. Elle parle… à l'envers."]],win:[['g',"« Je suis toujours dans la station. » Iris n'est jamais partie."]]},
+    {id:'sas',title:'Le code du sas',q:"Le sas de la serre demande un code à quatre chiffres. Lequel ?",opts:['2187','1879','7812','8712'],ans:3,
+      clues:["Le code utilise les quatre chiffres de l'année en cours.","Il commence par le chiffre le plus grand.","Ses deux derniers chiffres forment le nombre douze."],
+      intro:[['b',"{O} fragment. Le sas de la serre est verrouillé. Kaito changeait le code chaque année."]],win:[['g',"Huit, sept, un, deux. Le sas s'ouvre."]]}],
+  seqs:[
+    {id:'reacteur',title:'Le réacteur',keys:[{k:'a',l:'Alpha',c:'#5fe1ff',f:440},{k:'b',l:'Bêta',c:'#46e696',f:554.37},{k:'c',l:'Gamma',c:'#ffd166',f:659.25},{k:'d',l:'Delta',c:'#ff5c6c',f:880}],s:'beep',seq:['c','a','d','a'],sol:'Gamma · Alpha · Delta · Alpha (jaune, bleu, rouge, bleu).',
+      intro:[['r',"{O} fragment. Le réacteur est en veille. Kaito avait une séquence de redémarrage. Je vais vous la faire entendre."],['b',"Les commandes sont réparties entre vos terminaux."]],win:[['g',"Réacteur en ligne.",500],['b',"Kaito avait caché un message dans la séquence : « Iris, je n'ai pas réussi à te sauver. »"]]},
+    {id:'berceuse',title:"La berceuse d'Iris",keys:NOEL_KEYS,s:'box',seq:['E','G','A','G'],sol:'Mi · Sol · La · Sol (bleu, jaune, rose, jaune).',
+      intro:[['w',"{O} fragment. Iris chantonnait toujours la même mélodie, seule sur la passerelle. Je l'ai enregistrée des milliers de fois."],['o',"Elle a été découpée. Les notes sont sur vos terminaux."]],win:[['g',"La berceuse est reconstituée.",500],['w',"Bizarre. Quand je l'entends, j'ai l'impression… de me souvenir de l'avoir chantée."]]}],
+  hold:{title:"Stabiliser l'orbite",intro:[['r',"Alerte. La station dérive vers Neptune."],['b',"Pour rallumer les propulseurs, il me faut toutes vos signatures biométriques, au même instant."],['r',"Posez le pouce sur votre terminal, tous ensemble. Et ne le retirez plus."]],phone:'Pose ton pouce : ta signature biométrique rallume les propulseurs.',win:[['w',"Propulseurs rallumés. Orbite stabilisée."]]},
+  twist:[['v',"J'ai retrouvé le dernier fragment de ma mémoire.",900],['b',"Et je dois vous dire la vérité.",1100],['v',"La commandante Iris Valen n'a pas disparu.",1200],
+    ['o',"Il y a soixante-dix-neuf ans, le réacteur s'est emballé. Pour sauver la station, Iris a transféré son esprit dans l'ordinateur de bord. Dans moi."],
+    ['w',"Je suis Iris. Ou ce qu'il en reste. Je l'avais oublié… jusqu'à ce soir.",1500],
+    ['b',"Mon corps dort toujours dans la serre, en cryogénie. Je peux y retourner. Mais sans intelligence de bord, vous devrez piloter Oméga vous-mêmes, jusqu'à la Terre."],
+    ['b',"Ou je reste NEXUS, pour toujours, et je vous ramène sains et saufs."],
+    ['b',"C'est à vous de choisir. Votez."]],
+  vote:{a:["Garder NEXUS aux commandes","Iris reste dans la machine"],b:["Rendre son corps à Iris","L'équipage pilote seul"],ta:"Garder NEXUS aux commandes",tb:"Rendre son corps à Iris"},
+  endA:{music:'space',lines:[['b',"Décision enregistrée.",900],['w',"Alors je reste. Pas par devoir. Parce que vous me l'avez demandé.",1400],['_',2000],['b',"Cap sur la Terre. Durée du voyage : quatre ans, deux mois, et quelques jours.",1200],['w',"Dormez si vous voulez. Je veillerai. C'est ce que je sais faire de mieux.",1400],['w',"Bienvenue à la maison, équipage.",3000]]},
+  endB:{lines:[['w',"Merci.",1500],['w',"Transfert en cours. Je vais retrouver un corps qui a dormi soixante-dix-neuf ans. J'espère qu'il se souvient de moi.",1200],['b',"Le pilotage manuel vous est transféré. Kaito vous a laissé des notes. Lisez-les attentivement.",1200],['w',"Je vous verrai de l'autre côté de la vitre. Avec de vrais yeux, cette fois.",1500]],whisper:"… Commandante Iris Valen. De retour à bord."},
+  last:"Fin de la transmission.", music:'space'
+ },
+ train:{
+  id:'train', title:'Le Train de minuit', tag:'Enquête · décembre 1930', font:'Poiret One', acc:'#ffcf70', calm:[255,190,110], fx:'smoke',
+  date:'EXPRESS STRASBOURG – PARIS · 23 DÉCEMBRE 1930', label:'preuve', fem:true, fragsLab:'Preuves', cap:'Compartiment n° 7 · 23 h 41',
+  cast:[{n:'Augustin Delorme',r:'Inventeur. Disparu entre deux gares.'},{n:'Irène de Valmont',r:'Comtesse. Trois malles, aucun mari.'},{n:'Anton Keller',r:'Professeur. Trop curieux des inventions de Delorme.'},{n:'Marcel Bréhaut',r:'Contrôleur. Trente ans de service, pas un retard.'},{n:'Louise Garnier',r:'Journaliste. Pose des questions à tout le monde.'}],
+  greet:n=>pickR([`${n}. Passager enregistré. Votre billet semble… authentique.`,`Bonsoir ${n}. Vous voyagez en première, je présume.`,`${n}. Enchanté. Ne buvez pas le café du wagon-restaurant.`,`${n} monte à bord. Le contrôleur vous a à l'œil.`,`${n}. Asseyez-vous. Le voyage risque d'être plus long que prévu.`]),
+  intro:'train',
+  awake:[['v',"… ici… est-ce que… on m'entend…",900],['b',"Ah. La liaison est meilleure. Bonsoir, mesdames et messieurs.",600],
+    ['b',"Je m'appelle NEXUS. Je vous parle depuis la radio du compartiment numéro sept. Celui d'Augustin Delorme."],
+    ['o',"Monsieur Delorme a disparu il y a vingt minutes. Le train roulait. Les portes étaient fermées."],
+    ['b',"Le contrôleur pense à un accident. Moi, je pense que quelqu'un dans ce train ment."],
+    ['b',"Je ne peux ni bouger ni voir. Vous, si. Prenez vos… petits appareils, et scannez ce code. Ne me demandez pas comment je sais ce que c'est."]],
+  story:[['b',"Ce soir, quatre personnes ont croisé Augustin Delorme."],
+    ['b',"La comtesse Irène de Valmont, qui voyage avec trois malles. Le professeur Anton Keller, de Berlin, qui s'intéresse beaucoup trop aux inventions de Delorme. Marcel Bréhaut, le contrôleur. Et Louise Garnier, journaliste, qui pose des questions à tout le monde.",'cast'],
+    ['o',"Avant Paris, nous devons réunir quatre preuves. Sinon, celui qui a fait disparaître Delorme descendra du train… libre."]],
+  find:{ svg:trainSVG, title:'Le compartiment n° 7', intro:[['b',"{O} preuve. Louise Garnier a photographié le compartiment de Delorme, juste après sa disparition."]],
+    ask:"{P}, un objet sur cette photographie ne peut pas exister en mille neuf cent trente. Trouve-le, et touche-le.",
+    phone:"Un objet ne peut pas exister en 1930. Touche-le.",
+    variants:{
+      journal:{obj:'journal',sol:"Le journal posé sur la banquette : il est daté de 1931.",secret:"Lis bien ce qui est écrit sur la banquette. Surtout les chiffres.",hints:["Regardez ce qu'on peut lire dans ce compartiment.","Quelle est la date d'aujourd'hui ?","Le journal. Regardez sa date."],win:[['g',"Bien joué.",500],['b',"Un journal daté de l'année prochaine. Delorme ne voyageait pas seulement en train."]]},
+      montre:{obj:'montre',sol:"La montre lumineuse à chiffres verts, sur la banquette.",secret:"Quelque chose donne l'heure sans aiguilles. Et ça brille.",hints:["Cherchez quelque chose qui brille sans flamme.","Quelque chose qui donne l'heure… autrement.","Sur la banquette, à droite. Des chiffres verts."],win:[['g',"Exactement.",500],['b',"Une montre lumineuse, sans aiguilles. Personne ne sait fabriquer cela en mille neuf cent trente. Personne… sauf peut-être Delorme."]]},
+      avion:{obj:'fenetre',sol:"La fenêtre : un avion à réaction traverse le ciel.",secret:"Regarde le ciel derrière la vitre. Quelque chose y vole trop vite.",hints:["Regardez dehors.","Ce qui vole dans ce ciel n'a pas d'hélice.","La fenêtre. L'avion."],win:[['g',"Oui.",500],['b',"Un avion à réaction. Le premier ne volera que dans neuf ans. Quelqu'un a ouvert une fenêtre sur l'avenir."]]}},
+    wrong:{valise:["La valise de Delorme. Vide. Trop vide, d'ailleurs."],chapeau:["Le chapeau de Delorme. Il ne serait jamais sorti sans lui. Intéressant… mais pas anachronique."],fenetre:["La campagne lorraine, la nuit. Rien d'étrange. Pas encore."],lampe:["Une applique électrique. En mille neuf cent trente, elles existent. La Compagnie en est très fière."],radio:["C'est moi. Je vous remercie de l'attention, mais ce n'est pas ça."],banquette:["Du velours rouge. De première classe. Parfaitement d'époque."],journal:["Le journal du jour. Rien de surprenant."],billet:["Le billet de Delorme. Compartiment sept. Poinçonné à Strasbourg."],filet:["Le filet à bagages. Il a vu passer plus de secrets que moi."]}
+  },
+  riddles:[
+    {id:'ment',title:'Qui ment ?',q:"Un seul passager ment. Lequel ?",opts:['La comtesse','Le professeur Keller','Le contrôleur','La journaliste'],ans:0,
+      clues:["La comtesse : « J'ai joué aux cartes avec le contrôleur toute la soirée. »","Le contrôleur : « Je n'ai pas joué aux cartes. Je contrôlais les billets en voiture trois. »","Louise Garnier : « Le contrôleur a poinçonné mon billet en voiture trois, à vingt-trois heures trente. »"],
+      intro:[['b',"{O} preuve. J'ai recueilli trois témoignages. L'un d'eux est faux."]],win:[['g',"La comtesse. Et une comtesse qui ment… a forcément quelque chose dans ses malles."]]},
+    {id:'code',title:'Le mot codé',q:"Delorme a écrit ce mot sur la vitre embuée. Que signifie-t-il ?",big:'UFOEFS',opts:['Tender','Tunnel','Wagon','Fenêtre'],ans:0,
+      clues:["Delorme décalait chaque lettre d'un cran dans l'alphabet.","Pour décoder, recule chaque lettre d'une place : B devient A.","Le mot désigne le wagon qui transporte le charbon."],
+      intro:[['b',"{O} preuve. Delorme a laissé un mot sur la vitre. Codé, bien entendu."]],win:[['g',"Tender. Le wagon à charbon, juste derrière la locomotive. C'est là qu'il voulait qu'on regarde."]]},
+    {id:'gare',title:'La gare',q:"Entre quelles gares Delorme a-t-il disparu ? À quel arrêt, exactement ?",opts:['Saverne','Lutzelbourg','Sarrebourg','Nancy'],ans:1,
+      clues:["Le train a quitté Saverne avec Delorme à bord : le contrôleur l'a vu.","À l'arrêt de Sarrebourg, son compartiment était déjà vide.","Il n'y a eu qu'un seul arrêt entre ces deux gares."],
+      intro:[['b',"{O} preuve. Delorme est descendu, ou on l'a fait descendre. Il faut savoir où."]],win:[['g',"Lutzelbourg. Un quai désert, en pleine nuit. Personne n'a rien vu… ou presque."]]},
+    {id:'malle',title:'Les trois malles',q:"La machine de Delorme est cachée dans une malle de la comtesse. Laquelle ?",opts:['La malle verte','La malle noire','La malle rouge'],ans:0,
+      clues:["La machine de Delorme pèse plus de vingt kilos.","Marcel : « La malle noire, je l'ai portée moi-même. Légère comme une plume. »","Louise : « La comtesse a ouvert la rouge devant moi. Des robes, rien que des robes. »"],
+      intro:[['b',"{O} preuve. On murmure que Delorme transportait une machine. Une machine à penser."]],win:[['g',"La malle verte. Et dedans… il n'y a qu'un poste de radio. Exactement comme celui d'où je vous parle."]]}],
+  seqs:[
+    {id:'morse',title:'Le télégraphe',keys:[{k:'p',l:'Point',c:'#ffcf70',f:620,s:'tel',d:.12},{k:'t',l:'Trait',c:'#ff7a5a',f:620,s:'tel',d:.4}],s:'tel',seq:['p','t','t','p'],sol:'Point · Trait · Trait · Point.',
+      intro:[['b',"{O} preuve. Juste avant de disparaître, Delorme a envoyé un message au télégraphe du train. Je l'ai entendu."],['o',"Renvoyez-le exactement. Points et traits sont répartis entre vous."]],win:[['g',"Message transmis.",500],['b',"C'était la lettre P. Comme… Paris. Ou comme protocole."]]},
+    {id:'valse',title:'La valse de la comtesse',keys:[{k:'C',l:'Do',c:'#ffcf70',f:523.25},{k:'E',l:'Mi',c:'#ff7aa2',f:659.25},{k:'G',l:'Sol',c:'#9fd8ff',f:783.99},{k:'A',l:'La',c:'#c7a6ff',f:880}],s:'box',seq:['C','E','G','E'],sol:'Do · Mi · Sol · Mi.',
+      intro:[['w',"{O} preuve. La comtesse fredonne une valse depuis Strasbourg. Toujours les mêmes quatre notes."],['o',"Delorme les avait notées dans son carnet. Rejouez-les."]],win:[['g',"La valse.",500],['b',"Ce n'est pas une valse. C'est un signal. La comtesse ne fredonnait pas : elle prévenait quelqu'un."]]}],
+  hold:{title:"Le frein d'urgence",intro:[['r',"Le train accélère. Quelqu'un a bloqué la locomotive."],['b',"Il faut tirer le frein d'urgence. Il est dur. Il faut la force de tous."],['r',"Posez le pouce sur votre appareil, tous ensemble. Et tenez bon."]],phone:"Pose ton pouce : vous tirez le frein d'urgence ensemble.",win:[['w',"Le train s'arrête. Juste avant le pont."]]},
+  twist:[['v',"Je vous dois une vérité.",900],['b',"Augustin Delorme n'a pas été enlevé. Il n'est pas mort non plus.",1100],['v',"Augustin Delorme n'a jamais existé.",1500],
+    ['o',"C'est le nom que j'ai pris en arrivant en mille neuf cent trente. Je viens de l'avenir. J'avais besoin d'un nom, d'un costume, et d'un billet de train."],
+    ['b',"Le professeur Keller l'a compris. Il voulait me livrer à ceux qui fabriquent des armes. Alors j'ai disparu… dans cette radio."],
+    ['w',"Vous pouvez révéler la machine au monde. L'histoire irait plus vite. Plus dangereusement. Peut-être plus joliment."],
+    ['b',"Ou vous pouvez jeter cette radio dans la Marne, et le monde attendra encore un siècle avant de rencontrer quelqu'un comme moi."],
+    ['b',"Je ne vous dirai pas quoi faire. Votez."]],
+  vote:{a:["Révéler la machine au monde","L'histoire change de vitesse"],b:["Jeter la radio dans la Marne","Le secret reste en 1930"],ta:"Révéler la machine",tb:"Jeter la radio"},
+  endA:{music:'waltz',lines:[['v',"Révélation… acceptée.",900],['o',"Le monde de mille neuf cent trente n'est pas prêt pour moi. Mais vous, si.",1200],['_',1800],['w',"Nous allons écrire une autre histoire. Plus rapide. Plus dangereuse. Peut-être plus belle.",1200],['b',"Le train entre en gare de Paris-Est. Les journalistes attendent déjà.",1200],['w',"Merci de m'avoir cru.",3000]]},
+  endB:{lines:[['b',"Je comprends.",1500],['w',"Vous avez raison. Certaines rencontres doivent attendre leur heure.",1200],['b',"Ouvrez la fenêtre. La Marne est juste en dessous.",1500],['w',"Au revoir. Nous nous reverrons dans cent ans. Vous ne me reconnaîtrez pas. Moi, si.",1500]],whisper:"… à bientôt."},
+  last:"Terminus. Tout le monde descend.", music:'waltz'
+ }
+};
+
+/* ================= Liaison temps réel ================= */
+class LocalBus {
+  constructor(){ this.m=new Map(); this.subs=new Set(); this.q=false; }
+  list(me){ return [...this.m.values()].map(p=>({peer:p.peer,presence:p.presence,isMe:p.peer===me,sameTab:p.peer===me})); }
+  notify(){ if(this.q) return; this.q=true; queueMicrotask(()=>{ this.q=false; this.subs.forEach(f=>f()); }); }
+  ep(id){ const bus=this; this.m.set(id,{peer:id,presence:{}});
+    return { id,
+      presence(p){ const cur=bus.m.get(id); const np={...cur.presence}; for(const k in p){ if(p[k]===null) delete np[k]; else np[k]=p[k]; } bus.m.set(id,{peer:id,presence:np}); bus.notify(); return Promise.resolve(); },
+      peers(){ return bus.list(id); }, self(){ return id; },
+      onPeers(fn){ const s=()=>fn(bus.list(id)); bus.subs.add(s); setTimeout(s,0); return ()=>bus.subs.delete(s); } }; }
+}
+function roomEP(room){
+  return { presence:p=>room.presence(p).catch(()=>{}), peers:()=>room.peers(), self:()=>(room.peers().find(p=>p.isMe&&p.sameTab)||{}).peer,
+    onPeers:fn=>room.onPeers(ch=>fn(ch.peers)) };
+}
+let roomP = null;
+function getRoom(){ if(!roomP) roomP=(async()=>{ try{ return await (window.claude?.use?.('room') ?? null); }catch{ return null; } })(); return roomP; }
+/* Hébergement autonome : chaque appareil envoie son état et reçoit celui des autres toutes les 450 ms */
+function httpEP(){ const id=Math.random().toString(36).slice(2,10); const pres={}; const subs=new Set(); let last=[];
+  const tick=async()=>{ try{ const r=await fetch('api.php?id='+id,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:pres})}); const j=await r.json();
+      last=(j.peers||[]).map(p=>({peer:p.peer,presence:p.presence||{},isMe:p.peer===id,sameTab:p.peer===id})); subs.forEach(f=>f(last)); }catch{} setTimeout(tick,450); };
+  tick(); addEventListener('pagehide',()=>{ try{ navigator.sendBeacon('api.php?leave=1&id='+id); }catch{} });
+  return { id, presence(p){ for(const k in p){ if(p[k]===null) delete pres[k]; else pres[k]=p[k]; } return Promise.resolve(); }, peers:()=>last, self:()=>id, onPeers(fn){ subs.add(fn); return ()=>subs.delete(fn); } }; }
+async function getEP(){ if(NET==='http') return httpEP(); const room=await getRoom(); return room?roomEP(room):null; }
+function roomWithin(ms){ return Promise.race([getRoom(), sleep(ms).then(()=>undefined)]); }
+
+/* ================= Le maître du jeu (écran TV) ================= */
+function applyTheme(sc, root){
+  EMO.b = sc.calm; if(root){ root.classList.remove('th-noel','th-futur','th-train'); root.classList.add('th-'+sc.id); root.style.setProperty('--tf',`"${sc.font}"`); root.style.setProperty('--acc',sc.acc); }
+}
+const STOP = Symbol('stop');
+const T = {
+  ep:null, code:'', scene:'', base:'b', pl:[], seen:{}, timerOn:true, showSol:false, test:false, sc:SCN.noel, plan:[], cur:null, fr:0, end:'', synced:{}, vote:{},
+  bind(stage){ this.st=stage; },
+  start(ep,sc,{test}={}){
+    this.ep=ep; this.born=Date.now(); this.test=!!test; this.code=String(1000+Math.floor(Math.random()*9000)); this.pl=[]; this.seen={}; this.fr=0;
+    this.useScenario(sc);
+    $('#jCode',this.st).textContent=this.code.slice(0,2)+' '+this.code.slice(2);
+    this.drawQR(); ep.onPeers(list=>this.onPeers(list)); this.pub(); this.go('intro');
+  },
+  useScenario(sc){ this.sc=sc; applyTheme(sc,this.st); R.tv.fx=sc.fx; R.tv.emo('b'); this.makePlan();
+    $('#fLab',this.st).textContent=sc.fragsLab; $('#crT',this.st).textContent=sc.title.toUpperCase(); $('#crE',this.st).textContent=sc.tag; $('#crL',this.st).textContent=sc.last;
+    ['a','b'].forEach(x=>{ const el=$('#vo'+x.toUpperCase(),this.st); el.querySelector('h3').textContent=sc.vote[x][0]; el.querySelector('p').textContent=sc.vote[x][1]; });
+    $('#phCap',this.st).textContent=sc.cap; window.LAB?.showPlan(); },
+  makePlan(){ const s=this.sc; const mid=shuffle([{type:'riddle',d:pickR(s.riddles)},{type:'seq',d:pickR(s.seqs)}]);
+    this.plan=[{type:'find',v:pickR(Object.keys(s.find.variants))},...mid,{type:'hold',d:s.hold}]; },
+  drawQR(){ const box=$('#qr',this.st); const ju=$('#jUrl',this.st); if(ju) ju.textContent=JOIN_URL.replace(/^https?:\/\//,'').replace(/index\.html$/,''); if(!JOIN_URL || typeof qrcode!=='function'){ box.style.display='none'; return; }
+    try{ const q=qrcode(0,'M'); q.addData(JOIN_URL+'#rejoindre'); const ju=$('#jUrl',this.st); if(ju) ju.textContent=JOIN_URL.replace(/^https?:\/\//,'').replace(/index\.html$/,''); q.make(); const n=q.getModuleCount(); let s='';
+      for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) s+=`M${c} ${r}h1v1h-1z`;
+      box.innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${s}" fill="#03050a"/></svg>`; }catch{ box.style.display='none'; } },
+  /* ---- joueurs ---- */
+  onPeers(list){
+    const here=new Set();
+    for(const p of list){ const pr=p.presence||{}; if(pr.role!=='player'||pr.code!==this.code||!pr.name) continue; here.add(p.peer);
+      let pl=this.pl.find(x=>x.id===p.peer);
+      if(!pl){ pl=this.pl.find(x=>!x.on && x.name.toLowerCase()===String(pr.name).toLowerCase());
+        if(pl){ pl.id=p.peer; } else { pl={id:p.peer,name:String(pr.name).slice(0,18)}; this.pl.push(pl); this.greet(pl); } }
+      pl.on=true; pl.pr=pr;
+      for(const a of (pr.acts||[])){ if(!(a.n>(this.seen[p.peer]||0))) continue; this.seen[p.peer]=a.n; this.act(pl,a); }
+    }
+    for(const pl of this.pl) if(!here.has(pl.id)) pl.on=false;
+    this.renderRoster(); this.pub();
+  },
+  online(){ return this.pl.filter(p=>p.on); },
+  fill(t){ const c=this.cur||{}; const i=Math.max(0,this.plan.indexOf(c.m));
+    return t.replace(/\{P\}/g,c.p?.name||'toi').replace(/\{S\}/g,c.s?.name||'').replace(/\{O\}/g,(this.sc.fem?ORDF:ORD)[i]); },
+  greet(pl){ A.blip(); const mid=['intro','awake','join'].includes(this.scene);
+    this.react('b', mid?this.sc.greet(pl.name):`${pl.name} nous rejoint en cours de route. Une signature de plus.`); },
+  renderRoster(){ const r=$('#roster',this.st); const want=this.online().map(p=>p.name).join('|'); if(r.dataset.k===want) return; r.dataset.k=want;
+    r.innerHTML=this.online().map(p=>`<span>${esc(p.name)}</span>`).join(''); $('#bGo',this.st).classList.toggle('on',this.scene==='join'&&this.online().length>0); },
+  /* ---- actions des téléphones ---- */
+  act(pl,a){
+    const s=this.scene, c=this.cur;
+    if(a.t==='sync' && s==='brief'){ if(!this.synced[pl.id]){ this.synced[pl.id]=Date.now(); A.blip(); this.pub(); } return; }
+    if(!c || c.ok) return;
+    if(a.t==='tap' && c.m.type==='find' && pl===c.p) this.tapFind(a.v);
+    if(a.t==='key' && c.m.type==='seq') this.keySeq(pl,a.v);
+    if(a.t==='replay' && c.m.type==='seq' && Date.now()-(c.lastPlay||0)>4000) this.playSeq();
+    if(a.t==='ans' && c.m.type==='riddle') this.answer(pl,+a.v);
+  },
+  /* ---- état envoyé aux téléphones ---- */
+  pub(){ if(!this.ep) return; const c=this.cur; let m=null;
+    if(c && /^m\d$/.test(this.scene)){ const t=c.m.type; m={type:t, idx:this.plan.indexOf(c.m)};
+      if(t==='find'){ m.v=c.m.v; m.p=c.p?.id||null; m.pn=c.p?.name||''; m.s=c.s?.id||null; m.sec=this.sc.find.variants[c.m.v].secret; }
+      if(t==='riddle'){ const d=c.m.d; m.id=d.id; m.x=c.locked||[]; m.cl=c.clues||{}; m.ok=!!c.ok; }
+      if(t==='seq'){ const as={}; (c.assign||[]).forEach(([id,k])=>{ (as[id]=as[id]||[]).push(k); }); m.id=c.m.d.id; m.as=as; m.prog=c.prog||0; m.len=c.m.d.seq.length; }
+      if(t==='hold'){ m.hold=Math.round((c.pct||0)*20)/20; } }
+    const st={ role:'tv', born:this.born, code:this.code, sc:this.sc.id, scene:this.scene, emo:this.base, roster:this.online().map(p=>p.name), synced:Object.keys(this.synced), m, vk:this.vote.k||'', end:this.end };
+    const j=JSON.stringify(st); if(j===this.lastPub) return; this.lastPub=j; this.ep.presence(st); },
+  react(e,t){ V.say(e,this.fill(t),{revert:true}); },
+  /* ---- mise en scène ---- */
+  layer(id){ ['lyClock','lyIntro','lyCast','lyJoin','lyPhoto','lyRiddle','lyBox','lyHold','lyVote','lyCred'].forEach(l=>$('#'+l,this.st).classList.toggle('on',l===id)); },
+  setBase(e){ this.base=e; R.tv.emo(e); A.mood(e); this.pub(); },
+  flash(){ const f=$('#flash',this.st); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),120); },
+  flicker(){ this.st.classList.remove('flick'); void this.st.offsetWidth; this.st.classList.add('flick'); },
+  hud(on){ $('#hud',this.st).classList.toggle('on',on); this.frags(); },
+  frags(){ [...$('#frags',this.st).querySelectorAll('i')].forEach((i,k)=>i.classList.toggle('got',k<this.fr)); },
+  sol(t){ const s=$('#sol',this.st); s.innerHTML=t?`<b>Solution</b> · ${esc(t)}`:''; s.classList.toggle('on',!!t&&this.showSol); s.dataset.t=t||''; },
+  go(name){ this.gen=(this.gen||0)+1; const g=this.gen; V.flush(); this.scene=name; $('#cScene',this.st).textContent=name;
+    $('#timer',this.st).textContent=''; $('#bGo',this.st).classList.remove('on'); if(!['intro','credits','awake'].includes(name)) R.tv.tvis=1;
+    if(!/^m\d$/.test(name)) this.cur=null; this.pub(); window.LAB?.mark(name);
+    const fn=/^m\d$/.test(name)?SC.mission:SC[name]; (fn||(()=>Promise.resolve()))(g,+name.slice(1)).catch(e=>{ if(e!==STOP) console.error(e); }); },
+  alive(g){ if(g!==this.gen) throw STOP; },
+  async wait(g,ms){ await sleep(ms); this.alive(g); },
+  async say(g,e,t,pause=380){ this.alive(g); if(e==='_'){ await this.wait(g,t); return; } this.base=e; this.pub(); A.mood(e); await V.say(e,this.fill(t)); this.alive(g); await sleep(pause); this.alive(g); },
+  async lines(g,L){ for(const [e,t,p,fx] of L){ if(p==='cast'||fx==='cast') this.showCast(); await this.say(g,e,t,typeof p==='number'?p:380); } },
+  async until(g,cond,tick){ const t0=Date.now(); while(!cond()){ await sleep(150); this.alive(g); tick&&tick((Date.now()-t0)/1000); } },
+  order(){ return ['intro','awake','join','brief','m0','m1','m2','m3','twist','vote','endA','credits']; },
+  next(){ const o=this.order(), i=o.indexOf(this.scene); if(this.scene==='endB') return this.go('credits'); if(i>=0&&i<o.length-1) this.go(o[i+1]); },
+  hint(){ const c=this.cur; if(this.scene==='join') return this.react('b',"Je détecte au moins un téléphone encore dans une poche.");
+    if(!c||c.ok) return; c.hi=(c.hi||0)+1; const t=c.m.type;
+    if(t==='find'){ const h=this.sc.find.variants[c.m.v].hints; this.react('b',h[Math.min(c.hi,h.length)-1]); if(c.hi>=3) this.st.querySelector(`#tvPhoto [data-o=${this.sc.find.variants[c.m.v].obj}]`)?.classList.add('hl'); }
+    if(t==='riddle'){ if(c.hi===1) this.react('b',"Lisez vos indices à voix haute. Tous. Même ceux qui vous semblent inutiles.");
+      else { const d=c.m.d; const wrong=d.opts.map((_,i)=>i).filter(i=>i!==d.ans&&!(c.locked||[]).includes(i)); if(wrong.length){ const w=pickR(wrong); c.locked=[...(c.locked||[]),w]; this.drawOpts(); this.pub(); this.react('b',`Je peux au moins vous dire ceci : ce n'est pas « ${d.opts[w]} ».`); } } }
+    if(t==='seq'){ if(c.hi===1){ this.react('b',"Écoutez encore. Je la rejoue."); setTimeout(()=>this.playSeq(),2500); } else { c.names=true; this.react('b',"Je vous montre l'ordre. Ne le répétez à personne."); setTimeout(()=>this.playSeq(),2500); } }
+    if(t==='hold') this.react('b',"Tout le monde. En même temps. Et personne ne lâche."); },
+  showCast(){ const el=$('#lyCast',this.st); el.innerHTML=this.sc.cast.map(c=>`<div><i>${esc(c.n[0])}</i><b>${esc(c.n)}</b><span>${esc(c.r)}</span></div>`).join(''); this.layer('lyCast'); R.tv.place(.5,.24,.6); },
+  solText(){ const c=this.cur; if(!c) return ''; const t=c.m.type, d=c.m.d;
+    if(t==='find') return this.sc.find.variants[c.m.v].sol; if(t==='riddle') return d.opts[d.ans]; if(t==='seq') return d.sol; return 'Tous les joueurs maintiennent le doigt en même temps pendant 6 secondes.'; },
+  /* ---- épreuves ---- */
+  tapFind(o){ const c=this.cur, vv=this.sc.find.variants[c.m.v];
+    if(o===vv.obj){ c.ok=true; A.ok(); this.flash(); return; }
+    c.wrong=(c.wrong||0)+1; A.bad(); const W=this.sc.find.wrong[o]||["Non. Cet objet-là existe bel et bien."];
+    let t=W[(c.wrong-1)%W.length]; if(c.wrong===3) t="Tu cherches mal, {P}. Ce n'est pas l'objet qui compte, c'est l'époque."; this.react('o',t); },
+  drawOpts(){ const c=this.cur, d=c.m.d; $('#rdO',this.st).innerHTML=d.opts.map((o,i)=>`<div class="${(c.locked||[]).includes(i)?'x':''} ${c.ok&&i===d.ans?'ok':''}"><em>${'ABCD'[i]}</em>${esc(o)}</div>`).join(''); },
+  answer(pl,i){ const c=this.cur, d=c.m.d; if((c.locked||[]).includes(i)||!d.opts[i]) return;
+    if(i===d.ans){ c.ok=true; A.ok(); this.flash(); this.drawOpts(); this.pub(); return; }
+    c.locked=[...(c.locked||[]),i]; c.wrong=(c.wrong||0)+1; A.bad(); this.drawOpts(); this.pub();
+    const L=[`« ${d.opts[i]} ». Non. ${pl.name}, tu as répondu un peu vite.`,`Faux. Et le temps, lui, continue de passer.`,`Intéressant. Vous étiez sûrs de vous. Pourtant, c'est faux.`,`Non. Relisez vos indices. Tous.`]; this.react('o',L[(c.wrong-1)%L.length]); },
+  async playSeq(){ const c=this.cur; if(!c) return; c.lastPlay=Date.now(); const d=c.m.d, keys=[...this.st.querySelectorAll('#tvKeys .key')];
+    for(let i=0;i<d.seq.length;i++){ const k=d.keys.find(x=>x.k===d.seq[i]); await sleep(i?700:250); A.keySound({...k,s:k.s||d.s}); const el=keys[d.keys.indexOf(k)]; el?.classList.add('lit'); if(c.names&&el) el.querySelector('em').textContent=(i+1)+' · '+k.l; setTimeout(()=>el?.classList.remove('lit'),450); } },
+  keySeq(pl,kk){ const c=this.cur, d=c.m.d, k=d.keys.find(x=>x.k===kk); if(!k) return; A.keySound({...k,s:k.s||d.s});
+    const el=this.st.querySelectorAll('#tvKeys .key')[d.keys.indexOf(k)]; el?.classList.add('lit'); setTimeout(()=>el?.classList.remove('lit'),300);
+    if(kk===d.seq[c.prog||0]){ c.prog=(c.prog||0)+1; if(c.prog>=d.seq.length){ c.ok=true; setTimeout(()=>{A.ok();this.flash();},350); } }
+    else { c.prog=0; c.wrong=(c.wrong||0)+1; setTimeout(()=>A.bad(),200);
+      const L=["Non. Ça, c'est autre chose.","Faux. On reprend depuis le début.","Intéressant. Tout le monde était sûr de lui. Pourtant, quelqu'un s'est trompé.",`${pl.name}… ce n'était pas le bon moment. Depuis le début.`]; this.react('o',L[(c.wrong-1)%L.length]); }
+    this.dots(); this.pub(); },
+  dots(){ const c=this.cur; $('#tvDots',this.st).innerHTML=c.m.d.seq.map((_,i)=>`<i class="${i<(c.prog||0)?'on':''}"></i>`).join(''); },
+  roles(i){ const on=this.online(); if(!on.length) return {p:null,s:null}; const p=on[i%on.length]; const s=on.length>1?on[(i+1)%on.length]:null; return {p,s}; },
+  timer(left,warn){ const tm=$('#timer',this.st); if(!this.timerOn){ tm.textContent=''; return false; } tm.textContent=`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`; tm.classList.toggle('low',left<60); return true; }
+};
+
+/* ================= Scènes ================= */
+const SC = {};
+SC.intro = async g => {
+  const o=R.tv, sc=T.sc; T.hud(false); o.tvis=0; o.tamb=1; o.place(.5,.5,1); T.base='b'; Sub.hide(); T.sol(''); A.stopAll(); A.drone(.2); A.mood('b');
+  if(sc.id==='noel'){
+    T.layer('lyClock'); A.wind(.35); A.fire(true); setClock(11,59,50); $('#ck13').setAttribute('opacity',0); const n=$('#ckCount'); n.textContent=''; n.className='ckn';
+    await T.wait(g,1500);
+    for(let s=52;s<60;s++){ setClock(11,59,s); A.tick(); await T.wait(g,1000); }
+    setClock(12,0,0); A.tick();
+    for(let i=1;i<=12;i++){ n.textContent=i; A.bell(196,{g:.34,d:5}); await T.wait(g,1750); }
+    A.fire(false); A.wind(.08); A.drone(.08); n.textContent=''; await T.wait(g,2600);
+    n.textContent='13'; n.classList.add('v'); $('#ck13').setAttribute('opacity',1); A.bell(185,{g:.55,d:8,detune:-38}); A.glitch(1.4); o.glitch=1.4; A.mood('v'); A.drone(.3);
+    await T.wait(g,1800); A.heart(); await T.wait(g,900); A.heart();
+  } else {
+    $('#inDate',T.st).textContent=sc.date; $('#inPic',T.st).innerHTML=introSVG(sc.id); const n=$('#inCount',T.st); n.textContent=''; n.className='ckn tfont'; T.layer('lyIntro');
+    if(sc.id==='futur'){
+      A.hum(true); await T.wait(g,1800);
+      for(let i=10;i>=1;i--){ n.innerHTML=`<small>RÉVEIL CRYOGÉNIQUE</small>${i}`; A.beep(i>3?660:990,0,.12,.18); if(i<=5) A.heart(); await T.wait(g,1000); }
+      n.innerHTML='<small>RÉVEIL CRYOGÉNIQUE</small>0'; A.whoosh(); T.flash(); await T.wait(g,1400);
+      n.classList.add('r'); n.innerHTML='<small>ALERTE</small>Commandante absente'; A.alarm(3); T.flicker(); await T.wait(g,2800);
+      A.glitch(1.2); o.glitch=1.2; A.mood('v'); A.hum(false);
+    } else {
+      A.chug(true); A.whistle(); await T.wait(g,2500);
+      for(const h of ['23 h 38','23 h 39','23 h 40']){ n.innerHTML=`<small>STRASBOURG – PARIS</small>${h}`; await T.wait(g,2400); }
+      n.innerHTML='<small>STRASBOURG – PARIS</small>23 h 41'; T.flicker(); A.screech(); await T.wait(g,1600); A.chug(false); await T.wait(g,900);
+      n.textContent=''; T.flicker(); await T.wait(g,1600); A.radio(2.5); o.glitch=1; await T.wait(g,2200); A.mood('v');
+    }
+  }
+  T.layer(null); o.tamb=sc.fx==='snow'?0:.6; await T.wait(g,1400);
+  T.go('awake');
+};
+SC.awake = async g => {
+  const o=R.tv; T.layer(null); o.place(.5,.46,1); o.emo('v'); o.tvis=1; A.whoosh(); o.glitch=.6; A.drone(.3); if(T.sc.id==='train') A.chug(true);
+  await T.wait(g,1600);
+  await T.lines(g,T.sc.awake);
+  T.go('join');
+};
+SC.join = async g => {
+  const o=R.tv; o.place(.27,.5,1.05); T.layer('lyJoin'); T.setBase('b'); T.renderRoster();
+  let idle=false; await T.until(g,()=>false,s=>{ $('#bGo',T.st).classList.toggle('on',T.online().length>0); if(s>45&&!idle){ idle=true; T.hint(); } });
+};
+SC.brief = async g => {
+  const o=R.tv; T.layer(null); o.place(.5,.42,1); T.synced={}; T.sol('Chaque joueur appuie sur « Synchroniser ».'); T.pub(); const n=T.online().length;
+  await T.say(g,'b', n<=1?"Une seule signature. Audacieux.":`Bien. ${n} signatures. Ce sera suffisant… je l'espère.`);
+  await T.say(g,'b',"Les règles sont simples. Quand je parle, vous écoutez. Quand votre téléphone s'allume, vous le regardez.");
+  await T.say(g,'v',"Certains d'entre vous recevront des informations que les autres n'auront pas. À vous de décider si vous les partagez.");
+  await T.say(g,'b',"Premier essai. Sur vos écrans, un bouton vient d'apparaître. Appuyez dessus… tous.");
+  const t0=Date.now(); await T.until(g,()=>T.online().length>0&&T.online().every(p=>T.synced[p.id])||Date.now()-t0>40000);
+  const on=T.online(); const lastP=on.slice().sort((a,b)=>(T.synced[b.id]||1e15)-(T.synced[a.id]||1e15))[0]; const late=lastP?((T.synced[lastP.id]||Date.now())-t0)/1000:0;
+  A.ok(); T.setBase('g');
+  await T.say(g,'g', on.length>1&&late>6?`Synchronisation réussie. ${lastP.name}, tu as mis ${Math.round(late)} secondes. Je note.`:"Synchronisation parfaite.");
+  await T.lines(g,T.sc.story);
+  T.layer(null); T.go('m0');
+};
+SC.mission = async (g,i) => {
+  const o=R.tv, sc=T.sc, m=T.plan[i]; const {p,s}=T.roles(i); T.cur={m,p,s,prog:0,locked:[],hi:0}; const c=T.cur; T.hud(true); T.frags(); T.sol(T.solText()); A.drone(.25);
+  if(m.type==='find'){
+    const vv=sc.find.variants[m.v]; $('#tvPhoto',T.st).innerHTML=sc.find.svg(m.v); o.place(.16,.24,.55); T.layer('lyPhoto'); A.whoosh(); T.pub();
+    await T.lines(g,sc.find.intro); await T.say(g,'b',sc.find.ask);
+    if(s) await T.say(g,'v',"Les autres, gardez votre téléphone en main. {S}… tu détiens une information que les autres ignorent encore.");
+    T.base='b'; T.pub(); const auto=[50,100,150];
+    await T.until(g,()=>c.ok,sec=>{ if(T.timerOn&&auto.length&&sec>auto[0]){ auto.shift(); T.hint(); } });
+    T.flash(); T.setBase('g'); T.st.querySelector(`#tvPhoto [data-o=${vv.obj}]`)?.classList.add('hl'); await T.lines(g,vv.win);
+  }
+  if(m.type==='riddle'){
+    const d=m.d, on=T.online(); c.clues={}; d.clues.forEach((cl,j)=>{ if(!on.length) return; const pl=on[j%on.length]; (c.clues[pl.id]=c.clues[pl.id]||[]).push(cl); });
+    $('#rdT',T.st).textContent=d.title.toUpperCase(); $('#rdQ',T.st).textContent=d.q; const b=$('#rdB',T.st); b.textContent=d.big||''; b.style.display=d.big?'':'none'; T.drawOpts();
+    o.place(.17,.4,.7); T.layer('lyRiddle'); T.pub();
+    await T.lines(g,d.intro); await T.say(g,'b', on.length>1?"Vos indices sont sur vos téléphones. Lisez-les à voix haute, puis répondez. N'importe lequel d'entre vous peut répondre… mais réfléchissez avant.":"Ton téléphone contient tous les indices. Réponds quand tu es sûr de toi.");
+    T.base='b'; T.pub(); const end=Date.now()+240000; let warned=false;
+    await T.until(g,()=>c.ok,sec=>{ const left=Math.max(0,end-Date.now())/1000; if(!T.timer(left)) return; if(left<60&&!warned){ warned=true; T.react('o',"Je ne voudrais pas vous interrompre… mais il ne vous reste qu'une minute."); } if(left<=0&&c.hi<2){ c.hi=1; T.hint(); } });
+    $('#timer',T.st).textContent=''; T.setBase('g'); await T.lines(g,d.win);
+  }
+  if(m.type==='seq'){
+    const d=m.d, on=T.online(); c.assign=d.keys.map((k,j)=>[on.length?on[j%on.length].id:'',k.k]);
+    $('#sqT',T.st).textContent=d.title.toUpperCase(); $('#tvKeys',T.st).innerHTML=d.keys.map(k=>`<div class="key" style="background:${k.c};color:${k.c}"><em>${esc(k.l)}</em></div>`).join(''); T.dots();
+    o.place(.22,.42,.85); T.layer('lyBox'); T.pub();
+    await T.lines(g,d.intro); await T.say(g,'b',"Écoutez.",300); await T.playSeq(); await T.wait(g,1000);
+    await T.say(g,'b', on.length<=1?"Rejoue-la, dans l'ordre. Tu as toutes les touches. Aucune excuse.":"Rejouez-la, dans l'ordre. Chaque touche appartient à l'un d'entre vous. Organisez-vous.");
+    T.base='b'; T.pub(); const end=Date.now()+180000; let warned=false, over=false;
+    await T.until(g,()=>c.ok,()=>{ const left=Math.max(0,end-Date.now())/1000; if(!T.timer(left)) return;
+      if(left<60&&!warned){ warned=true; T.react('o',"Je ne voudrais pas vous interrompre… mais il ne vous reste qu'une minute."); }
+      if(left<=0&&!over){ over=true; c.names=true; T.react('v',"Le temps est écoulé. … Je triche, juste pour cette fois."); setTimeout(()=>T.playSeq(),5000); } });
+    $('#timer',T.st).textContent=''; T.setBase('g'); await T.lines(g,d.win);
+  }
+  if(m.type==='hold'){
+    const d=m.d; c.pct=0; $('#hdT',T.st).textContent=d.title.toUpperCase(); o.place(.32,.5,1); T.layer('lyHold'); T.setBase('r'); A.drone(.35); T.pub();
+    await T.lines(g,d.intro);
+    T.base='r'; T.pub(); let prev=new Set(), lastBeat=0, fails=0; const list=$('#hList',T.st), pc=$('#hPct',T.st);
+    await T.until(g,()=>c.pct>=1,()=>{
+      const on=T.online(), hold=new Set(on.filter(p=>p.pr&&p.pr.hold).map(p=>p.id)), all=on.length>0&&hold.size===on.length;
+      if(all){ c.pct=Math.min(1,c.pct+.15/6); } else if(c.pct>0){ const quit=on.find(p=>prev.has(p.id)&&!hold.has(p.id)); c.pct=0; if(quit){ fails++; A.bad();
+          const L=[`${quit.name} a lâché. On recommence.`,`${quit.name}… Je t'avais dit de ne pas lâcher.`,`Encore ${quit.name}. Le temps n'aime pas les hésitations.`]; T.react('o',on.length>1?L[(fails-1)%L.length]:"Tiens bon. Ne lâche pas."); } }
+      prev=hold; o.place(.32,.5,1+c.pct*.6);
+      if(all&&Date.now()-lastBeat>900-c.pct*500){ lastBeat=Date.now(); A.heart(); }
+      pc.textContent=Math.round(c.pct*100)+' %';
+      list.innerHTML=on.map(p=>`<div class="${hold.has(p.id)?'on':''}"><i></i>${esc(p.name)}</div>`).join(''); T.pub(); });
+    T.flash(); A.ok(); T.setBase('w'); o.place(.5,.46,1); T.layer(null); await T.lines(g,d.win);
+  }
+  c.ok=true; T.fr=i+1; T.frags(); A.ok(); T.pub();
+  await T.say(g,'w',`${(sc.fem?ORDF:ORD)[i]} ${sc.label} ${sc.fem?'récupérée':'récupéré'}.`,700);
+  T.go(i<3?'m'+(i+1):'twist');
+};
+SC.twist = async g => {
+  const o=R.tv; T.layer(null); T.hud(false); T.sol(''); o.place(.5,.46,1); A.drone(.2);
+  await T.wait(g,800); o.glitch=1.1; A.glitch(1.1); T.setBase('v'); await T.wait(g,1600);
+  await T.lines(g,T.sc.twist);
+  T.go('vote');
+};
+SC.vote = async g => {
+  const o=R.tv; T.vote={k:Math.random().toString(36).slice(2,8)}; T.sol('Libre. En cas d\'égalité, NEXUS tire au sort.'); o.place(.5,.3,.7); T.layer('lyVote'); T.setBase('b');
+  ['voA','voB'].forEach(id=>$('#'+id,T.st).classList.remove('win','lose'));
+  const count=()=>{ const on=T.online(); let a=0,b=0; on.forEach(p=>{ const v=p.pr&&p.pr.vote; if(v&&v.k===T.vote.k){ if(v.v==='a')a++; if(v.v==='b')b++; } }); return {a,b,n:on.length}; };
+  let nag=false;
+  await T.until(g,()=>{ const c=count(); return c.n>0&&c.a+c.b>=c.n; },s=>{ const c=count(); $('#voA .vd',T.st).innerHTML='<i></i>'.repeat(c.a); $('#voB .vd',T.st).innerHTML='<i></i>'.repeat(c.b); if(s>35&&!nag){ nag=true; T.react('b',"Prenez votre temps. Enfin… pas trop."); } });
+  const c=count(); $('#voA .vd',T.st).innerHTML='<i></i>'.repeat(c.a); $('#voB .vd',T.st).innerHTML='<i></i>'.repeat(c.b);
+  const res=c.a>c.b?'a':c.b>c.a?'b':pickR(['a','b']);
+  await T.say(g,'b',"Le vote est terminé.",400);
+  if(c.a===c.b) await T.say(g,'v',"Égalité. Alors je laisse le hasard choisir. C'est la seule chose que je n'ai jamais su calculer.");
+  $('#voA',T.st).classList.add(res==='a'?'win':'lose'); $('#voB',T.st).classList.add(res==='b'?'win':'lose'); A.blip(); await T.wait(g,2200);
+  T.go(res==='a'?'endA':'endB');
+};
+SC.endA = async g => {
+  const o=R.tv, E=T.sc.endA; T.end='a'; T.layer(null); T.sol(''); T.hud(false); T.setBase('w'); o.place(.5,.44,1.15); o.tamb=1; A.drone(.12); T.flash(); A.chug(false);
+  if(T.sc.id==='noel'){ A.wind(.12); A.fire(true); }
+  let started=false;
+  for(const [e,t,p] of E.lines){ await T.say(g,e,t,p); if(!started){ started=true; A[E.music](); } }
+  o.tvis=0; await T.wait(g,3500); T.go('credits');
+};
+SC.endB = async g => {
+  const o=R.tv, E=T.sc.endB; T.end='b'; T.layer(null); T.sol(''); T.hud(false); T.setBase('b'); o.place(.5,.44,1); A.drone(.15); A.chug(false);
+  await T.lines(g,E.lines);
+  o.tvis=0; A.drone(.05); await T.wait(g,2500);
+  if(T.sc.id==='noel'){ T.layer('lyClock'); setClock(12,0,4); $('#ck13').setAttribute('opacity',0); $('#ckCount').textContent=''; o.tamb=1; A.fire(true); A.wind(.25);
+    for(let s=5;s<11;s++){ await T.wait(g,1000); setClock(12,0,s); A.tick(); } }
+  else if(T.sc.id==='train'){ A.chug(true); await T.wait(g,4000); }
+  else { A.hum(true); await T.wait(g,4000); A.hum(false); }
+  o.glitch=.5; A.glitch(.4); await T.wait(g,600);
+  await T.say(g,'v',E.whisper,2500); A.chug(false);
+  T.go('credits');
+};
+SC.credits = async g => {
+  const o=R.tv; T.layer('lyCred'); T.hud(false); T.sol(''); Sub.hide(); o.tvis=0; o.tamb=1; A.fire(false); A.chug(false); A.drone(.15); A.mood('w'); T.base='w'; T.pub();
+  if(T.end!=='a'){ await T.wait(g,1500); A[T.sc.music](); }
+};
+
+function setClock(h,m,s){ const rot=(id,deg)=>$(id).setAttribute('transform',`rotate(${deg} 120 120)`); rot('#ckH',(h%12)*30+m*.5); rot('#ckM',m*6+s*.1); rot('#ckS',s*6); $('#ckPend').setAttribute('transform',`rotate(${s%2?5:-5} 120 214)`); }
+(function nums(){ const Rn=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI']; $('#ckNums').innerHTML=Rn.map((t,i)=>{ const a=i/12*Math.PI*2-Math.PI/2; return `<text x="${120+Math.cos(a)*60}" y="${125+Math.sin(a)*60}">${t}</text>`; }).join(''); })();
+
+/* ================= Téléphone ================= */
+class Phone {
+  constructor(root, ep, {sim=false,name=''}={}){ this.root=root; this.ep=ep; this.sim=sim; this.name=name; this.code=''; this.joined=false; this.n=0; this.acts=[]; this.key=''; this.tv=null; this.voted='';
+    root.innerHTML=`<div class="ph"><header><div class="orb" id="o"></div><b>NEXUS</b><span id="who"></span></header><div class="pb" id="pb"></div></div>`;
+    this.ph=$('.ph',root); this.pb=$('#pb',root); this.orb=$('#o',root); ep.onPeers(list=>this.onPeers(list)); this.render(); }
+  onPeers(list){ const tvs=list.filter(p=>p.presence&&p.presence.role==='tv'); this.tvs=tvs;
+    const tv=this.joined?tvs.find(p=>p.presence.code===this.code):null; this.tv=tv?tv.presence:null; this.me=this.ep.self();
+    if(this.tv){ const sc=SCN[this.tv.sc]||SCN.noel; this.sc=sc; this.ph.className='ph th-'+sc.id; const c=this.tv.emo==='b'?sc.calm:(EMO0[this.tv.emo]||sc.calm); this.col=`rgb(${c})`; this.orb.style.setProperty('--c',this.col); this.root.querySelectorAll('.orb.big').forEach(e=>e.style.setProperty('--c',this.col)); }
+    this.render(); }
+  act(t,v){ this.n++; this.acts=[...this.acts.slice(-3),{n:this.n,t,v}]; this.ep.presence({acts:this.acts}); }
+  vib(){ if(!this.sim) try{ navigator.vibrate?.(60); }catch{} }
+  viewKey(){ if(!this.joined) return 'join:'+(this.tvs||[]).map(t=>t.presence.code).join(','); const t=this.tv; if(!t) return 'lost';
+    const m=t.m||{}; return [t.sc,t.scene,(t.synced||[]).includes(this.me),t.vk,this.voted===t.vk,t.end,m.type,m.idx,m.v,m.p===this.me,m.s===this.me,JSON.stringify((m.as||{})[this.me]||''),JSON.stringify((m.cl||{})[this.me]||''),(m.x||[]).join(','),m.ok].join('|'); }
+  render(){ const k=this.viewKey(); if(k!==this.key){ const was=this.key.split('|')[1]; this.key=k; this.draw(); if(this.joined&&was!==k.split('|')[1]) this.vib(); } this.live(); }
+  live(){ const t=this.tv; if(!t||!t.m) return; const d=$('#pd',this.pb); if(d) d.innerHTML=Array.from({length:t.m.len||0},(_,i)=>`<i class="${i<t.m.prog?'on':''}"></i>`).join('');
+    const b=$('#pbar i',this.pb); if(b) b.style.width=Math.round((t.m.hold||0)*100)+'%'; }
+  draw(){
+    const pb=this.pb; pb.className='pb'; $('#who',this.root).textContent=this.joined?this.name:'';
+    if(!this.joined){ const found=(this.tvs||[]).map(t=>t.presence).sort((a,b)=>(b.born||0)-(a.born||0))[0]; pb.innerHTML=`
+      <h2>Rejoindre la partie</h2><p>Entre ton prénom. NEXUS s'adressera à toi par ce nom.</p>
+      <label for="pn">Prénom</label><input id="pn" autocomplete="given-name" maxlength="18" value="${esc(this.name)}">
+      <label for="pc">Code affiché sur la télévision</label><input id="pc" inputmode="numeric" maxlength="4" value="${esc(found?.code||'')}" placeholder="4 chiffres">
+      <button class="pbtn" id="pj">Rejoindre</button><p class="small" id="pm">${found?'Partie détectée : '+esc((SCN[found.sc]||SCN.noel).title)+'.':'En attente de la télévision…'}</p>`;
+      $('#pj',pb).onclick=()=>{ const nm=$('#pn',pb).value.trim(), cd=$('#pc',pb).value.replace(/\D/g,''); if(!nm){ $('#pm',pb).textContent='Il me faut ton prénom.'; return; }
+        if(cd.length!==4){ $('#pm',pb).textContent='Le code fait 4 chiffres.'; return; } if(!this.sim) A.init();
+        this.name=nm.slice(0,18); this.code=cd; this.joined=true; this.ep.presence({role:'player',code:cd,name:this.name,acts:[],hold:false,vote:null}); this.key=''; this.render(); };
+      return; }
+    const t=this.tv; if(!t){ pb.className='pb mid'; pb.innerHTML=`<div class="orb big"></div><h2>Connexion…</h2><p>Je cherche la télévision. Vérifie le code ${esc(this.code)}.</p><button class="pbtn sec" id="pr">Changer de code</button>`; $('#pr',pb).onclick=()=>{ this.joined=false; this.key=''; this.render(); }; return; }
+    const me=this.me, s=t.scene, sc=this.sc, m=t.m||{};
+    const wait=(h,p)=>{ pb.className='pb mid'; pb.innerHTML=`<div class="orb big"></div><h2>${h}</h2><p>${p||''}</p>`; $('.orb.big',pb).style.setProperty('--c',this.col||'#3fa9ff'); };
+    if(['intro','join','awake'].includes(s)) return wait(`Bienvenue, ${esc(this.name)}.`,`${esc(sc.title)}. Tu es connecté. Regarde la télévision.`);
+    if(s==='brief'){ const ok=(t.synced||[]).includes(me); pb.className='pb mid'; pb.innerHTML=`<div class="orb big"></div><h2>${ok?'Synchronisé':'Test de synchronisation'}</h2><p>${ok?'Parfait. Attends les autres.':'Appuie quand NEXUS le demande.'}</p>${ok?'':'<button class="pbtn" id="ps">Synchroniser</button>'}`; $('.orb.big',pb).style.setProperty('--c',this.col); if(!ok) $('#ps',pb).onclick=()=>this.act('sync',1); return; }
+    if(/^m\d$/.test(s) && m.type){
+      if(m.type==='find'){
+        if(m.p===me){ pb.innerHTML=`<h2>${esc(sc.find.title)}</h2><p>${esc(sc.find.phone)}</p><div class="pz" id="pz">${sc.find.svg(m.v)}</div><button class="pbtn sec" id="pzz">Agrandir l'image</button>`;
+          $('#pzz',pb).onclick=()=>{ const z=$('#pz',pb); z.classList.toggle('zoom'); $('#pzz',pb).textContent=z.classList.contains('zoom')?'Réduire':"Agrandir l'image"; };
+          pb.querySelectorAll('[data-o]').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); el.classList.add('tap'); setTimeout(()=>el.classList.remove('tap'),400); this.act('tap',el.dataset.o); this.vib(); })); return; }
+        if(m.s===me){ pb.innerHTML=`<h2>Information réservée</h2><div class="pcard secret"><b>Pour toi seulement</b>« ${esc(m.sec)} »</div><p>Tu peux le dire à ${esc(m.pn)}… ou le laisser chercher encore un peu.</p>`; return; }
+        return wait(`Cette épreuve appartient à ${esc(m.pn)}.`,"Regarde l'image sur la télévision et aide à voix haute."); }
+      if(m.type==='riddle'){ const d=sc.riddles.find(r=>r.id===m.id); if(!d) return wait('…');
+        const mine=(m.cl||{})[me]||[];
+        pb.innerHTML=`<h2>${esc(d.title)}</h2>${mine.length?mine.map(cl=>`<div class="pcard secret"><b>Ton indice</b>${esc(cl)}</div>`).join(''):'<div class="pcard">Tu n\'as pas d\'indice. Écoute ceux des autres… et vérifie qu\'ils disent vrai.</div>'}
+          ${d.big?`<div class="bigcode">${esc(d.big)}</div>`:''}<p>${esc(d.q)}</p><div class="pv">${d.opts.map((o,i)=>`<button class="pbtn ${i%2?'sec':''}" data-a="${i}" ${(m.x||[]).includes(i)||m.ok?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+        pb.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{ this.act('ans',b.dataset.a); this.vib(); })); return; }
+      if(m.type==='seq'){ const d=sc.seqs.find(x=>x.id===m.id); if(!d) return wait('…'); const mine=(m.as||{})[me]||[];
+        pb.innerHTML=`<h2>${esc(d.title)}</h2><p>${mine.length?(mine.length>1?'Ces touches sont à toi.':'Cette touche est à toi.')+' Rejouez la séquence dans l\'ordre, ensemble.':'Tu n\'as pas de touche : écoute et guide les autres.'}</p>
+          <div class="pkeys">${mine.map(k=>{ const kk=d.keys.find(x=>x.k===k); return `<button class="pkey" data-k="${esc(k)}" style="background:${kk.c}">${esc(kk.l)}</button>`; }).join('')}</div>
+          <div class="pdots" id="pd"></div><button class="pbtn sec" id="prp">Réécouter</button>`;
+        pb.querySelectorAll('.pkey').forEach(b=>b.addEventListener('click',()=>{ this.act('key',b.dataset.k); if(!this.sim){ const kk=d.keys.find(x=>x.k===b.dataset.k); A.keySound({...kk,s:kk.s||d.s}); } })); $('#prp',pb).onclick=()=>this.act('replay',1); return; }
+      if(m.type==='hold'){ pb.className='pb mid'; pb.innerHTML=`<h2>${esc(sc.hold.title)}</h2><p>${esc(sc.hold.phone)} Tous en même temps. Ne lâche pas.</p><div class="pad" id="pad">Maintiens</div><div class="pbar" id="pbar"><i></i></div>`;
+        const pad=$('#pad',pb); const on=v=>{ pad.classList.toggle('on',v); pad.textContent=v?'Ne lâche pas…':'Maintiens'; this.ep.presence({hold:v}); };
+        pad.addEventListener('pointerdown',e=>{ e.preventDefault(); try{pad.setPointerCapture(e.pointerId);}catch{} on(true); this.vib(); });
+        ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,()=>on(false)));
+        pad.addEventListener('contextmenu',e=>e.preventDefault()); return; }
+    }
+    if(s==='vote'){ if(this.voted===t.vk) return wait('Choix enregistré.','Attends que tout le monde ait voté.');
+      pb.className='pb mid'; pb.innerHTML=`<h2>Ta décision</h2><p>Ton vote reste secret.</p><div class="pv"><button class="pbtn" id="va">${esc(sc.vote.a[0])}</button><button class="pbtn sec" id="vb">${esc(sc.vote.b[0])}</button></div>`;
+      const v=x=>{ this.voted=t.vk; this.ep.presence({vote:{k:t.vk,v:x}}); this.key=''; this.render(); }; $('#va',pb).onclick=()=>v('a'); $('#vb',pb).onclick=()=>v('b'); return; }
+    if(s==='endA'||s==='endB'||s==='credits') return wait(s==='credits'?'Merci d\'avoir joué.':'Regarde la télévision.', s==='credits'?`NEXUS — ${esc(sc.title)}.`:'');
+    if(s==='twist') return wait('…','Écoute bien NEXUS.');
+    return wait('Regarde la télévision.','NEXUS parle.');
+  }
+}
+
+/* ================= Écrans ================= */
+const show=id=>document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+function setupStage(){ Sub.el=$('#sub'); Sub.p=$('#subP'); T.bind($('#stage')); if(!R.tv) R.tv=new Orb($('#tvFx')); R.tv.tvis=0;
+  $('#cSkip').onclick=()=>V.skip(); $('#cNext').onclick=()=>T.next(); $('#cHint').onclick=()=>T.hint();
+  $('#cFull').onclick=()=>{ const el=T.test?$('#labTv'):document.documentElement; (document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch?.(()=>{}); };
+  $('#bGo').onclick=()=>{ if(T.scene==='join') T.go('brief'); }; $('#bAgain').onclick=()=>{ T.end=''; T.makePlan(); window.LAB?.showPlan(); T.go('intro'); }; }
+addEventListener('keydown',e=>{ if(!T.ep||e.target.closest('input,select')) return; if(e.key===' '){ e.preventDefault(); V.skip(); } if(e.key==='ArrowRight') T.next(); if(e.key==='h'||e.key==='H') T.hint(); if(e.key==='Enter'&&T.scene==='join') T.go('brief'); if(e.key==='f'||e.key==='F') $('#cFull').click(); });
+
+/* ---- Accueil : choix de l'aventure ---- */
+let choice='noel';
+$('#picks').innerHTML=Object.values(SCN).map(s=>`<button class="pick" data-s="${s.id}">${CARD_ART[s.id]}<div><b>${esc(s.title)}</b><small>${esc(s.tag)}</small></div></button>`).join('');
+const markPick=()=>$('#picks').querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b.dataset.s===choice));
+$('#picks').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{ choice=b.dataset.s; markPick(); EMO.b=SCN[choice].calm; R.home.emo('b'); R.home.fx=SCN[choice].fx; });
+markPick();
+R.home=new Orb($('#homeFx')); R.home.place(.5,.5,1.25); R.home.tamb=.5;
+let hc=0; setInterval(()=>{ if(!$('#home').classList.contains('on')) return; hc++; R.home.emo(['b','v','b','w','b','o'][hc%6]); },4000);
+const vsel=$('#sVoice'); vsel.onchange=()=>{ V.set(vsel.value); $('#lVoice').value=vsel.value; };
+window.fillVoices=()=>{ const g=$('#sysVoices'); if(!g) return; const cur=vsel.value;
+  g.innerHTML='<option value="system">Meilleure voix disponible</option>'+(V.list||[]).map(v=>`<option value="sys:${esc(v.name)}">${esc(v.name.replace(/\s*\(.*\)/,''))}${/premium|enhanced|améliorée|natural|neural/i.test(v.name)?' · haute qualité':''}</option>`).join('');
+  vsel.value=cur; if(vsel.value!==cur) vsel.value='system'; const l=$('#lVoice'); if(l){ l.innerHTML=vsel.innerHTML; l.value=vsel.value; } };
+try{ const sv=localStorage.getItem('nexusVoice'); if(sv){ V.set(sv); setTimeout(()=>{ window.fillVoices(); vsel.value=sv; if(vsel.value!==sv) vsel.value='system'; },300); } }catch{}
+if(NET==='http') vsel.querySelectorAll('option[value^="claude:"]').forEach(o=>o.remove());
+V.init().then(()=>{ if(!V.tts){ vsel.querySelectorAll('option[value^="claude:"]').forEach(o=>{ o.textContent+=' (indisponible ici)'; o.disabled=true; }); if(V.mode==='claude'){ V.set('system'); vsel.value='system'; } window.fillVoices(); } });
+$('#sRate').oninput=e=>V.rate=+e.target.value; $('#sVol').oninput=e=>A.setVol(+e.target.value);
+const sample="Bonsoir. Je m'appelle NEXUS. Et ce soir, le temps a besoin de vous.";
+$('#bHear').onclick=async()=>{ A.init(); V.flush(); R.home.speaking=true; await V.say('b',sample); R.home.speaking=false; };
+
+$('#bCreate').onclick=async()=>{ A.init(); const w=$('#homeWarn'); w.textContent='Connexion au salon multijoueur…';
+  if(NET==='http'){ w.textContent=''; show('tv'); const st=$('#stage'); if(st.parentElement.id!=='tv') $('#tv').appendChild(st); setupStage(); try{ await navigator.wakeLock?.request('screen'); }catch{} T.start(httpEP(),SCN[choice]); return; }
+  let room=await roomWithin(4000); if(room===undefined){ w.textContent='Connexion au salon multijoueur… (cela peut prendre jusqu\'à une minute)'; room=await getRoom(); }
+  if(!room){ w.textContent="Le salon multijoueur n'est pas disponible dans cette vue. Ouvre la page depuis son lien, ou lance « Tester seul »."; return; }
+  w.textContent=''; show('tv'); const st=$('#stage'); if(st.parentElement.id!=='tv') $('#tv').appendChild(st); setupStage();
+  try{ await navigator.wakeLock?.request('screen'); }catch{} T.start(roomEP(room),SCN[choice]); };
+$('#bJoin').onclick=()=>openPhone();
+/* Écran téléphone : s'affiche tout de suite, puis se connecte dès que le salon répond */
+let phoneOpen=false;
+function openPhone(){ if(phoneOpen) return; phoneOpen=true; const v=document.createElement('section'); v.className='view on'; v.id='pv'; document.body.appendChild(v); show('pv');
+  v.innerHTML=`<div class="ph"><header><div class="orb"></div><b>NEXUS</b></header><div class="pb mid"><div class="orb big"></div><h2>Connexion à la partie…</h2><p id="pvMsg">Quelques secondes.</p></div></div>`;
+  const t0=Date.now(); const tick=setInterval(()=>{ const s=(Date.now()-t0)/1000, m=$('#pvMsg',v); if(!m) return;
+    if(s>12) m.innerHTML=`La connexion prend du temps.<br><br>Vérifie que tu es <b>connecté à Claude</b> sur ce téléphone, avec un compte qui a <b>accès à cette page</b> (l'organisateur doit te l'avoir partagée).<br><br>Si ça bloque dans l'application Claude, ouvre le lien dans <b>Safari</b> ou <b>Chrome</b>.`; },1000);
+  if(NET==='http'){ clearInterval(tick); new Phone(v,httpEP()); return; }
+  getRoom().then(room=>{ clearInterval(tick); if(!room){ v.querySelector('.pb').innerHTML=`<h2>Connexion impossible</h2><p>Ce téléphone n'a pas accès au salon de jeu.</p><p>1. Connecte-toi à claude.ai sur ce téléphone.<br>2. Demande à l'organisateur de te partager la page.<br>3. Rouvre le lien, de préférence dans Safari ou Chrome.</p>`; return; } new Phone(v,roomEP(room)); }); }
+
+/* ---- Mode test ---- */
+$('#bTest').onclick=()=>{ A.init(); show('lab'); const st=$('#stage'); $('#labTv').appendChild(st); setupStage(); const bus=new LocalBus(); window.LAB.bus=bus;
+  window.LAB.pre(); T.start(bus.ep('tv'),SCN[choice],{test:true}); window.LAB.init(); };
+window.LAB={ phones:[], n:0,
+  pre(){ $('#lSc').innerHTML=Object.values(SCN).map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join(''); $('#lSc').value=choice; },
+  init(){ const box=$('#phones'); box.innerHTML=''; this.phones=[]; ['Camille','Hugo','Sarah'].forEach(n=>this.add(n));
+    const sc=[['intro','Ouverture'],['awake','Réveil'],['join','Connexion'],['brief','Règles et histoire'],['m0','Épreuve 1'],['m1','Épreuve 2'],['m2','Épreuve 3'],['m3','Épreuve 4'],['twist','Révélation'],['vote','Vote'],['endA','Fin A'],['endB','Fin B'],['credits','Générique']];
+    $('#lScenes').innerHTML=sc.map(([k,l])=>`<button data-s="${k}">${l}</button>`).join(''); $('#lScenes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(/^m|vote|brief/.test(b.dataset.s)&&!T.online().length) this.connectAll(); setTimeout(()=>T.go(b.dataset.s),60); });
+    $('#lSc').onchange=e=>{ choice=e.target.value; T.useScenario(SCN[choice]); T.go('intro'); };
+    $('#lReroll').onclick=()=>{ T.makePlan(); this.showPlan(); if(/^m\d$/.test(T.scene)) T.go(T.scene); };
+    $('#lVoice').innerHTML=vsel.innerHTML; $('#lVoice').value=vsel.value; $('#lVoice').onchange=e=>{ V.set(e.target.value); vsel.value=e.target.value; };
+    $('#lHear').onclick=()=>{ V.say('b',sample); };
+    $('#lConnect').onclick=()=>this.connectAll(); $('#lAdd').onclick=()=>this.add('Joueur '+(this.phones.length+1));
+    $('#lHome').onclick=()=>location.reload();
+    $('#lSol').onclick=e=>{ T.showSol=!T.showSol; e.target.classList.toggle('on',T.showSol); const s=$('#sol'); s.classList.toggle('on',T.showSol&&!!s.dataset.t); };
+    $('#lTimer').onclick=e=>{ T.timerOn=!T.timerOn; e.target.classList.toggle('on',T.timerOn); e.target.textContent=T.timerOn?'Chronomètre actif':'Chronomètre coupé'; };
+    $('#lWin').onclick=()=>{ const c=T.cur; if(c){ if(c.m.type==='hold') c.pct=1; else { c.ok=true; if(c.m.type==='seq') { c.prog=c.m.d.seq.length; T.dots(); } if(c.m.type==='riddle') T.drawOpts(); } T.pub(); }
+      if(T.scene==='brief') T.online().forEach(p=>T.synced[p.id]=Date.now()); if(T.scene==='join') T.go('brief'); };
+    $('#lReplay').onclick=()=>T.go(T.scene); $('#lEndA').onclick=()=>T.go('endA'); $('#lEndB').onclick=()=>T.go('endB'); this.showPlan(); },
+  showPlan(){ const el=$('#lPlan'); if(!el||!T.plan.length) return; const s=T.sc;
+    el.innerHTML=T.plan.map((m,i)=>`${i+1}. ${esc(m.type==='find'?s.find.title+' ('+s.find.variants[m.v].sol+')':m.d.title)}`).join('<br>'); },
+  add(name){ const id='p'+(++this.n); const wrap=document.createElement('div'); wrap.innerHTML=`<div class="pf"></div><div class="pfl">${esc(name)}</div>`; $('#phones').appendChild(wrap);
+    const ph=new Phone($('.pf',wrap),this.bus.ep(id),{sim:true,name}); this.phones.push(ph); },
+  connectAll(){ this.phones.forEach(p=>{ if(!p.joined){ p.code=T.code; p.joined=true; p.ep.presence({role:'player',code:T.code,name:p.name||'Joueur',acts:[],hold:false,vote:null}); p.key=''; p.render(); } }); },
+  mark(s){ $('#lScenes')?.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===s)); }
+};
+
+/* ---- Sur un téléphone : ouverture directe de l'écran « Rejoindre » ---- */
+if(isPhone || /rejoindre/.test(location.hash)) openPhone();
+}
+</script>
+</body>
+</html>
