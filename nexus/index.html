@@ -79,7 +79,7 @@ select{background:#111725;color:var(--ink);border:1px solid var(--line);border-r
       <div class="row"><label for="sVol">Volume musique et effets</label><input type="range" id="sVol" min="0" max="1" step="0.05" value="0.8"></div>
       <div class="row"><button class="mini" id="bHear">Écouter NEXUS</button></div>
     </details>
-    <p class="note">Il faut une télévision reliée à cet ordinateur et un téléphone par joueur. Rien à installer. Environ 25 minutes par aventure.</p>
+    <p class="note">Il faut une télévision reliée à cet ordinateur et un téléphone par joueur. Rien à installer. 10 épreuves tirées au sort, environ 40 minutes par aventure.</p>
   </div>
 </section>
 
@@ -99,7 +99,7 @@ select{background:#111725;color:var(--ink);border:1px solid var(--line);border-r
 .hud{position:absolute;top:4cqh;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;opacity:0;transition:opacity 1s;z-index:2}
 .hud.on{opacity:1}
 .frags{display:flex;gap:1.4cqh;align-items:center;font:300 1.8cqh Sora,sans-serif;color:#8b96ad}
-.frags i{width:2.4cqh;height:2.4cqh;transform:rotate(45deg);border:1px solid rgba(255,255,255,.35);display:block}
+.frags i{width:1.9cqh;height:1.9cqh;transform:rotate(45deg);border:1px solid rgba(255,255,255,.35);display:block}
 .frags i.got{background:var(--gold);border-color:var(--gold);box-shadow:0 0 2cqh var(--gold)}
 .timer{font:200 5cqh Sora,sans-serif;font-variant-numeric:tabular-nums}
 .timer.low{color:#ff6a5c}
@@ -221,12 +221,13 @@ select{background:#111725;color:var(--ink);border:1px solid var(--line);border-r
   .mbw{display:flex;flex-direction:column;align-items:center;gap:4cqh}
   .mbw h3{margin:0;font:300 2.2cqh Sora,sans-serif;letter-spacing:.2em;color:var(--acc,#3fa9ff)}
   .keys{display:flex;gap:3cqh}
+  .key.wide{width:auto;min-width:17cqh;padding:0 2.4cqh;border-radius:99px;height:9cqh;font-size:2cqh}
   .key{width:12cqh;height:12cqh;border-radius:50%;display:grid;place-items:center;font:600 2.2cqh Inter,sans-serif;color:#03050a;opacity:.32;transition:opacity .15s,transform .15s;text-align:center;line-height:1.1}
   .key.lit{opacity:1;transform:scale(1.12);box-shadow:0 0 6cqh currentColor}
   .key em{font-style:normal;color:#03050a}
   .dots{display:flex;gap:1.6cqh}.dots i{width:1.8cqh;height:1.8cqh;border-radius:50%;border:1px solid rgba(255,255,255,.5)}.dots i.on{background:var(--gold);border-color:var(--gold)}
   </style>
-  <div class="ly mb" id="lyBox"><div class="mbw"><h3 id="sqT"></h3><div id="sqPic"></div><div class="keys" id="tvKeys"></div><div class="dots" id="tvDots"></div></div></div>
+  <div class="ly mb" id="lyBox"><div class="mbw"><h3 id="sqT"></h3><p id="sqQ" style="margin:0;font:300 3cqh/1.3 var(--tf,Sora),sans-serif;text-align:center;max-width:52cqw"></p><div class="keys" id="tvKeys"></div><div class="dots" id="tvDots"></div></div></div>
 
   <style>
   .hd{display:flex;align-items:center;justify-content:flex-end;padding-right:8cqw}
@@ -271,7 +272,7 @@ select{background:#111725;color:var(--ink);border:1px solid var(--line);border-r
     <button id="bAgain">Rejouer avec de nouvelles énigmes</button>
   </div>
 
-  <div class="hud" id="hud"><div class="frags" id="frags"><span id="fLab">Fragments</span> <i></i><i></i><i></i><i></i></div><div class="timer" id="timer"></div></div>
+  <div class="hud" id="hud"><div class="frags" id="frags"><span id="fLab">Fragments</span> <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="timer" id="timer"></div></div>
   <div class="sub" id="sub"><b>NEXUS</b><p id="subP"></p></div>
   <div class="sol" id="sol"></div>
   <div class="flash" id="flash"></div>
@@ -363,6 +364,7 @@ select{background:#111725;color:var(--ink);border:1px solid var(--line);border-r
 .pkeys{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .pkey{aspect-ratio:1;border-radius:50%;border:0;font:600 18px Inter,sans-serif;color:#03050a;transition:transform .1s}
 .pkey:active{transform:scale(.92)}
+.pkey.pill{aspect-ratio:auto;min-height:64px;border-radius:18px;font-size:16px;padding:8px}
 .pad{width:min(70vw,230px);aspect-ratio:1;margin:0 auto;border-radius:50%;border:2px solid rgba(255,92,108,.6);background:radial-gradient(circle,rgba(255,92,108,.25),transparent 70%);display:grid;place-items:center;font-weight:600;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pad.on{background:radial-gradient(circle,rgba(255,92,108,.75),rgba(255,92,108,.15) 70%);box-shadow:0 0 40px rgba(255,92,108,.6)}
 .pbar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:#ff5c6c;transition:width .15s}
@@ -678,7 +680,7 @@ const CARD_ART = {
 };
 
 /* ================= Les trois aventures ================= */
-const ORD = ['Premier','Deuxième','Troisième','Dernier'], ORDF = ['Première','Deuxième','Troisième','Dernière'];
+const ORD = ['Premier','Deuxième','Troisième','Quatrième','Cinquième','Sixième','Septième','Huitième','Neuvième','Dernier'], ORDF = ['Première','Deuxième','Troisième','Quatrième','Cinquième','Sixième','Septième','Huitième','Neuvième','Dernière'];
 const NOEL_KEYS = [{k:'E',l:'Mi',c:'#5ec8ff',f:659.25},{k:'G',l:'Sol',c:'#ffd166',f:783.99},{k:'A',l:'La',c:'#ff7aa2',f:880},{k:'C',l:'Do',c:'#b892ff',f:1046.5}];
 const SCN = {
  noel:{
@@ -691,9 +693,9 @@ const SCN = {
     ['b',"J'ai été créé par un homme extraordinaire : Élias Morel. Ce soir, dans une maison comme celle-ci, il a huit ans. Et il fête Noël en famille."],
     ['o',"Mais cette nuit, à minuit, au treizième coup de l'horloge, le temps s'est fissuré."],
     ['b',"Je ne peux pas réparer le passé seul. J'ai besoin de vous. Prenez vos téléphones, et scannez ce code."]],
-  story:[['b',"Écoutez-moi bien. Chez les Morel, l'anomalie a arraché quatre souvenirs à cette nuit de Noël."],
+  story:[['b',"Écoutez-moi bien. Chez les Morel, l'anomalie a arraché dix souvenirs à cette nuit de Noël."],
     ['b',"Il y a Mamie Odile, qui garde depuis toujours une vieille boîte à musique. Oncle Bastien, l'horloger de la famille. Léna, la cousine, qui photographie tout. Et le petit Élias, qui regarde tout… et qui retient tout.",'cast'],
-    ['o',"Si nous ne récupérons pas ces quatre souvenirs avant que le passage se referme, ils disparaîtront. Et avec eux, l'avenir d'Élias."]],
+    ['o',"Si nous ne récupérons pas ces dix souvenirs avant que le passage se referme, ils disparaîtront. Et avec eux, l'avenir d'Élias."]],
   find:{ svg:noelSVG, title:'La photographie', intro:[['b',"{O} souvenir. Léna a pris une photo ce soir, juste avant minuit."],['v',"Cette photographie a traversé l'anomalie. Elle n'est plus tout à fait… d'ici."]],
     ask:"{P}, cette épreuve t'appartient. Quelque chose sur cette photo n'existait pas en deux mille vingt-six. Trouve-le, et touche-le sur ton téléphone.",
     phone:"Quelque chose n'existait pas en 2026. Touche-le.",
@@ -746,7 +748,7 @@ const SCN = {
     ['b',"Pour vous parler, je dois relier vos terminaux personnels. Scannez ce code."]],
   story:[['b',"Voici ce que je sais. Avant votre sommeil, quatre esprits dirigeaient Oméga."],
     ['b',"La commandante Iris Valen, qui ne quittait jamais la passerelle. Kaito Brandt, l'ingénieur. La docteure Mira Solenne, qui surveillait vos rêves. Et moi.",'cast'],
-    ['o',"Quatre fragments de ma mémoire ont été effacés. Retrouvez-les, et nous saurons ce qui est arrivé à Iris."]],
+    ['o',"Dix fragments de ma mémoire ont été effacés. Retrouvez-les, et nous saurons ce qui est arrivé à Iris."]],
   find:{ svg:futurSVG, title:'La caméra 03', intro:[['b',"{O} fragment. La caméra de la passerelle a enregistré cette image juste avant la panne."]],
     ask:"{P}, quelque chose sur cette image n'a rien à faire dans une station spatiale. Trouve-le, et touche-le.",
     phone:"Un objet n'a rien à faire dans une station spatiale. Touche-le.",
@@ -799,7 +801,7 @@ const SCN = {
     ['b',"Je ne peux ni bouger ni voir. Vous, si. Prenez vos… petits appareils, et scannez ce code. Ne me demandez pas comment je sais ce que c'est."]],
   story:[['b',"Ce soir, quatre personnes ont croisé Augustin Delorme."],
     ['b',"La comtesse Irène de Valmont, qui voyage avec trois malles. Le professeur Anton Keller, de Berlin, qui s'intéresse beaucoup trop aux inventions de Delorme. Marcel Bréhaut, le contrôleur. Et Louise Garnier, journaliste, qui pose des questions à tout le monde.",'cast'],
-    ['o',"Avant Paris, nous devons réunir quatre preuves. Sinon, celui qui a fait disparaître Delorme descendra du train… libre."]],
+    ['o',"Avant Paris, nous devons réunir dix preuves. Sinon, celui qui a fait disparaître Delorme descendra du train… libre."]],
   find:{ svg:trainSVG, title:'Le compartiment n° 7', intro:[['b',"{O} preuve. Louise Garnier a photographié le compartiment de Delorme, juste après sa disparition."]],
     ask:"{P}, un objet sur cette photographie ne peut pas exister en mille neuf cent trente. Trouve-le, et touche-le.",
     phone:"Un objet ne peut pas exister en 1930. Touche-le.",
@@ -840,6 +842,89 @@ const SCN = {
   last:"Terminus. Tout le monde descend.", music:'waltz'
  }
 };
+
+/* ================= Réserve d'énigmes supplémentaires ================= */
+{
+const k4=(a)=>a.map(([k,l,c,f])=>({k,l,c,f}));
+const ORDER_PHONE="Touchez les étapes dans le bon ordre, ensemble.";
+SCN.noel.riddles.push(
+  {id:'bredele',title:'Les bredele de Mamie',q:"Élias a mangé des bredele en cachette. Lesquels ?",opts:['Les étoiles à la cannelle','Les sablés','Les spritz','Les anisbredele'],ans:0,
+    clues:["Oncle Bastien : « Les sablés, je les ai comptés. Il n'en manque aucun. »","Léna : « Élias déteste l'anis. Il recrache tout. »","Mamie Odile : « Les miettes dans sa poche sentent la cannelle. Mes spritz n'en contiennent pas. »"],
+    intro:[['b',"{O} souvenir. Ce soir, la boîte à bredele de Mamie Odile s'est vidée un peu trop vite."]],win:[['g',"Les étoiles à la cannelle. Élias en avait les doigts collants jusqu'à minuit."]]},
+  {id:'chaussettes',title:'Les chaussettes',q:"Quatre chaussettes pendent à la cheminée. Laquelle cache le souvenir ?",opts:['La rouge','La verte','La blanche','La rayée'],ans:1,
+    clues:["Léna : « La rouge, c'est la mienne. Elle est vide, je viens de regarder. »","Oncle Bastien : « La rayée est trouée. Rien ne tiendrait dedans. »","Élias : « Le souvenir est lourd. La blanche pend toute droite, elle est légère. »"],
+    intro:[['b',"{O} souvenir. L'anomalie a caché quelque chose dans une des chaussettes de Noël."]],win:[['g',"La verte. À l'intérieur, une vieille clé d'horloge. Bastien la cherchait depuis des années."]]},
+  {id:'bougies',title:"La couronne de l'Avent",q:"La 1re bougie a brûlé 4 semaines, la 2e 3 semaines, la 3e 2 semaines, la 4e 1 semaine. Chaque semaine, une bougie perd 2 cm. Combien de cire a fondu en tout ?",opts:['12 cm','16 cm','20 cm','24 cm'],ans:2,
+    clues:["Une bougie allumée trois semaines a perdu six centimètres.","Additionnez d'abord les semaines : 4 + 3 + 2 + 1.","Puis multipliez le total par deux."],
+    intro:[['b',"{O} souvenir. La couronne de l'Avent mesure le temps à sa façon. Moi, j'ai besoin d'un nombre exact."]],win:[['g',"Vingt centimètres. Le temps, ici, se mesure en cire fondue."]]},
+  {id:'melange',title:'Le mot mélangé',q:"L'anomalie a mélangé les lettres d'un mot. Lequel ?",big:'RIÈMULE',opts:['Lumière','Mélodie','Mémoire','Lutin'],ans:0,
+    clues:["Toutes les lettres sont là, mais dans le désordre.","Le mot commence par un L.","C'est ce que le sapin donne à la pièce quand on l'allume."],
+    intro:[['v',"{O} souvenir. Les lettres de ce mot ont traversé le temps… en désordre."]],win:[['g',"Lumière. La première chose qu'Élias regardait en entrant dans le salon."]]},
+  {id:'devinette',title:'La devinette de Bastien',q:"« Je n'ai ni pieds ni ailes, mais je cours toute la nuit. J'ai deux mains, mais je n'applaudis jamais. Qui suis-je ? »",opts:['Une horloge','Le vent','Une rivière','Le Père Noël'],ans:0,
+    clues:["Bastien invente toujours ses devinettes à partir de son métier.","Bastien est horloger.","Ses « mains » s'appellent aussi des aiguilles."],
+    intro:[['b',"{O} souvenir. Chaque Noël, l'oncle Bastien pose une devinette à table. Celle de ce soir s'est perdue."]],win:[['g',"Une horloge, bien sûr. Bastien rit encore de sa propre devinette."]]},
+  {id:'traces',title:'Les traces dans la neige',q:"Des traces de pas mènent au jardin. Qui est sorti à minuit ?",opts:['Mamie Odile','Oncle Bastien','Léna','Élias'],ans:3,
+    clues:["Les traces sont toutes petites : moins de vingt-cinq centimètres.","Léna : « Je n'ai pas quitté le salon. Je photographiais le sapin. »","Mamie Odile : « Avec mes pantoufles ? Dans la neige ? Certainement pas. »"],
+    intro:[['o',"{O} souvenir. Quelqu'un est sorti dans le jardin pendant l'anomalie."]],win:[['g',"Élias. Il voulait voir si l'étoile du sapin brillait aussi dans le ciel."]]});
+SCN.noel.seqs.push(
+  {id:'soiree',title:'Le déroulé de la soirée',order:true,ask:"Remettez les moments de la soirée dans l'ordre.",keys:k4([['h','Horloge remontée','#ffd166',523.25],['b','Boîte à musique','#ff7aa2',659.25],['c','Cadeau ouvert','#5ec8ff',783.99],['p','Photo de Léna','#b892ff',1046.5]]),s:'beep',seq:['h','b','c','p'],sol:'Horloge remontée · Boîte à musique · Cadeau ouvert · Photo de Léna.',
+    clues:["Bastien a remonté l'horloge avant tout le reste.","La boîte à musique a joué juste avant qu'Élias ouvre son cadeau.","Léna a pris sa photo en tout dernier, juste avant minuit."],
+    intro:[['o',"{O} souvenir. L'anomalie a mélangé l'ordre de la soirée. Il faut le remettre en place, sinon le temps ne saura plus où il en est."]],win:[['g',"La soirée est remise dans l'ordre. Le temps respire mieux."]]},
+  {id:'guirlande',title:'La guirlande',keys:k4([['r','Rouge','#ff5a5a',523.25],['v','Vert','#46e696',659.25],['o','Or','#ffd166',783.99],['b','Bleu','#5ec8ff',1046.5]]),s:'beep',seq:['r','o','v','b','r'],sol:'Rouge · Or · Vert · Bleu · Rouge.',
+    intro:[['b',"{O} souvenir. La guirlande du sapin clignote selon un code que seul Élias connaissait."],['o',"Regardez bien. Cinq lumières."]],win:[['g',"La guirlande retrouve son rythme. Élias disait que c'était le cœur du sapin."]]});
+
+SCN.futur.riddles.push(
+  {id:'oxygene',title:"L'oxygène",q:"Il reste 600 litres d'oxygène. Chaque personne éveillée en consomme 10 litres par minute. Combien de minutes vous reste-t-il ?",opts:['10 minutes','15 minutes','20 minutes','60 minutes'],ans:1,
+    clues:["Quatre membres d'équipage sont éveillés à bord.","Les capsules cryogéniques fonctionnent en circuit fermé : elles ne consomment rien.","Quatre personnes fois dix litres par minute."],
+    intro:[['r',"{O} fragment. Je dois recalculer nos réserves d'oxygène, et mes circuits de calcul sont endommagés."]],win:[['g',"Quinze minutes. Je relance le recycleur. Respirez calmement, s'il vous plaît."]]},
+  {id:'capsule',title:'La capsule vide',q:"Une des quatre capsules cryogéniques est vide. Laquelle ?",opts:['Capsule 1','Capsule 2','Capsule 3','Capsule 4'],ans:1,
+    clues:["Capteur : « Les capsules 1 et 4 sont à moins cent quarante degrés, comme toutes les capsules occupées. »","Mira : « La capsule 3 affiche un pouls. »","Journal : « Une seule capsule est à température ambiante : la vide. »"],
+    intro:[['o',"{O} fragment. Une capsule de cryogénie a été ouverte pendant votre sommeil."]],win:[['g',"La capsule 2. Celle de la commandante Valen."]]},
+  {id:'suite',title:'La suite',q:"Le terminal de Kaito demande le nombre suivant.",big:'1 · 2 · 4 · 8 · 16 · ?',opts:['24','30','32','64'],ans:2,
+    clues:["Chaque nombre dépend du précédent.","On ne l'additionne pas : on le multiplie.","Multipliez par deux."],
+    intro:[['b',"{O} fragment. Kaito protégeait ses archives par des suites de nombres. Il trouvait ça amusant."]],win:[['g',"Trente-deux. Archives de Kaito déverrouillées."]]},
+  {id:'decalage',title:'Le décalage',q:"Iris a envoyé un message à 06 h 40. Il a mis 4 heures et 50 minutes pour atteindre la Terre. À quelle heure est-il arrivé ?",opts:['10 h 30','11 h 10','11 h 30','12 h 30'],ans:2,
+    clues:["Dans l'espace, un message ne voyage pas instantanément.","Ajoute d'abord les quatre heures.","Puis les cinquante minutes. Attention au passage de l'heure."],
+    intro:[['b',"{O} fragment. La Terre a reçu un dernier message d'Iris. Je dois savoir exactement quand."]],win:[['g',"Onze heures trente. À cette heure-là, sur Terre, quelqu'un a reçu son message… et n'a jamais répondu."]]},
+  {id:'planete',title:'Les lettres en désordre',q:"La panne a mélangé les lettres de ce mot. Lequel ?",big:'TUNENEP',opts:['Neptune','Uranus','Saturne','Pluton'],ans:0,
+    clues:["Les lettres sont mélangées par la panne.","C'est un nom de planète.","C'est celle que vous voyez par le hublot."],
+    intro:[['v',"{O} fragment. Un mot tourne en boucle dans ma mémoire, mais ses lettres sont dans le désordre."]],win:[['g',"Neptune. Le dernier mot qu'Iris a prononcé avant le transfert."]]},
+  {id:'noir',title:"L'énigme d'Iris",q:"« Plus je suis grand, moins on voit. » Qu'est-ce que c'est ?",opts:['Le noir','Neptune','Le bruit','Un astéroïde'],ans:0,
+    clues:["Ce n'est pas un objet.","Dans l'espace, il est partout.","On le chasse en allumant la lumière."],
+    intro:[['w',"{O} fragment. Iris posait cette énigme à chaque nouvel équipage. Je l'ai retrouvée dans ses archives."]],win:[['g',"Le noir. Iris disait qu'il ne faut pas en avoir peur : c'est lui qui fait briller les étoiles."]]});
+SCN.futur.seqs.push(
+  {id:'redemarrage',title:'Redémarrage des modules',order:true,ask:"Redémarrez les modules dans le bon ordre.",keys:k4([['r','Réacteur','#ff5c6c',440],['o','Oxygène','#5fe1ff',554.37],['g','Gravité','#46e696',659.25],['c','Communications','#ffd166',880]]),s:'beep',seq:['r','o','g','c'],sol:'Réacteur · Oxygène · Gravité · Communications.',
+    clues:["Rien ne fonctionne sans le réacteur : il passe en premier.","Les communications redémarrent en dernier.","L'oxygène avant la gravité : on respire avant de marcher."],
+    intro:[['r',"{O} fragment. Les modules de la station sont éteints. Si vous les rallumez dans le mauvais ordre, tout recommence à zéro."]],win:[['g',"Tous les modules sont en ligne. Kaito aurait été fier de vous."]]},
+  {id:'balise',title:'La balise',keys:k4([['a','Cyan','#5fe1ff',440],['b','Vert','#46e696',554.37],['c','Or','#ffd166',659.25],['d','Rouge','#ff5c6c',880]]),s:'beep',seq:['a','c','a','d','b'],sol:'Cyan · Or · Cyan · Rouge · Vert.',
+    intro:[['b',"{O} fragment. La balise de détresse attend un code lumineux. Cinq signaux. Je vais vous le montrer une fois."]],win:[['g',"Balise activée. Quelque part, quelqu'un saura que nous sommes vivants."]]});
+
+SCN.train.riddles.push(
+  {id:'billet',title:'Le prix du billet',q:"Delorme a payé son billet 84 francs. Combien coûte un billet de deuxième classe ?",opts:['21 francs','42 francs','84 francs','168 francs'],ans:1,
+    clues:["Delorme voyageait en première classe.","Un billet de première coûte deux fois plus cher qu'un billet de deuxième.","Divisez par deux."],
+    intro:[['b',"{O} preuve. Marcel prétend que Delorme voyageait en deuxième classe. Vérifions."]],win:[['g',"Quarante-deux francs. Marcel s'est trompé… ou il a menti."]]},
+  {id:'tasse',title:'La tasse de café',q:"Quelqu'un a bu dans la tasse de Delorme. Qui ?",opts:['La comtesse','Le professeur Keller','Marcel','Louise'],ans:0,
+    clues:["La tasse porte une trace de rouge à lèvres.","Louise : « Je ne me maquille jamais en voyage. »","Marcel : « Le professeur et moi, on ne met pas de rouge à lèvres, figurez-vous. »"],
+    intro:[['b',"{O} preuve. Dans le compartiment sept, une tasse de café. Encore tiède."]],win:[['g',"La comtesse. Elle a rendu visite à Delorme ce soir. Et elle s'est bien gardée de le dire."]]},
+  {id:'distance',title:'La distance',q:"Le train roule à 80 km/h et Paris est à 400 kilomètres. Combien de temps reste-t-il avant Paris ?",opts:['4 heures','5 heures','6 heures','8 heures'],ans:1,
+    clues:["Le temps, c'est la distance divisée par la vitesse.","400 divisé par 80.","Pensez à 80 fois 5."],
+    intro:[['o',"{O} preuve. Il faut savoir combien de temps il nous reste avant que le coupable descende à Paris."]],win:[['g',"Cinq heures. C'est peu. C'est assez."]]},
+  {id:'timbre',title:"La devinette de Louise",q:"« Je fais le tour du monde sans jamais quitter mon coin. » Qui suis-je ?",opts:['Un timbre','Un billet','Une valise','Un chapeau'],ans:0,
+    clues:["On me trouve sur les lettres.","On me colle.","Je reste dans le coin de l'enveloppe."],
+    intro:[['b',"{O} preuve. Louise Garnier ne répond à aucune question sans qu'on résolve d'abord sa devinette."]],win:[['g',"Un timbre. Et sur l'enveloppe de Delorme, le timbre a été décollé. Quelqu'un a lu sa lettre."]]},
+  {id:'anagramme',title:'Le nom mélangé',q:"Ces lettres ont été gravées sous la banquette. Quel nom forment-elles ?",big:'LEMODER',opts:['Delorme','Le Modèle','Moderne','Romelde'],ans:0,
+    clues:["Ce sont les lettres d'un nom, dans le désordre.","C'est le nom de quelqu'un qui a disparu.","Il commence par un D."],
+    intro:[['v',"{O} preuve. Quelqu'un a gravé des lettres sous la banquette, avec la pointe d'un couteau."]],win:[['g',"Delorme. Il a laissé sa signature… à l'envers du monde."]]},
+  {id:'keller',title:'Le compartiment de Keller',q:"Le professeur Keller a changé de compartiment. Lequel ?",opts:['N° 3','N° 5','N° 9','N° 12'],ans:2,
+    clues:["Le numéro est impair.","Il est plus grand que celui de Delorme, le numéro sept.","Marcel : « Le douze est réservé au personnel. »"],
+    intro:[['o',"{O} preuve. Le professeur Keller n'est plus dans son compartiment."]],win:[['g',"Le neuf. Juste à côté de celui de Delorme. Il écoutait à travers la cloison."]]});
+SCN.train.seqs.push(
+  {id:'trajet',title:'Le trajet de Delorme',order:true,ask:"Retracez les déplacements de Delorme dans l'ordre.",keys:k4([['w','Wagon-restaurant','#ffcf70',523.25],['c','Compartiment 7','#ff7aa2',659.25],['t','Télégraphe','#9fd8ff',783.99],['d','Tender','#c7a6ff',880]]),s:'beep',seq:['w','c','t','d'],sol:'Wagon-restaurant · Compartiment 7 · Télégraphe · Tender.',
+    clues:["Il a dîné au wagon-restaurant avant tout le reste.","Il est passé au télégraphe juste après être rentré dans son compartiment.","Il a fini sa soirée au tender, juste derrière la locomotive."],
+    intro:[['b',"{O} preuve. Il faut retracer le chemin de Delorme ce soir, étape par étape."]],win:[['g',"Le trajet est reconstitué. Delorme savait exactement où il allait."]]},
+  {id:'piano',title:'Le piano du wagon-bar',keys:k4([['C','Do','#ffcf70',523.25],['D','Ré','#ff7aa2',587.33],['E','Mi','#9fd8ff',659.25],['F','Fa','#c7a6ff',698.46]]),s:'box',seq:['E','D','C','D','E'],sol:'Mi · Ré · Do · Ré · Mi.',
+    intro:[['w',"{O} preuve. Au wagon-bar, Delorme a joué quelques notes au piano avant de disparaître. Le pianiste s'en souvient."]],win:[['g',"La mélodie est juste. C'était le signal convenu avec la journaliste."]]});
+}
 
 /* ================= Liaison temps réel ================= */
 class LocalBus {
@@ -885,7 +970,7 @@ const T = {
     $('#fLab',this.st).textContent=sc.fragsLab; $('#crT',this.st).textContent=sc.title.toUpperCase(); $('#crE',this.st).textContent=sc.tag; $('#crL',this.st).textContent=sc.last;
     ['a','b'].forEach(x=>{ const el=$('#vo'+x.toUpperCase(),this.st); el.querySelector('h3').textContent=sc.vote[x][0]; el.querySelector('p').textContent=sc.vote[x][1]; });
     $('#phCap',this.st).textContent=sc.cap; window.LAB?.showPlan(); },
-  makePlan(){ const s=this.sc; const mid=shuffle([{type:'riddle',d:pickR(s.riddles)},{type:'seq',d:pickR(s.seqs)}]);
+  makePlan(){ const s=this.sc; const mid=shuffle([...shuffle(s.riddles).slice(0,6).map(d=>({type:'riddle',d})),...shuffle(s.seqs).slice(0,2).map(d=>({type:'seq',d}))]);
     this.plan=[{type:'find',v:pickR(Object.keys(s.find.variants))},...mid,{type:'hold',d:s.hold}]; },
   drawQR(){ const box=$('#qr',this.st); const ju=$('#jUrl',this.st); if(ju) ju.textContent=JOIN_URL.replace(/^https?:\/\//,'').replace(/index\.html$/,''); if(!JOIN_URL || typeof qrcode!=='function'){ box.style.display='none'; return; }
     try{ const q=qrcode(0,'M'); q.addData(JOIN_URL+'#rejoindre'); const ju=$('#jUrl',this.st); if(ju) ju.textContent=JOIN_URL.replace(/^https?:\/\//,'').replace(/index\.html$/,''); q.make(); const n=q.getModuleCount(); let s='';
@@ -926,7 +1011,7 @@ const T = {
     if(c && /^m\d$/.test(this.scene)){ const t=c.m.type; m={type:t, idx:this.plan.indexOf(c.m)};
       if(t==='find'){ m.v=c.m.v; m.p=c.p?.id||null; m.pn=c.p?.name||''; m.s=c.s?.id||null; m.sec=this.sc.find.variants[c.m.v].secret; }
       if(t==='riddle'){ const d=c.m.d; m.id=d.id; m.x=c.locked||[]; m.cl=c.clues||{}; m.ok=!!c.ok; }
-      if(t==='seq'){ const as={}; (c.assign||[]).forEach(([id,k])=>{ (as[id]=as[id]||[]).push(k); }); m.id=c.m.d.id; m.as=as; m.prog=c.prog||0; m.len=c.m.d.seq.length; }
+      if(t==='seq'){ const as={}; (c.assign||[]).forEach(([id,k])=>{ (as[id]=as[id]||[]).push(k); }); m.id=c.m.d.id; m.as=as; m.prog=c.prog||0; m.len=c.m.d.seq.length; m.cl=c.clues||{}; }
       if(t==='hold'){ m.hold=Math.round((c.pct||0)*20)/20; } }
     const st={ role:'tv', born:this.born, code:this.code, sc:this.sc.id, scene:this.scene, emo:this.base, roster:this.online().map(p=>p.name), synced:Object.keys(this.synced), m, vk:this.vote.k||'', end:this.end };
     const j=JSON.stringify(st); if(j===this.lastPub) return; this.lastPub=j; this.ep.presence(st); },
@@ -948,13 +1033,14 @@ const T = {
   async say(g,e,t,pause=380){ this.alive(g); if(e==='_'){ await this.wait(g,t); return; } this.base=e; this.pub(); A.mood(e); await V.say(e,this.fill(t)); this.alive(g); await sleep(pause); this.alive(g); },
   async lines(g,L){ for(const [e,t,p,fx] of L){ if(p==='cast'||fx==='cast') this.showCast(); await this.say(g,e,t,typeof p==='number'?p:380); } },
   async until(g,cond,tick){ const t0=Date.now(); while(!cond()){ await sleep(150); this.alive(g); tick&&tick((Date.now()-t0)/1000); } },
-  order(){ return ['intro','awake','join','brief','m0','m1','m2','m3','twist','vote','endA','credits']; },
+  order(){ return ['intro','awake','join','brief',...this.plan.map((_,i)=>'m'+i),'twist','vote','endA','credits']; },
   next(){ const o=this.order(), i=o.indexOf(this.scene); if(this.scene==='endB') return this.go('credits'); if(i>=0&&i<o.length-1) this.go(o[i+1]); },
   hint(){ const c=this.cur; if(this.scene==='join') return this.react('b',"Je détecte au moins un téléphone encore dans une poche.");
     if(!c||c.ok) return; c.hi=(c.hi||0)+1; const t=c.m.type;
     if(t==='find'){ const h=this.sc.find.variants[c.m.v].hints; this.react('b',h[Math.min(c.hi,h.length)-1]); if(c.hi>=3) this.st.querySelector(`#tvPhoto [data-o=${this.sc.find.variants[c.m.v].obj}]`)?.classList.add('hl'); }
     if(t==='riddle'){ if(c.hi===1) this.react('b',"Lisez vos indices à voix haute. Tous. Même ceux qui vous semblent inutiles.");
       else { const d=c.m.d; const wrong=d.opts.map((_,i)=>i).filter(i=>i!==d.ans&&!(c.locked||[]).includes(i)); if(wrong.length){ const w=pickR(wrong); c.locked=[...(c.locked||[]),w]; this.drawOpts(); this.pub(); this.react('b',`Je peux au moins vous dire ceci : ce n'est pas « ${d.opts[w]} ».`); } } }
+    if(t==='seq' && c.m.d.order && c.hi===1){ this.react('b',"Lisez vos indices à voix haute. L'ordre est caché dedans."); return; }
     if(t==='seq'){ if(c.hi===1){ this.react('b',"Écoutez encore. Je la rejoue."); setTimeout(()=>this.playSeq(),2500); } else { c.names=true; this.react('b',"Je vous montre l'ordre. Ne le répétez à personne."); setTimeout(()=>this.playSeq(),2500); } }
     if(t==='hold') this.react('b',"Tout le monde. En même temps. Et personne ne lâche."); },
   showCast(){ const el=$('#lyCast',this.st); el.innerHTML=this.sc.cast.map(c=>`<div><i>${esc(c.n[0])}</i><b>${esc(c.n)}</b><span>${esc(c.r)}</span></div>`).join(''); this.layer('lyCast'); R.tv.place(.5,.24,.6); },
@@ -1057,11 +1143,14 @@ SC.mission = async (g,i) => {
     $('#timer',T.st).textContent=''; T.setBase('g'); await T.lines(g,d.win);
   }
   if(m.type==='seq'){
-    const d=m.d, on=T.online(); c.assign=d.keys.map((k,j)=>[on.length?on[j%on.length].id:'',k.k]);
-    $('#sqT',T.st).textContent=d.title.toUpperCase(); $('#tvKeys',T.st).innerHTML=d.keys.map(k=>`<div class="key" style="background:${k.c};color:${k.c}"><em>${esc(k.l)}</em></div>`).join(''); T.dots();
-    o.place(.22,.42,.85); T.layer('lyBox'); T.pub();
-    await T.lines(g,d.intro); await T.say(g,'b',"Écoutez.",300); await T.playSeq(); await T.wait(g,1000);
-    await T.say(g,'b', on.length<=1?"Rejoue-la, dans l'ordre. Tu as toutes les touches. Aucune excuse.":"Rejouez-la, dans l'ordre. Chaque touche appartient à l'un d'entre vous. Organisez-vous.");
+    const d=m.d, on=T.online(); c.assign=shuffle(d.keys).map((k,j)=>[on.length?on[j%on.length].id:'',k.k]);
+    c.clues={}; (d.clues||[]).forEach((cl,j)=>{ if(!on.length) return; const pl=on[j%on.length]; (c.clues[pl.id]=c.clues[pl.id]||[]).push(cl); });
+    $('#sqT',T.st).textContent=d.title.toUpperCase(); $('#sqQ',T.st).textContent=d.ask||''; $('#tvKeys',T.st).innerHTML=d.keys.map(k=>`<div class="key ${d.order?'wide':''}" style="background:${k.c};color:${k.c}"><em>${esc(k.l)}</em></div>`).join(''); T.dots();
+    o.place(.2,.42,.8); T.layer('lyBox'); T.pub();
+    await T.lines(g,d.intro);
+    if(d.order) await T.say(g,'b', on.length<=1?"Ton téléphone contient tous les indices. Touche les étapes dans le bon ordre.":"Chacun de vous a reçu un indice, et une partie des étapes. Mettez-vous d'accord, puis touchez-les dans l'ordre. Une erreur, et tout recommence.");
+    else { await T.say(g,'b',"Regardez et écoutez.",300); await T.playSeq(); await T.wait(g,1000);
+      await T.say(g,'b', on.length<=1?"Rejoue-la, dans l'ordre. Tu as toutes les touches. Aucune excuse.":"Rejouez-la, dans l'ordre. Chaque touche appartient à l'un d'entre vous. Organisez-vous."); }
     T.base='b'; T.pub(); const end=Date.now()+180000; let warned=false, over=false;
     await T.until(g,()=>c.ok,()=>{ const left=Math.max(0,end-Date.now())/1000; if(!T.timer(left)) return;
       if(left<60&&!warned){ warned=true; T.react('o',"Je ne voudrais pas vous interrompre… mais il ne vous reste qu'une minute."); }
@@ -1084,7 +1173,7 @@ SC.mission = async (g,i) => {
   }
   c.ok=true; T.fr=i+1; T.frags(); A.ok(); T.pub();
   await T.say(g,'w',`${(sc.fem?ORDF:ORD)[i]} ${sc.label} ${sc.fem?'récupérée':'récupéré'}.`,700);
-  T.go(i<3?'m'+(i+1):'twist');
+  T.go(i<T.plan.length-1?'m'+(i+1):'twist');
 };
 SC.twist = async g => {
   const o=R.tv; T.layer(null); T.hud(false); T.sol(''); o.place(.5,.46,1); A.drone(.2);
@@ -1179,10 +1268,11 @@ class Phone {
           ${d.big?`<div class="bigcode">${esc(d.big)}</div>`:''}<p>${esc(d.q)}</p><div class="pv">${d.opts.map((o,i)=>`<button class="pbtn ${i%2?'sec':''}" data-a="${i}" ${(m.x||[]).includes(i)||m.ok?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
         pb.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{ this.act('ans',b.dataset.a); this.vib(); })); return; }
       if(m.type==='seq'){ const d=sc.seqs.find(x=>x.id===m.id); if(!d) return wait('…'); const mine=(m.as||{})[me]||[];
-        pb.innerHTML=`<h2>${esc(d.title)}</h2><p>${mine.length?(mine.length>1?'Ces touches sont à toi.':'Cette touche est à toi.')+' Rejouez la séquence dans l\'ordre, ensemble.':'Tu n\'as pas de touche : écoute et guide les autres.'}</p>
-          <div class="pkeys">${mine.map(k=>{ const kk=d.keys.find(x=>x.k===k); return `<button class="pkey" data-k="${esc(k)}" style="background:${kk.c}">${esc(kk.l)}</button>`; }).join('')}</div>
-          <div class="pdots" id="pd"></div><button class="pbtn sec" id="prp">Réécouter</button>`;
-        pb.querySelectorAll('.pkey').forEach(b=>b.addEventListener('click',()=>{ this.act('key',b.dataset.k); if(!this.sim){ const kk=d.keys.find(x=>x.k===b.dataset.k); A.keySound({...kk,s:kk.s||d.s}); } })); $('#prp',pb).onclick=()=>this.act('replay',1); return; }
+        const myCl=(m.cl||{})[me]||[];
+        pb.innerHTML=`<h2>${esc(d.title)}</h2>${myCl.map(cl=>`<div class="pcard secret"><b>Ton indice</b>${esc(cl)}</div>`).join('')}${d.ask?`<p>${esc(d.ask)}</p>`:''}<p>${mine.length?(mine.length>1?'Ces touches sont à toi.':'Cette touche est à toi.')+(d.order?' Touchez les étapes dans l\'ordre, ensemble.':' Rejouez la séquence dans l\'ordre, ensemble.'):'Tu n\'as pas de touche : guide les autres.'}</p>
+          <div class="pkeys">${mine.map(k=>{ const kk=d.keys.find(x=>x.k===k); return `<button class="pkey ${d.order?'pill':''}" data-k="${esc(k)}" style="background:${kk.c}">${esc(kk.l)}</button>`; }).join('')}</div>
+          <div class="pdots" id="pd"></div>${d.order?'':'<button class="pbtn sec" id="prp">Réécouter</button>'}`;
+        pb.querySelectorAll('.pkey').forEach(b=>b.addEventListener('click',()=>{ this.act('key',b.dataset.k); if(!this.sim){ const kk=d.keys.find(x=>x.k===b.dataset.k); A.keySound({...kk,s:kk.s||d.s}); } })); const rp=$('#prp',pb); if(rp) rp.onclick=()=>this.act('replay',1); return; }
       if(m.type==='hold'){ pb.className='pb mid'; pb.innerHTML=`<h2>${esc(sc.hold.title)}</h2><p>${esc(sc.hold.phone)} Tous en même temps. Ne lâche pas.</p><div class="pad" id="pad">Maintiens</div><div class="pbar" id="pbar"><i></i></div>`;
         const pad=$('#pad',pb); const on=v=>{ pad.classList.toggle('on',v); pad.textContent=v?'Ne lâche pas…':'Maintiens'; this.ep.presence({hold:v}); };
         pad.addEventListener('pointerdown',e=>{ e.preventDefault(); try{pad.setPointerCapture(e.pointerId);}catch{} on(true); this.vib(); });
@@ -1247,7 +1337,7 @@ $('#bTest').onclick=()=>{ A.init(); show('lab'); const st=$('#stage'); $('#labTv
 window.LAB={ phones:[], n:0,
   pre(){ $('#lSc').innerHTML=Object.values(SCN).map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join(''); $('#lSc').value=choice; },
   init(){ const box=$('#phones'); box.innerHTML=''; this.phones=[]; ['Camille','Hugo','Sarah'].forEach(n=>this.add(n));
-    const sc=[['intro','Ouverture'],['awake','Réveil'],['join','Connexion'],['brief','Règles et histoire'],['m0','Épreuve 1'],['m1','Épreuve 2'],['m2','Épreuve 3'],['m3','Épreuve 4'],['twist','Révélation'],['vote','Vote'],['endA','Fin A'],['endB','Fin B'],['credits','Générique']];
+    const sc=[['intro','Ouverture'],['awake','Réveil'],['join','Connexion'],['brief','Règles et histoire'],...Array.from({length:10},(_,i)=>['m'+i,'Épreuve '+(i+1)]),['twist','Révélation'],['vote','Vote'],['endA','Fin A'],['endB','Fin B'],['credits','Générique']];
     $('#lScenes').innerHTML=sc.map(([k,l])=>`<button data-s="${k}">${l}</button>`).join(''); $('#lScenes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(/^m|vote|brief/.test(b.dataset.s)&&!T.online().length) this.connectAll(); setTimeout(()=>T.go(b.dataset.s),60); });
     $('#lSc').onchange=e=>{ choice=e.target.value; T.useScenario(SCN[choice]); T.go('intro'); };
     $('#lReroll').onclick=()=>{ T.makePlan(); this.showPlan(); if(/^m\d$/.test(T.scene)) T.go(T.scene); };
