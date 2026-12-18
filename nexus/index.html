@@ -1143,10 +1143,12 @@ class Phone {
     this.render(); }
   act(t,v){ this.n++; this.acts=[...this.acts.slice(-3),{n:this.n,t,v}]; this.ep.presence({acts:this.acts}); }
   vib(){ if(!this.sim) try{ navigator.vibrate?.(60); }catch{} }
-  viewKey(){ if(!this.joined) return 'join:'+(this.tvs||[]).map(t=>t.presence.code).join(','); const t=this.tv; if(!t) return 'lost';
+  viewKey(){ if(!this.joined) return 'join'; const t=this.tv; if(!t) return 'lost';
     const m=t.m||{}; return [t.sc,t.scene,(t.synced||[]).includes(this.me),t.vk,this.voted===t.vk,t.end,m.type,m.idx,m.v,m.p===this.me,m.s===this.me,JSON.stringify((m.as||{})[this.me]||''),JSON.stringify((m.cl||{})[this.me]||''),(m.x||[]).join(','),m.ok].join('|'); }
   render(){ const k=this.viewKey(); if(k!==this.key){ const was=this.key.split('|')[1]; this.key=k; this.draw(); if(this.joined&&was!==k.split('|')[1]) this.vib(); } this.live(); }
-  live(){ const t=this.tv; if(!t||!t.m) return; const d=$('#pd',this.pb); if(d) d.innerHTML=Array.from({length:t.m.len||0},(_,i)=>`<i class="${i<t.m.prog?'on':''}"></i>`).join('');
+  live(){ if(!this.joined){ const found=(this.tvs||[]).map(t=>t.presence).sort((a,b)=>(b.born||0)-(a.born||0))[0]; const pc=$('#pc',this.pb), pm=$('#pm',this.pb);
+      if(found&&pc&&!pc.value&&document.activeElement!==pc) pc.value=found.code; if(pm&&!pm.dataset.err) pm.textContent=found?'Partie détectée : '+(SCN[found.sc]||SCN.noel).title+'.':'En attente de la télévision…'; return; }
+    const t=this.tv; if(!t||!t.m) return; const d=$('#pd',this.pb); if(d) d.innerHTML=Array.from({length:t.m.len||0},(_,i)=>`<i class="${i<t.m.prog?'on':''}"></i>`).join('');
     const b=$('#pbar i',this.pb); if(b) b.style.width=Math.round((t.m.hold||0)*100)+'%'; }
   draw(){
     const pb=this.pb; pb.className='pb'; $('#who',this.root).textContent=this.joined?this.name:'';
@@ -1155,8 +1157,8 @@ class Phone {
       <label for="pn">Prénom</label><input id="pn" autocomplete="given-name" maxlength="18" value="${esc(this.name)}">
       <label for="pc">Code affiché sur la télévision</label><input id="pc" inputmode="numeric" maxlength="4" value="${esc(found?.code||'')}" placeholder="4 chiffres">
       <button class="pbtn" id="pj">Rejoindre</button><p class="small" id="pm">${found?'Partie détectée : '+esc((SCN[found.sc]||SCN.noel).title)+'.':'En attente de la télévision…'}</p>`;
-      $('#pj',pb).onclick=()=>{ const nm=$('#pn',pb).value.trim(), cd=$('#pc',pb).value.replace(/\D/g,''); if(!nm){ $('#pm',pb).textContent='Il me faut ton prénom.'; return; }
-        if(cd.length!==4){ $('#pm',pb).textContent='Le code fait 4 chiffres.'; return; } if(!this.sim) A.init();
+      $('#pj',pb).onclick=()=>{ const nm=$('#pn',pb).value.trim(), cd=$('#pc',pb).value.replace(/\D/g,''); if(!nm){ $('#pm',pb).dataset.err=1; $('#pm',pb).textContent='Il me faut ton prénom.'; return; }
+        if(cd.length!==4){ $('#pm',pb).dataset.err=1; $('#pm',pb).textContent='Le code fait 4 chiffres.'; return; } if(!this.sim) A.init();
         this.name=nm.slice(0,18); this.code=cd; this.joined=true; this.ep.presence({role:'player',code:cd,name:this.name,acts:[],hold:false,vote:null}); this.key=''; this.render(); };
       return; }
     const t=this.tv; if(!t){ pb.className='pb mid'; pb.innerHTML=`<div class="orb big"></div><h2>Connexion…</h2><p>Je cherche la télévision. Vérifie le code ${esc(this.code)}.</p><button class="pbtn sec" id="pr">Changer de code</button>`; $('#pr',pb).onclick=()=>{ this.joined=false; this.key=''; this.render(); }; return; }
