@@ -1,0 +1,196 @@
+/*
+ * Habillage du Nouvel An (le76.fr et le76.fr/de/) : bleu nuit et or champagne, feux d'artifice et confettis.
+ * Ne s'applique que si <html> a la classe « nouvelan », posée par le petit script de l'en-tête
+ * du dimanche 27 décembre 2026 au dimanche 10 janvier 2027 inclus.
+ * Ensuite, le site reprend tout seul son apparence habituelle.
+ * Aperçu à tout moment : le76.fr/?nouvelan  (et ?nouvelan&annee pour voir la version « Bonne année »)
+ */
+html.nouvelan {
+  --cream: #0a1230;
+  --paper: #111c42;
+  --sand: #0e1839;
+  --ink: #060b20;          /* fonds très sombres (soirées, pied de page) */
+  --brown: #f4e6be;        /* titres : champagne */
+  --muted: #b5bdd8;
+  --rust: #e0b85a;         /* boutons et accents : or */
+  --rust-dark: #c39a3e;
+  --orange: #e7c272;
+  --gold: #e0b85a;
+  --gold-light: #f5dc9a;
+  --line: rgba(224,184,90,.26);
+  --or-degrade: linear-gradient(180deg, #fbeab8 0%, #e0b85a 48%, #ac8530 100%);
+  color-scheme: dark;
+}
+html.nouvelan body { background: var(--cream); color: #e9ecf7; }
+html.nouvelan ::selection { background: #e0b85a; color: #0a1230; }
+html.nouvelan a { color: var(--gold-light); }
+
+/* ----- Titres : or champagne ----- */
+html.nouvelan .title, html.nouvelan .sheet-head h3 {
+  background: var(--or-degrade); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html.nouvelan .title em { color: inherit; font-style: italic; }
+html.nouvelan .kicker, html.nouvelan .sheet-head .de, html.nouvelan .pdj-j span { color: var(--gold); letter-spacing: .3em; }
+html.nouvelan .note { color: var(--gold-light); }
+html.nouvelan .divider { color: var(--gold); }
+
+/* ----- Boutons ----- */
+html.nouvelan .btn { background: var(--or-degrade); color: #0a1230; border-color: #c39a3e; font-weight: 600; letter-spacing: .06em;
+  box-shadow: 0 8px 26px rgba(224,184,90,.22), inset 0 1px 0 rgba(255,255,255,.45); }
+html.nouvelan .btn:hover { background: linear-gradient(180deg, #fff1c7 0%, #ecc979 50%, #c39a3e 100%); border-color: #ecc979; color: #0a1230; }
+html.nouvelan .btn.ghost { background: transparent; color: var(--gold-light); border-color: rgba(224,184,90,.7); box-shadow: none; }
+html.nouvelan .btn.ghost:hover { background: var(--gold); color: #0a1230; }
+html.nouvelan nav.links .btn { color: #0a1230; }
+html.nouvelan nav.links .tel-mobile { color: var(--gold-light); background: var(--paper); }
+html.nouvelan nav.links .tel-mobile:hover { color: #0a1230; }
+
+/* ----- En-tête ----- */
+html.nouvelan header.top.scrolled { background: rgba(8,14,38,.94); box-shadow: 0 1px 0 rgba(224,184,90,.3); }
+html.nouvelan .brand { color: #f3f0e6; }
+html.nouvelan .brand span { color: var(--gold-light); }
+html.nouvelan nav.links a { color: #dfe3f2; }
+html.nouvelan nav.links a:hover { color: var(--gold-light); }
+html.nouvelan nav.links a.lang { background: transparent; color: var(--gold-light); }
+html.nouvelan nav.links .btn:hover { color: #0a1230; }
+
+/* ----- Haut de page : ciel de minuit ----- */
+html.nouvelan .hero {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(224,184,90,.22), transparent 55%),
+    radial-gradient(ellipse at 85% 0%, rgba(92,120,220,.25), transparent 55%),
+    radial-gradient(ellipse at 10% 10%, rgba(140,90,200,.18), transparent 50%),
+    linear-gradient(180deg, #050a1e 0%, #0b1538 60%, #121c46 100%);
+  color: #e9ecf7;
+}
+html.nouvelan .hero::after {               /* étoiles */
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .75;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 8%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 62% 14%, #fff, transparent), radial-gradient(1px 1px at 78% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 10%, #fff, transparent), radial-gradient(1.5px 1.5px at 38% 26%, #fff, transparent),
+    radial-gradient(1px 1px at 6% 40%, #fff, transparent), radial-gradient(1px 1px at 94% 48%, #fff, transparent),
+    radial-gradient(1px 1px at 52% 4%, #fff, transparent), radial-gradient(1px 1px at 20% 62%, #fff, transparent);
+}
+html.nouvelan .hero .leaves { display: none; }
+html.nouvelan .status { background: rgba(224,184,90,.08); border-color: var(--line); color: #e9ecf7; }
+html.nouvelan .logo-xl b { color: #fbf6e6; text-shadow: 0 6px 30px rgba(224,184,90,.3); }
+html.nouvelan .logo-xl span { background: var(--or-degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.nouvelan .logo-xl .note { color: var(--gold-light); }
+html.nouvelan .tagline { color: var(--gold-light); letter-spacing: .3em; }
+html.nouvelan .hero .lead { color: #cfd5ea; }
+html.nouvelan .hero .lead strong { color: var(--gold-light); }
+html.nouvelan .hero-photo img { box-shadow: 0 40px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(224,184,90,.75), 0 0 0 9px #0b1538, 0 0 0 10px rgba(224,184,90,.4); }
+html.nouvelan .hero-photo .note { background: #111c42; border: 1px solid var(--line); color: var(--gold-light); box-shadow: 0 12px 34px rgba(0,0,0,.5); }
+
+/* ----- Médaillon « 2027 » ----- */
+.na-medaille { position: absolute; z-index: 3; width: 132px; height: 132px; top: -34px; right: -30px; pointer-events: none;
+  filter: drop-shadow(0 10px 22px rgba(0,0,0,.55)); }
+.na-medaille .tourne { transform-origin: 50% 50%; animation: na-tourne 40s linear infinite; }
+.na-medaille.seul { position: relative; top: auto; right: auto; display: block; margin: 18px 0 0; width: 112px; height: 112px; }
+.hero.no-photo .na-medaille.seul { margin-left: auto; margin-right: auto; }
+@keyframes na-tourne { to { transform: rotate(360deg); } }
+@media (max-width: 860px) { .na-medaille { width: 104px; height: 104px; top: -26px; right: -14px; } }
+
+/* ----- Compte à rebours jusqu'à minuit ----- */
+.na-compte { display: inline-flex; gap: 8px; margin: 14px 0 22px; flex-wrap: wrap; }
+.na-compte div { min-width: 58px; padding: 8px 10px; text-align: center; border-radius: 10px;
+  background: rgba(224,184,90,.08); border: 1px solid rgba(224,184,90,.4); }
+.na-compte b { display: block; font: 700 1.5rem/1 "Playfair Display", Georgia, serif; color: #f5dc9a; }
+.na-compte span { display: block; margin-top: 4px; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: #b5bdd8; }
+
+/* ----- Feux d'artifice ----- */
+.na-feux { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.na-feux .bouquet { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; opacity: 0;
+  animation: na-bouquet 4.8s ease-out infinite; }
+.na-feux .bouquet i { position: absolute; left: 50%; top: 50%; width: 3px; height: 34px; margin-left: -1.5px; border-radius: 3px;
+  transform-origin: 50% 0; background: linear-gradient(180deg, var(--c, #f5dc9a), transparent); }
+@keyframes na-bouquet {
+  0% { transform: scale(.1); opacity: 0; }
+  8% { opacity: 1; }
+  45% { transform: scale(1); opacity: .9; }
+  70% { transform: scale(1.12) translateY(10px); opacity: 0; }
+  100% { transform: scale(1.12) translateY(10px); opacity: 0; }
+}
+
+/* ----- Confettis dorés et argentés ----- */
+.na-confettis { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.na-confettis i { position: absolute; top: -14px; display: block; width: 6px; height: 11px; border-radius: 1px;
+  background: var(--c, #e0b85a); animation: na-tombe linear infinite; opacity: 0; }
+.na-confettis i.rond { width: 7px; height: 7px; border-radius: 50%; }
+@keyframes na-tombe {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: .95; }
+  85% { opacity: .7; }
+  100% { transform: translate(var(--dx, 20px), 92vh) rotate(540deg); opacity: 0; }
+}
+
+/* ----- Bandeau infos, carte, plats du jour ----- */
+html.nouvelan .infobar .grid, html.nouvelan .sheet, html.nouvelan .hours, html.nouvelan .addr {
+  background: var(--paper); border-color: var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+html.nouvelan .infobar .ico { background: rgba(224,184,90,.12); color: var(--gold-light); }
+html.nouvelan .infobar h3 { color: var(--gold-light); }
+html.nouvelan .tabs button { background: var(--paper); border-color: var(--line); color: #dfe3f2; }
+html.nouvelan .tabs button:hover { border-color: var(--gold); }
+html.nouvelan .tabs button[aria-selected="true"] { background: var(--or-degrade); border-color: #c39a3e; color: #0a1230; font-weight: 600; }
+html.nouvelan .sub { color: var(--gold-light); }
+html.nouvelan .item h4 { color: #f3f0e6; }
+html.nouvelan .item .dots { border-bottom-color: rgba(224,184,90,.35); }
+html.nouvelan .item .price { color: var(--gold-light); }
+html.nouvelan .item .de { color: var(--gold); }
+html.nouvelan .item.tag h4::after { background: var(--or-degrade); color: #0a1230; }
+html.nouvelan .callout, html.nouvelan .glaces { background: var(--sand); border: 1px solid var(--line); }
+html.nouvelan .callout .big { color: var(--gold-light); }
+html.nouvelan .glaces strong { color: var(--gold-light); }
+html.nouvelan .chips span { background: var(--paper); }
+html.nouvelan .chips b { color: var(--gold-light); }
+html.nouvelan .ribbon { background: var(--or-degrade); color: #0a1230; }
+html.nouvelan .ribbon span { color: #3a2c0c; }
+html.nouvelan #plats { background: #0c1536; }
+html.nouvelan .pdj-j { background: var(--paper); border-color: var(--line); }
+html.nouvelan .pdj-j h3 { color: var(--gold-light); }
+html.nouvelan .pdj-f { background: linear-gradient(135deg, #18245a, #0a1230); border: 1px solid rgba(224,184,90,.5); color: #f3f0e6; }
+html.nouvelan .pdj-f strong { color: var(--gold-light); }
+
+/* ----- Soirées, pied de page ----- */
+html.nouvelan .evenings { background: #060b20; }
+html.nouvelan .ev { border-color: rgba(224,184,90,.4); background: linear-gradient(160deg, rgba(224,184,90,.08), rgba(0,0,0,0)); }
+html.nouvelan .ev .next { background: rgba(224,184,90,.16); }
+html.nouvelan footer { background: #060b20; border-top: 1px solid rgba(224,184,90,.3); }
+html.nouvelan footer .social a:hover { background: var(--gold); border-color: var(--gold); color: #0a1230; }
+
+/* ----- Bon cadeau ----- */
+html.nouvelan .giftcard { background: linear-gradient(135deg, #1b2760 0%, #0a1230 55%, #1a2350 100%); color: #f3f0e6;
+  box-shadow: 0 30px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(224,184,90,.6); }
+html.nouvelan .giftcard::before { border-color: rgba(224,184,90,.5); }
+html.nouvelan ul.check li { border-bottom-color: var(--line); }
+html.nouvelan ul.check li::before { background-color: rgba(224,184,90,.14);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5dc9a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+
+/* ----- Horaires & accès ----- */
+html.nouvelan .visit { background: #0c1536; }
+html.nouvelan .hours .h-head { background: #16214d; color: var(--gold); }
+html.nouvelan .hours .day { color: var(--gold-light); }
+html.nouvelan .hours .on { color: #e9ecf7; }
+html.nouvelan .hours .off { color: #6d7596; }
+html.nouvelan .hours .closedrow { color: #e7a98a; }
+html.nouvelan .hours .today { background: rgba(224,184,90,.12); }
+html.nouvelan .hours .today .day::after { color: var(--gold-light); }
+html.nouvelan .map { filter: invert(.92) hue-rotate(180deg) saturate(.5) brightness(.95); }
+
+/* ----- Encart Réveillon ----- */
+html.nouvelan .rv .rvc { background: var(--paper); box-shadow: 0 20px 50px rgba(0,0,0,.5); color: #e9ecf7; }
+html.nouvelan .rv .rvc::before { border-color: rgba(224,184,90,.55); }
+html.nouvelan .rv .k { color: var(--gold); }
+html.nouvelan .rv h3 { background: var(--or-degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.nouvelan .rv .go { background: var(--or-degrade); color: #0a1230; }
+html.nouvelan .rv .go:hover { background: var(--gold-light); }
+html.nouvelan .rv .dl { border-color: rgba(224,184,90,.7); color: var(--gold-light); }
+html.nouvelan .rv .dl:hover { background: rgba(224,184,90,.14); }
+html.nouvelan .evenings .leaves, html.nouvelan .giftcard .leafc { display: none; }
+@media (max-width: 860px) { html.nouvelan .tagline { letter-spacing: .16em; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .na-feux, .na-confettis { display: none; }
+  .na-medaille .tourne { animation: none !important; }
+}

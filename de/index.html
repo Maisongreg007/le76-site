@@ -22,9 +22,12 @@
 <!-- Habillage de novembre « 10 ans » : du dimanche 1er novembre midi au 28 novembre minuit (aperçu : ?novembre) -->
 <link rel="stylesheet" href="/saisons/novembre.css?v=3">
 <script>(function () { var n = Date.now(), q = location.search; if ((!/[?&]halloween\b/.test(q) && n >= Date.parse("2026-11-01T12:00:00+01:00") && n < Date.parse("2026-11-29T00:00:00+01:00")) || /[?&]novembre\b/.test(q)) { document.documentElement.classList.add("novembre"); document.documentElement.classList.remove("halloween"); } })();</script>
-<!-- Habillage de Noël et de l'Avent : du dimanche 29 novembre au 31 décembre minuit (aperçu : ?noel) -->
+<!-- Habillage de Noël et de l'Avent : du dimanche 29 novembre au 26 décembre minuit (aperçu : ?noel) -->
 <link rel="stylesheet" href="/saisons/noel.css?v=4">
-<script>(function () { var n = Date.now(), q = location.search; if ((n >= Date.parse("2026-11-29T00:00:00+01:00") && n < Date.parse("2027-01-01T00:00:00+01:00")) || /[?&]noel\b/.test(q)) { document.documentElement.classList.remove("novembre", "halloween"); document.documentElement.classList.add("noel"); } })();</script>
+<script>(function () { var n = Date.now(), q = location.search; if ((n >= Date.parse("2026-11-29T00:00:00+01:00") && n < Date.parse("2026-12-27T00:00:00+01:00")) || /[?&]noel\b/.test(q)) { document.documentElement.classList.remove("novembre", "halloween"); document.documentElement.classList.add("noel"); } })();</script>
+<!-- Habillage du Nouvel An : du dimanche 27 décembre au dimanche 10 janvier inclus (aperçu : ?nouvelan, et ?nouvelan&annee pour « Bonne année ») -->
+<link rel="stylesheet" href="/saisons/nouvel-an.css?v=1">
+<script>(function () { var n = Date.now(), q = location.search; if ((!/[?&](noel|novembre|halloween)\b/.test(q) && n >= Date.parse("2026-12-27T00:00:00+01:00") && n < Date.parse("2027-01-11T00:00:00+01:00")) || /[?&]nouvelan\b/.test(q)) { document.documentElement.classList.remove("noel", "novembre", "halloween"); document.documentElement.classList.add("nouvelan"); } })();</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232b1d16'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='32' font-weight='700' fill='%23d4953f' text-anchor='middle'%3E76%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -495,7 +498,7 @@
 
 <!-- Menus de Noël (disparaît tout seul le 1er janvier) -->
 <section class="rv" id="menus-noel"><div class="wrap"><div class="rvc"><span class="ic">🎄</span><span><span class="k">Nur mit Reservierung · ab 8 Personen</span><h3>Weihnachtsmenüs im Le 76</h3><p>Drei Menüs zu 27 €, 30 € oder 36 € pro Person, Weihnachtsdessert hausgemacht</p></span><span class="btns"><a class="go" href="/menus-noel/">Menüs ansehen</a><a class="dl" href="tel:+33388863187">Reservieren: 03 88 86 31 87</a></span></div></div></section>
-<script>if (Date.now() >= Date.parse("2027-01-01T00:00:00+01:00")) { var mn = document.getElementById("menus-noel"); if (mn) mn.remove(); }</script>
+<script>if (Date.now() >= Date.parse("2026-12-27T00:00:00+01:00")) { var mn = document.getElementById("menus-noel"); if (mn) mn.remove(); }</script>
 <!-- Réveillon du Nouvel An (disparaît tout seul le 1er janvier) -->
 <style>
   /* Réveillon du Nouvel An : encart sous les infos pratiques, disparaît tout seul après le 31 décembre */
@@ -615,12 +618,12 @@
     </div>
     <h3 class="ag-title">Die nächsten Termine</h3>
     <ul class="agenda">
-      <li data-fin="2026-12-26"><span class="ag-when">Samstag, 19. Dezember bis Samstag, 26. Dezember</span><span class="ag-what"><b>Restaurant geschlossen</b><small>Geschlossen von Samstag, 19. bis einschließlich Samstag, 26. Dezember</small></span></li>
       <li data-fin="2026-12-27"><span class="ag-when">Sonntag, 27. Dezember</span><span class="ag-what"><b>Weihnachtsmenü zum Mittagessen</b><small>25 €: Räucherlachs, Hähnchenfilet im Teigmantel, Pain perdu</small></span></li>
       <li data-fin="2026-12-31"><span class="ag-when">Donnerstag, 31. Dezember · 19 Uhr</span><span class="ag-what"><b>Silvesterabend</b><small>85 € · 42,50 € pour les enfants jusqu&#x27;à 16 ans · orchestre Santa Lucia et DJ Jean Marc · réservation obligatoire par téléphone</small></span></li>
       <li data-fin="2027-01-09"><span class="ag-when">Samstag, 9. Januar</span><span class="ag-what"><b>Moules-frites à volonté avec DJ Jean-Claude</b><small>23 €</small></span></li>
       <li data-fin="2027-01-23"><span class="ag-when">Samstag, 23. Januar</span><span class="ag-what"><b>Bergabend mit Valery&#x27;s</b><small>24,90 €</small></span></li>
       <li data-fin="2027-02-05"><span class="ag-when">Freitag, 5. Februar</span><span class="ag-what"><b>Karaoke-Abend</b></span></li>
+      <li data-fin="2027-02-13"><span class="ag-when">Samstag, 13. Februar</span><span class="ag-what"><b>Abend mit dem Orchester Santa Lucia</b><small>À la carte</small></span></li>
     </ul>
     <!-- SOIREES:FIN -->
   </div>
@@ -770,5 +773,6 @@
 <script src="/saisons/halloween.js?v=1" defer></script>
 <script src="/saisons/novembre.js?v=2" defer></script>
 <script src="/saisons/noel.js?v=5" defer></script>
+<script src="/saisons/nouvel-an.js?v=1" defer></script>
 </body>
 </html>
