@@ -55,6 +55,9 @@ dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);paddi
 .done b{text-decoration:line-through;opacity:.6}
 .tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);flex:none;color:transparent;font-size:20px}.tick[aria-pressed=true]{background:#2c9b6c;border-color:#2c9b6c;color:#fff}
 .heart{width:44px;height:44px;font-size:24px;color:var(--soft);flex:none}.heart[aria-pressed=true]{color:var(--redt)}
+.qr{padding:12px 0}.qr+.qr{border-top:1px solid var(--line)}.qr p{overflow-wrap:anywhere}.qr form,.askf{display:flex;gap:8px;margin-top:8px}.qr .lk,.askf .lk{flex:none}
+.vote{background:var(--fir);color:#fff;border-radius:20px;padding:18px 16px;margin-bottom:12px}.vote .chips{margin-top:14px}.vote .chips button{background:#ffffff26;color:#fff}.vote .chips [aria-pressed=true]{background:var(--gold);color:#2b1a00;font-weight:600}.vote h2{margin:0 0 4px;font-size:24px}.vote .big{font-size:clamp(36px,12vw,56px);font-weight:800;line-height:1.05;margin:6px 0 10px;overflow-wrap:anywhere}
+.rk{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;background:var(--fill)}.rk.ok{background:var(--gold);color:#2b1a00}
 .note{background:var(--fir);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px;font-size:16px}
 </style>
 <div id="app"></div>
@@ -116,13 +119,16 @@ ${d.people.length>1?`<div class="two" style="margin-top:8px">${[0,1].map(k=>`<se
 ${old?.tire?'<p class="soft" style="margin:0 4px 12px">Changer les participants ou les interdits annule le tirage : il faudra le relancer.</p>':''}
 <p class="err" id="err" role="alert"></p><button class="btn p" data-a="save">Enregistrer</button></main>`}
 
+const board=l=>{let n=0;return`<h2>Les détectives</h2><div class="card">${l.map(x=>`<div class="row"><span class="rk${x.trouve?' ok':''}">${x.trouve?++n:'–'}</span><span class="g"><b>${esc(x.name)}</b><br><span class="soft">Son Santa : ${esc(x.santa)}${x.trouve?', trouvé !':x.vote?`. Vote : ${esc(x.vote)}`:'. Pas de vote'}</span></span></div>`).join('')}</div>`};
 function group(){const g=G(),n=g.people.length;
 return`<main>${back('Mes échanges','home')}<h1>${esc(g.name)}</h1><p class="soft" style="margin:6px 0 18px">${day(g.date)}${g.theme!=='Libre'?` · Thème : ${esc(g.theme)}`:''}</p>
 <div class="card"><div class="ex"><span class="top"><b>${g.mode==='beau'?'Beau cadeau':'Petit cadeau'}</b><span class="bud">${bud(g)}</span></span><span class="soft">${g.mode==='beau'||g.list?'Avec liste d’envies':'Sans liste, juste quelques questions'}</span></div></div>
-${g.tire?`<div class="note"><b>Le tirage est fait.</b> Le résultat n’est affiché nulle part ici, même pour toi. Envoie son lien à chacun, et ouvre seulement le tien.</div>`:`<button class="btn p" data-a="draw"${n<3?' disabled':''}>Lancer le tirage</button>${n<3?'<p class="err">Il faut au moins 3 participants.</p>':''}`}
-<h2>Participants</h2><div class="card">${g.people.map(p=>`<div class="row"><span class="av">${esc(p.name[0]?.toUpperCase())}</span><span class="g">${esc(p.name)}<br><span class="soft">${[g.tire&&(p.seen?'Paquet ouvert':'Paquet fermé'),p.rempli?'Envies remplies':'Envies à remplir'].filter(Boolean).join(' · ')}</span></span><button class="lk" data-a="send" data-id="${p.id}" aria-label="Envoyer son lien à ${esc(p.name)}">Envoyer</button></div>`).join('')}</div>
+${g.jeu==='fin'?'':g.tire?`<div class="note"><b>Le tirage est fait.</b> Le résultat n’est affiché nulle part ici, même pour toi. Envoie son lien à chacun, et ouvre seulement le tien.</div>`:`<button class="btn p" data-a="draw"${n<3?' disabled':''}>Lancer le tirage</button>${n<3?'<p class="err">Il faut au moins 3 participants.</p>':''}`}
+${g.jeu==='vote'?`<div class="vote"><h2>Devine ton Santa</h2><p>${g.votes} vote${g.votes>1?'s':''} sur ${n}. Chacun vote sur sa page.</p><button class="btn" style="margin-top:14px;background:var(--gold);color:#2b1a00" data-a="jfin">Révéler les Santas</button></div>`:g.jeu==='fin'?board(g.resultats):''}
+<h2>Participants</h2><div class="card">${g.people.map(p=>`<div class="row"><span class="av">${esc(p.name[0]?.toUpperCase())}</span><span class="g">${esc(p.name)}<br><span class="soft">${[g.tire&&(p.seen?'Paquet ouvert':'Paquet fermé'),p.rempli?'Envies remplies':'Envies à remplir',p.attente?`${p.attente} question${p.attente>1?'s':''} sans réponse`:''].filter(Boolean).join(' · ')}</span></span><button class="lk" data-a="send" data-id="${p.id}" aria-label="Envoyer son lien à ${esc(p.name)}">Envoyer</button></div>`).join('')}</div>
 <p class="soft" style="margin:0 4px 20px">Chaque lien est personnel et reste le même, même si tu refais le tirage.</p>
 <button class="btn" data-a="edit">Modifier l’échange</button>
+${g.tire&&!g.jeu?`<button class="btn" data-a="jeu">Lancer « Devine ton Santa »</button>`:''}
 ${g.tire?`<button class="btn" data-a="redraw">Refaire le tirage</button><button class="btn" data-a="next">Préparer l’année prochaine</button>`:''}
 <button class="btn" style="color:var(--redt)" data-a="del">Supprimer</button>
 ${g.editions?`<p class="soft" style="margin:16px 4px">${g.editions} édition${g.editions>1?'s':''} en mémoire : le tirage évite de redonner la même personne.</p>`:''}</main>`}
@@ -132,17 +138,22 @@ const wishView=(w,right)=>`${w.img?`<img src="${esc(w.img)}" alt="">`:''}<div cl
 function page(){const g=D.echange,p=D.moi,t=D.cible,b=Object.fromEntries(D.achete.map(i=>[i,1])),w=S.wish;
 const top=!D.tire?`<section class="gift r"><div class="bar"><b>${esc(g.name)}</b></div><h1>Salut ${esc(p.name)} !</h1><p>Le tirage n’est pas encore fait. En attendant, aide ton Santa en remplissant tes envies.</p></section>`
 :!p.seen?`<section class="gift">${snow()}<div class="bar"><b>${esc(g.name)}</b></div><h1>Salut ${esc(p.name)} !</h1><p>Touche le paquet pour découvrir à qui tu offres un cadeau.</p><button class="box" id="box" data-a="reveal" aria-label="Ouvrir le paquet">${gift()}</button></section>`
-:`<section class="gift r">${snow()}<div class="bar"><b>${esc(g.name)}</b></div><p>${esc(p.name)}, tu offres un cadeau à</p><div class="who${fresh?' new':''}">${esc(t.name)}</div><div class="facts"><span>${bud(g)}</span><span>${day(g.date)}</span>${g.theme!=='Libre'?`<span>${esc(g.theme)}</span>`:''}</div><p style="margin-top:18px">Chut, garde le secret.</p></section>`;
+:`<section class="gift r">${snow()}<div class="bar"><b>${esc(g.name)}</b></div><p>${esc(p.name)}, tu offres un cadeau à</p><div class="who${fresh?' new':''}">${esc(t.name)}</div><div class="facts"><span>${bud(g)}</span><span>${day(g.date)}</span>${g.theme!=='Libre'?`<span>${esc(g.theme)}</span>`:''}</div>${D.jeu.phase==='fin'?'':'<p style="margin-top:18px">Chut, garde le secret.</p>'}</section>`;
 const his=t?`<h2>Les envies ${esc(de(t.name))}</h2><div class="card">${QUIZ.filter(q=>t.quiz[q[0]]).length?`<p>Plutôt ${QUIZ.map(q=>t.quiz[q[0]]).filter(Boolean).map(x=>esc(x.toLowerCase())).join(', ')}.</p>`:''}${t.avoid?`<p><b>À éviter :</b> ${esc(t.avoid)}</p>`:''}
 ${g.liste?[...t.wishes].sort((x,y)=>(y.fav?1:0)-(x.fav?1:0)).map(x=>`<div class="wish${b[x.id]?' done':''}">${wishView(x,`<button class="tick" data-a="buy" data-id="${x.id}" aria-pressed="${!!b[x.id]}" aria-label="Marquer comme acheté">✓</button>`)}</div>`).join(''):''}
 ${!t.rempli?`<p class="soft">Rien pour l’instant. Reviens plus tard !</p>`:g.liste&&t.wishes.length?`<p class="soft">Coche ce que tu as acheté : ${esc(t.name)} ne le verra pas.</p>`:''}</div>`:'';
+const J=D.jeu,moiR=J.resultats.find(x=>x.name===p.name),idees=['Quelle est ta taille ?','Ta couleur préférée ?','Tu collectionnes quoi ?'];
+const game=J.phase==='vote'?`<section class="vote" style="margin-top:12px"><h2>Qui est ton Santa ?</h2><p>${J.vote?'C’est voté. Tu peux encore changer d’avis avant la révélation.':'Choisis la personne que tu soupçonnes. En cas de bonne réponse, le plus rapide passe devant.'}</p><div class="chips">${J.gens.map(x=>`<button data-a="vote" data-id="${x.id}" aria-pressed="${J.vote===x.id}">${esc(x.name)}</button>`).join('')}</div><p style="margin-top:14px;font-size:15px">${J.votes} vote${J.votes>1?'s':''} sur ${J.total}</p></section>`
+:J.phase==='fin'?`${moiR?`<section class="vote" style="margin-top:12px"><p>Ton Santa, c’était</p><div class="big">${esc(moiR.santa)}</div><p>${moiR.trouve?'Bien vu, tu avais trouvé !':moiR.vote?`Tu avais voté ${esc(moiR.vote)}.`:'Tu n’avais pas voté.'}</p></section>`:''}${board(J.resultats)}`:'';
+const recu=D.recues.length?`<h2>Ton Santa te demande</h2><div class="card">${D.recues.map(x=>`<div class="qr"><p><b>${esc(x.q)}</b></p><form data-rep="${x.id}"><input type="text" id="r-${x.id}" data-r="${x.id}" value="${esc(S.rep?.[x.id]??x.r)}" maxlength="200" aria-label="Ta réponse"><button class="lk">${x.r?'Modifier':'Répondre'}</button></form></div>`).join('')}<p class="soft">Tu ne sauras pas qui demande.</p></div>`:'';
+const quest=t&&(J.phase!=='fin'||D.questions.length)?`<h2>Questions anonymes</h2><div class="card">${D.questions.map(x=>`<div class="qr"><p><b>${esc(x.q)}</b></p><p${x.r?'':' class="soft"'}>${x.r?esc(x.r):'Pas encore de réponse'}</p></div>`).join('')}${J.phase!=='fin'?`<p class="soft">${esc(t.name)} verra ta question, mais pas ton nom.</p><form id="askq" class="askf"><input type="text" id="f-q" data-q="1" value="${esc(S.q||'')}" maxlength="200" placeholder="Ta question" aria-label="Ta question"><button class="lk">Envoyer</button></form><div class="chips" style="margin-top:10px">${idees.map(i=>`<button data-a="sug" data-v="${i}">${i}</button>`).join('')}</div>`:''}</div>`:'';
 const mine=`<h2>Mes envies à moi</h2><p class="soft" style="margin:0 4px 10px">Visibles par la personne qui t’a tiré.</p><div class="card">
 ${QUIZ.map(([k,,o])=>`<div class="seg" role="group" style="margin-bottom:10px">${o.map(v=>`<button data-a="quiz" data-k="${k}" data-v="${v}" aria-pressed="${p.quiz[k]===v}">${v}</button>`).join('')}</div>`).join('')}
 <label class="f" style="margin:14px 0 0"><span>À éviter (allergie, déjà en double…)</span><input type="text" id="f-av" data-p="avoid" value="${esc(p.avoid)}" maxlength="140"></label></div>
 ${g.liste?`<h2>Ma liste de cadeaux</h2><div class="card">${p.wishes.map(x=>`<div class="wish">${wishView(x,`<button class="heart" data-a="fav" data-id="${x.id}" aria-pressed="${!!x.fav}" aria-label="Mon préféré">♥</button><button class="lk" data-a="rmw" data-id="${x.id}" aria-label="Retirer ${esc(x.name)}">Retirer</button>`)}</div>${x.price>g.max?`<p class="err" style="margin:0 0 8px">Au-dessus du budget de ${eur(num(g.max))}.</p>`:''}`).join('')||'<p class="soft">Ajoute deux ou trois idées pour aider ton Santa.</p>'}</div>
 <form id="addw" class="card"><label class="f"><span>Idée de cadeau</span><input type="text" id="w-n" data-w="name" value="${esc(w.name)}" maxlength="80"></label><div class="two"><label class="f"><span>Prix (€)</span><input inputmode="decimal" id="w-p" data-w="price" value="${esc(w.price)}"></label><label class="f"><span>Lien boutique</span><input type="text" id="w-u" data-w="url" inputmode="url" value="${esc(w.url)}"></label></div>
 <label class="btn" style="margin-bottom:10px;cursor:pointer">${w.img?'Photo ajoutée, changer':'Ajouter une photo'}<input type="file" id="w-f" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="btn p">Ajouter à ma liste</button><p class="err" id="err" role="alert"></p></form>`:''}`;
-return top+`<main>${his}${mine}</main>`}
+return top+`<main>${game}${recu}${his}${quest}${mine}</main>`}
 
 const login=()=>`<main><h1 style="margin-top:8vh">Secret Santa</h1><p class="soft" style="margin:8px 0 20px">Espace organisateur. Mêmes identifiants que le portail du 76.</p><form id="cnx" class="card"><label class="f"><span>Identifiant</span><input type="text" id="l-i" autocapitalize="none" autocomplete="username" required></label><label class="f"><span>Mot de passe</span><input type="password" id="l-m" autocomplete="current-password" required></label><p class="err" id="err" role="alert"></p><button class="btn p">Se connecter</button></form><p class="soft">Tu participes à un échange ? Ouvre le lien personnel que l’organisateur t’a envoyé.</p></main>`;
 const wait=()=>`<main><p class="soft" style="text-align:center;margin-top:30vh">Chargement…</p></main>`;
@@ -151,7 +162,7 @@ function render(up){if(S.view==='edit'&&!S.draft)S.view='home';if(S.view==='grou
   app.innerHTML=({home,edit,group,page,login,load:wait,fail})[S.view]();if(up)scrollTo(0,0)}
 const go=(v,o={})=>{Object.assign(S,{view:v},o);render(true)};
 const toss=()=>run(async()=>{const x=await org('tirer',{id:S.gid});render(true);if(x.repetition)ask('Tirage fait','Le groupe est trop petit pour éviter toutes les répétitions des éditions passées.','Compris',null,true)});
-function send(p){const g=G(),url=location.origin+'/santa/#'+p.jeton,m=`Salut ${p.name} ! 🎁 On fait un Secret Santa « ${g.name} », budget ${bud(g)}${g.date?`, remise des cadeaux ${day(g.date)}`:''}. `+(g.tire?'Ouvre ton paquet pour découvrir à qui tu offres un cadeau':'Le tirage arrive bientôt : note déjà tes envies ici')+`. Ce lien est rien que pour toi, ne le partage pas : ${url}`;
+function send(p){const g=G(),url=location.origin+'/santa/#'+p.jeton,m=`Salut ${p.name} ! 🎁 On fait un Secret Santa « ${g.name} », budget ${bud(g)}${g.date?`, remise des cadeaux ${day(g.date)}`:''}. `+(g.tire?'Ouvre ton paquet pour découvrir à qui tu offres un cadeau':'Le tirage arrive bientôt : note déjà tes envies ici')+(g.jeu==='vote'?', et vote pour deviner ton Santa':p.attente?', ton Santa t’a aussi posé une question':'')+`. Ce lien est rien que pour toi, ne le partage pas : ${url}`;
   $('et').textContent=`Envoyer son lien à ${p.name}`;$('ep').textContent=m;$('ew').href='https://wa.me/?text='+encodeURIComponent(m);$('es').href='sms:?&body='+encodeURIComponent(m);$('ec').textContent='Copier le message';
   $('ec').onclick=async()=>{try{await navigator.clipboard.writeText(m);$('ec').textContent='Copié ✓'}catch{$('ec').textContent='Sélectionne le texte pour le copier'}};$('env').showModal()}
 $('ex').onclick=()=>$('env').close();
@@ -173,17 +184,23 @@ const A={
   next:()=>ask('Préparer l’année prochaine ?','Le tirage actuel passe en mémoire, les listes sont vidées et la date avance d’un an.','Préparer',()=>run(async()=>{await org('suivante',{id:S.gid});render(true)})),
   del:()=>ask('Supprimer cet échange ?','Le tirage, les listes et les liens seront perdus.','Supprimer',()=>run(async()=>{await org('supprimer',{id:S.gid});go('home')})),
   reveal:()=>{const b=$('box');if(b.classList.contains('open'))return;run(async()=>{await part('ouvrir');b.classList.add('open');await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:800));fresh=true;render(true);fresh=false})},
+  jeu:()=>ask('Lancer « Devine ton Santa » ?','À faire le jour des cadeaux. Chacun pourra voter sur sa page, puis tu révéleras tout le monde d’un coup.','Lancer',()=>run(async()=>{await org('jeu_lancer',{id:S.gid});render(true)})),
+  jfin:()=>ask('Révéler les Santas ?',`${G().votes} vote${G().votes>1?'s':''} sur ${G().people.length}. Tout le monde verra qui a offert à qui, et on ne peut pas revenir en arrière.`,'Révéler',()=>run(async()=>{await org('jeu_reveler',{id:S.gid});render(true)})),
+  vote:e=>run(async()=>{await part('voter',{personne:e.id});render()}),
+  sug:e=>{S.q=e.v;render();$('f-q').focus()},
   buy:e=>run(async()=>{await part('achete',{idee:e.id});render()}),
   quiz:e=>run(async()=>{await part('quiz',{cle:e.k,valeur:D.moi.quiz[e.k]===e.v?'':e.v});render()}),
   fav:e=>run(async()=>{await part('idee_preferee',{idee:e.id});render()}),rmw:e=>run(async()=>{await part('idee_retirer',{idee:e.id});render()})
 };
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(b&&avT)await saveAv();if(b)A[b.dataset.a](b.dataset)});
-app.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;if(d.d)S.draft[d.d]=v;else if(d.p){D.moi.avoid=v;clearTimeout(avT);avT=setTimeout(saveAv,700)}else if(d.w)S.wish[d.w]=v});
+app.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;if(d.d)S.draft[d.d]=v;else if(d.p){D.moi.avoid=v;clearTimeout(avT);avT=setTimeout(saveAv,700)}else if(d.w)S.wish[d.w]=v;else if(d.q)S.q=v;else if(d.r)(S.rep??={})[d.r]=v});
 let avT=0;const saveAv=()=>{clearTimeout(avT);avT=0;return post('eviter',{jeton:T,texte:D.moi.avoid}).catch(()=>{avT=setTimeout(saveAv,4000)})};
 addEventListener('pagehide',()=>{if(avT)fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'eviter',jeton:T,texte:D.moi.avoid})})});
 app.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='addp'){addPeople();render();$('f-p').focus()}
   if(e.target.id==='addw')run(async()=>{if(avT)await saveAv();await part('idee_ajouter',S.wish);S.wish={};render()});
+  if(e.target.id==='askq')run(async()=>{if(avT)await saveAv();await part('question',{texte:$('f-q').value});S.q='';render()});
+  const q=e.target.dataset.rep;if(q)run(async()=>{if(avT)await saveAv();await part('repondre',{question:q,texte:$('r-'+q).value});delete S.rep?.[q];render()});
   if(e.target.id==='cnx')run(async()=>{await post('connexion',{identifiant:$('l-i').value.trim(),mdp:$('l-m').value},'/api/equipe.php');await org('charger');go('home')})});
 app.addEventListener('change',async e=>{if(e.target.id!=='w-f'||!e.target.files[0])return;try{const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);S.wish.img=c.toDataURL('image/jpeg',.75);render()}catch{$('err').textContent='Cette photo ne peut pas être lue.'}});
 async function start(){
@@ -192,7 +209,11 @@ async function start(){
   catch(e){if(e.status===401)S.view='login';else Object.assign(S,{view:'fail',msg:e.message})}render(true)}
 addEventListener('hashchange',start);
 // Au retour sur la page : nouvelles envies, tirage, ouvertures
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||busy||avT||!['page','group','home'].includes(S.view)||/INPUT/.test(document.activeElement?.tagName))return;try{T?await part('voir'):await org('charger');render()}catch{}});
+const calme=()=>!document.hidden&&!busy&&!avT&&['page','group','home'].includes(S.view)&&!/INPUT/.test(document.activeElement?.tagName);
+const maj=async()=>{if(!calme())return;try{const av=JSON.stringify(T?D:S.groups),x=await post(T?'voir':'charger',T?{jeton:T}:{});if(!calme())return;if(T)D=x;else S.groups=x.groupes;if(JSON.stringify(T?D:S.groups)!==av)render()}catch{}};
+document.addEventListener('visibilitychange',maj);
+// Pendant le jeu, les votes et la révélation arrivent tout seuls
+setInterval(()=>{if((T?D?.jeu.phase:G()?.jeu)==='vote')maj()},6000);
 start();
 }
 </script></body></html>

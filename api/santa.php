@@ -14,6 +14,7 @@ require __DIR__ . '/lib/base.php';
 const SANTA_THEMES = ['Libre', 'Fait maison', 'Le plus drôle', 'Local', 'Tout rouge'];
 const SANTA_QUIZ = ['gout' => ['Sucré', 'Salé'], 'boisson' => ['Café', 'Thé'], 'style' => ['Utile', 'Drôle']];
 const SANTA_MAX_IDEES = 12;
+const SANTA_MAX_QUESTIONS = 10;
 
 function santa_db(): PDO
 {
@@ -73,12 +74,38 @@ function santa_liste(array $g): bool
     return $g['mode'] === 'beau' || $g['list'];
 }
 
-/** Ce que l'organisateur a le droit de voir : jamais le tirage ni les envies. */
+/** Celui qui offre à cette personne. */
+function santa_donneur(array $g, string $pid): ?string
+{
+    $d = $g['draw'] === null ? false : array_search($pid, $g['draw'], true);
+    return $d === false ? null : (string) $d;
+}
+
+/** Résultats du jeu « Devine ton Santa » : bons détectives d'abord, du plus rapide au plus lent. */
+function santa_resultats(array $g): array
+{
+    $noms = array_column($g['people'], 'name', 'id');
+    $l = [];
+    foreach ($g['people'] as $p) {
+        $v = $g['votes'][$p['id']] ?? null;
+        $santa = santa_donneur($g, $p['id']);
+        $l[] = ['name' => $p['name'], 'santa' => $noms[$santa] ?? '', 'vote' => $v ? ($noms[$v['p']] ?? '') : '', 'trouve' => $v && $v['p'] === $santa, 't' => $v['t'] ?? INF];
+    }
+    usort($l, fn($a, $b) => [$b['trouve'], $a['t']] <=> [$a['trouve'], $b['t']]);
+    return array_map(function ($x) {
+        unset($x['t']);
+        return $x;
+    }, $l);
+}
+
+/** Ce que l'organisateur a le droit de voir : ni le tirage (sauf après la révélation finale), ni les envies, ni les questions. */
 function santa_vue_organisateur(array $g): array
 {
     return ['id' => $g['id'], 'name' => $g['name'], 'mode' => $g['mode'], 'min' => $g['min'], 'max' => $g['max'], 'date' => $g['date'],
         'theme' => $g['theme'], 'list' => $g['list'], 'no' => $g['no'], 'tire' => $g['draw'] !== null, 'editions' => count($g['past']),
-        'people' => array_map(fn($p) => ['id' => $p['id'], 'name' => $p['name'], 'seen' => $p['seen'], 'rempli' => santa_rempli($p), 'jeton' => $p['jeton']], $g['people'])];
+        'jeu' => $g['jeu'] ?? '', 'votes' => count($g['votes'] ?? []), 'resultats' => ($g['jeu'] ?? '') === 'fin' ? santa_resultats($g) : [],
+        'people' => array_map(fn($p) => ['id' => $p['id'], 'name' => $p['name'], 'seen' => $p['seen'], 'rempli' => santa_rempli($p), 'jeton' => $p['jeton'],
+            'attente' => count(array_filter($g['chat'][santa_donneur($g, $p['id']) ?? ''] ?? [], fn($x) => $x['r'] === ''))], $g['people'])];
 }
 
 function santa_vue_participant(array $g, string $pid): array
@@ -89,7 +116,12 @@ function santa_vue_participant(array $g, string $pid): array
         $t = $g['people'][santa_index($g, $g['draw'][$pid])];
         $cible = ['name' => $t['name'], 'quiz' => (object) $t['quiz'], 'avoid' => $t['avoid'], 'wishes' => santa_liste($g) ? $t['wishes'] : [], 'rempli' => santa_rempli($t)];
     }
-    return ['ok' => true, 'tire' => $g['draw'] !== null, 'cible' => $cible, 'achete' => $cible ? array_values($g['bought'][$pid] ?? []) : [],
+    $jeu = $g['jeu'] ?? '';
+    return ['ok' => true, 'questions' => $cible ? ($g['chat'][$pid] ?? []) : [], 'recues' => $g['chat'][santa_donneur($g, $pid) ?? ''] ?? [],
+        'jeu' => ['phase' => $jeu, 'vote' => $g['votes'][$pid]['p'] ?? '', 'votes' => count($g['votes'] ?? []), 'total' => count($g['people']),
+            'gens' => $jeu === 'vote' ? array_values(array_map(fn($x) => ['id' => $x['id'], 'name' => $x['name']], array_filter($g['people'], fn($x) => $x['id'] !== $pid))) : [],
+            'resultats' => $jeu === 'fin' ? santa_resultats($g) : []],
+        'tire' => $g['draw'] !== null, 'cible' => $cible, 'achete' => $cible ? array_values($g['bought'][$pid] ?? []) : [],
         'moi' => ['name' => $p['name'], 'seen' => $p['seen'], 'quiz' => (object) $p['quiz'], 'avoid' => $p['avoid'], 'wishes' => $p['wishes']],
         'echange' => ['name' => $g['name'], 'mode' => $g['mode'], 'min' => $g['min'], 'max' => $g['max'], 'date' => $g['date'], 'theme' => $g['theme'], 'liste' => santa_liste($g)]];
 }
@@ -221,6 +253,9 @@ function santa_effacer_tirage(array $g): array
 {
     $g['draw'] = null;
     $g['bought'] = [];
+    $g['chat'] = [];
+    $g['votes'] = [];
+    $g['jeu'] = '';
     foreach ($g['people'] as &$p) {
         $p['seen'] = false;
     }
@@ -288,6 +323,30 @@ function santa_participant(array $q, string $action): never
             in_array($idee, array_column($t['wishes'], 'id'), true) || erreur('Cette idée a été retirée de la liste.', 404);
             $g['bought'][$pid] = in_array($idee, $a, true) ? array_values(array_diff($a, [$idee])) : [...$a, $idee];
             break;
+        case 'question':
+            ($g['draw'] !== null && $moi['seen']) || erreur('Ouvre d’abord ton paquet.');
+            ($g['jeu'] ?? '') !== 'fin' || erreur('Les Santas sont déjà révélés.');
+            count($g['chat'][$pid] ?? []) < SANTA_MAX_QUESTIONS || erreur('Tu as déjà posé ' . SANTA_MAX_QUESTIONS . ' questions, c’est le maximum.');
+            $texte = nettoyer_texte($q['texte'] ?? '', 200);
+            $texte !== '' || erreur('Écris d’abord ta question.');
+            $g['chat'][$pid][] = ['id' => 'q' . jeton(5), 'q' => $texte, 'r' => ''];
+            break;
+        case 'repondre':
+            $d = santa_donneur($g, $pid) ?? erreur('Cette question n’existe plus.', 404);
+            $k = array_search((string) ($q['question'] ?? ''), array_column($g['chat'][$d] ?? [], 'id'), true);
+            $k !== false || erreur('Cette question n’existe plus.', 404);
+            $texte = nettoyer_texte($q['texte'] ?? '', 200);
+            $texte !== '' || erreur('Écris d’abord ta réponse.');
+            $g['chat'][$d][$k]['r'] = $texte;
+            break;
+        case 'voter':
+            ($g['jeu'] ?? '') === 'vote' || erreur('Les votes sont fermés.');
+            $v = (string) ($q['personne'] ?? '');
+            ($v !== $pid && in_array($v, array_column($g['people'], 'id'), true)) || erreur('Choisis une autre personne.');
+            if (($g['votes'][$pid]['p'] ?? '') !== $v) {
+                $g['votes'][$pid] = ['p' => $v, 't' => microtime(true)];
+            }
+            break;
         default:
             erreur('Action inconnue.', 404);
     }
@@ -332,6 +391,18 @@ try {
                 $g = santa_effacer_tirage($g);
                 $g['draw'] = $m;
                 $extra['repetition'] = $rep && $g['past'];
+                santa_ecrire($id, $g);
+                break;
+            case 'jeu_lancer':
+                $g['draw'] !== null || erreur('Le tirage n’est pas encore fait.');
+                ($g['jeu'] ?? '') === '' || erreur('Le jeu est déjà lancé.');
+                $g['jeu'] = 'vote';
+                $g['votes'] = [];
+                santa_ecrire($id, $g);
+                break;
+            case 'jeu_reveler':
+                ($g['jeu'] ?? '') === 'vote' || erreur('Le jeu n’est pas lancé.');
+                $g['jeu'] = 'fin';
                 santa_ecrire($id, $g);
                 break;
             case 'suivante':
