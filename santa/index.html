@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#c8202f">
+<meta name="description" content="Un tirage, un secret, un cadeau.">
+<link rel="icon" href="/santa/icone-192.png"><link rel="apple-touch-icon" href="/santa/icone-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2f1,#120d0d);--card:light-dark(#fff,#221a1a);--ink:light-dark(#1d1516,#f8f1ef);--soft:light-dark(#6c6061,#b9aaa8);--line:light-dark(#e6dfdd,#3a2e2e);--red:#c8202f;--redt:light-dark(#b81a29,#ff8a8f);--fir:light-dark(#17503c,#1d6149);--firt:light-dark(#17503c,#86d3b1);--gold:#ffd27a;--fill:light-dark(#f0eceb,#312626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.08;letter-spacing:-.02em}h2{font-size:21px;letter-spacing:-.01em;margin:30px 4px 10px}h3{font-size:17px}
+.soft{color:var(--soft);font-size:15px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--redt);outline-offset:2px}
+main{max-width:640px;margin:auto;padding:20px 16px 64px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0}.row+.row{border-top:1px solid var(--line)}.row>.g{flex:1;overflow-wrap:anywhere}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:15px;font-weight:600;padding:10px 18px;background:var(--fill)}
+.btn.p{background:var(--red);color:#fff}.btn+.btn{margin-top:10px}.btn:disabled{opacity:.45;cursor:default}
+.lk{color:var(--redt);min-height:44px;padding:0 4px;font-weight:500}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:8px}
+input[type=text],input[type=password],input[type=date],input[inputmode]{width:100%;min-height:48px;border:1px solid transparent;border-radius:12px;background:var(--fill);padding:8px 14px;font-size:17px;appearance:none}
+label.f{display:block;margin-bottom:14px}label.f>span{display:block;font-size:15px;color:var(--soft);margin:0 2px 5px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px}.seg button{flex:1;min-height:44px;border-radius:10px;font-size:16px}.seg [aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 4px #0003}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill)}.chips [aria-pressed=true]{background:var(--red);color:#fff}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none}.sw::after{content:"";position:absolute;inset:3px auto auto 3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0005}.sw[aria-checked=true]{background:#2c9b6c}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--fir);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.err{color:var(--redt);font-size:15px;margin:10px 4px}
+.btn.wa{background:#187a43;color:#fff}a.btn{text-decoration:none;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:22px;max-width:340px;width:calc(100% - 40px)}dialog::backdrop{background:#0008}dialog p{margin:8px 0 18px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--red);color:#fff;overflow:hidden;position:relative}
+.hero>div{max-width:640px;margin:auto;padding:26px 20px 0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 42%;align-items:end;gap:8px}
+.hero p{margin-top:8px;padding-bottom:28px;opacity:.94}.hero h1{font-size:clamp(34px,10vw,50px)}
+.hero svg{display:block;width:100%;margin-bottom:-6px}
+.ex{display:block;width:100%;text-align:left}.ex .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.ex b{font-size:20px}.ex .bud{font-size:26px;font-weight:700;color:var(--redt);white-space:nowrap}
+.prog{height:8px;border-radius:4px;background:var(--fill);margin:12px 0 7px;overflow:hidden}.prog i{display:block;height:100%;background:var(--red);border-radius:4px}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.mode button{text-align:left;background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px;border:3px solid transparent}.mode [aria-pressed=true]{border-color:var(--red)}.mode svg{width:54px;margin-bottom:6px}
+.gift{background:var(--red);color:#fff;text-align:center;padding:20px 20px 40px;min-height:78vh;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
+.gift .bar{width:100%;max-width:600px}.gift .lk{color:#fff}.gift h1{margin-top:3vh}.gift>p{margin-top:8px;max-width:24em}
+.box{width:min(74vw,300px);margin:auto}.box svg{width:100%;overflow:visible;display:block}
+.box:not(.open) svg{animation:wob 2.6s infinite}@keyframes wob{0%,72%,100%{transform:rotate(0)}78%{transform:rotate(-3deg)}84%{transform:rotate(3deg)}90%{transform:rotate(-2deg)}}
+.lid{transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .8s;transform-origin:50% 50%}.open .lid{transform:translate(30px,-150px) rotate(24deg);opacity:0}
+.who{font-size:clamp(48px,16vw,84px);line-height:1.05;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}.who.new{animation:pop .6s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.5);opacity:0}}
+.gift.r{min-height:0;padding-bottom:34px}.facts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}.facts span{background:#fff;color:#8e121e;border-radius:22px;padding:8px 16px;font-weight:600;font-size:16px}
+.snow{position:absolute;inset:0;pointer-events:none}.snow i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.6;animation:fall linear infinite}@keyframes fall{to{transform:translate(24px,900px)}}
+.wish{display:flex;gap:12px;padding:12px 0}.wish+.wish{border-top:1px solid var(--line)}.wish img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}.wish .g{flex:1;overflow-wrap:anywhere}.wish a{color:var(--redt);display:inline-block;padding:6px 0}
+.done b{text-decoration:line-through;opacity:.6}
+.tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);flex:none;color:transparent;font-size:20px}.tick[aria-pressed=true]{background:#2c9b6c;border-color:#2c9b6c;color:#fff}
+.heart{width:44px;height:44px;font-size:24px;color:var(--soft);flex:none}.heart[aria-pressed=true]{color:var(--redt)}
+.note{background:var(--fir);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px;font-size:16px}
+</style>
+<div id="app"></div>
+<dialog id="env"><h3 id="et"></h3><p class="soft" id="ep"></p><a class="btn wa" id="ew" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="es">SMS</a><button class="btn" id="ec">Copier le message</button><button class="btn" id="ex">Fermer</button></dialog>
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp" class="soft"></p><button class="btn p" id="dy"></button><button class="btn" id="dn">Annuler</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app'),API='/api/santa.php';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=()=>'p'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join('');
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return n>0?n:0};
+const eur=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
+const bud=g=>g.mode==='beau'&&num(g.min)?`${num(g.min).toLocaleString('fr-FR')} à ${eur(num(g.max))}`:eur(num(g.max));
+const day=d=>{if(!d)return'Date à venir';const[y,m,j]=d.split('-').map(Number);return new Date(y,m-1,j).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const de=n=>(/^[aeiouyhàâéèêëîïôöûü]/i.test(n)?'d’':'de ')+n;
+const THEMES=['Libre','Fait maison','Le plus drôle','Local','Tout rouge'];
+const QUIZ=[['gout','Plutôt…',['Sucré','Salé']],['boisson','Plutôt…',['Café','Thé']],['style','Plutôt…',['Utile','Drôle']]];
+const person=n=>({id:id(),name:n});
+const blank=()=>({id:'',name:'',mode:'petit',min:'',max:'10',date:'',theme:'Libre',list:false,people:[],no:[]});
+let S={groups:[],view:'load',gid:'',draft:null,wish:{}},D=null,T='',fresh=false,busy=false;
+const G=()=>S.groups.find(g=>g.id===S.gid);
+async function post(action,data={},url=API){
+  let r,d;try{r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})});d=await r.json()}
+  catch{throw new Error('Pas de connexion. Vérifie internet, puis réessaie.')}
+  if(!r.ok||!d.ok)throw Object.assign(new Error(d.erreur||'Le serveur a un souci.'),{status:r.status});return d}
+// Organisateur : chaque réponse contient la liste à jour. Participant : sa page à jour.
+const org=async(a,d)=>{const x=await post(a,d);S.groups=x.groupes;return x};
+const part=async(a,d)=>{D=await post(a,{...d,jeton:T})};
+const run=async f=>{if(busy)return;busy=true;try{await f()}catch(e){if(e.status===401&&!T&&S.view!=='login')go('login');else if($('err')){$('err').textContent=e.message}else ask('Oups',e.message,'Compris',null,true)}finally{busy=false}};
+const ask=(t,p,y,fn,alone)=>{$('dt').textContent=t;$('dp').textContent=p;$('dy').textContent=y;$('dn').hidden=!!alone;$('dn').style.display=alone?'none':'';$('dy').onclick=()=>{$('dlg').close();fn&&fn()};$('dlg').showModal()};
+$('dn').onclick=()=>$('dlg').close();
+
+const gift=(c='#fff',r='#ffd27a')=>`<svg viewBox="0 0 220 210" aria-hidden="true"><rect x="28" y="88" width="164" height="118" rx="10" fill="${c}"/><rect x="97" y="88" width="26" height="118" fill="${r}"/><path d="M28 98h164v14H28z" fill="#0001"/><g class="lid"><rect x="16" y="58" width="188" height="40" rx="9" fill="${c}"/><rect x="97" y="58" width="26" height="40" fill="${r}"/><path d="M110 56C70 60 42 40 56 20s46 2 54 36c8-34 40-56 54-36s-14 40-54 36z" fill="none" stroke="${r}" stroke-width="13" stroke-linejoin="round"/><circle cx="110" cy="55" r="11" fill="${r}"/></g></svg>`;
+const snow=()=>`<div class="snow" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${7+i%5*1.6}s;animation-delay:-${i*1.3%9}s;scale:${.5+i%3*.35}"></i>`).join('')}</div>`;
+const back=(t,a)=>`<div class="bar"><button class="lk" data-a="${a}">‹ ${t}</button></div>`;
+
+function home(){return`<header class="hero">${snow()}<div><div><h1>Secret Santa</h1><p>Un tirage, un secret, un cadeau.</p></div>${gift()}</div></header>
+<main><button class="btn p" data-a="new">Créer un échange</button><h2>Mes échanges</h2>
+${S.groups.map(g=>{const n=g.people.length,s=g.people.filter(p=>p.seen).length;return`<button class="card ex" data-a="open" data-id="${g.id}"><span class="top"><b>${esc(g.name)}</b><span class="bud">${bud(g)}</span></span><span class="soft">${g.mode==='beau'?'Beau cadeau':'Petit cadeau'} · ${n} participants<br>${day(g.date)}</span><div class="prog"><i style="width:${g.tire&&n?s/n*100:0}%"></i></div><span class="soft">${g.tire?`${s} sur ${n} ont ouvert leur paquet`:'Tirage à lancer'}</span></button>`}).join('')||'<p class="soft card">Aucun échange pour l’instant.</p>'}</main>`}
+
+function edit(){const d=S.draft,old=S.groups.find(g=>g.id===d.id),nm=i=>esc(d.people.find(p=>p.id===i)?.name);
+return`<main>${back('Annuler','cancel')}<h1>${old?'Modifier':'Nouvel échange'}</h1>
+<h2>Quel genre de cadeau ?</h2><div class="mode">
+<button data-a="mode" data-v="petit" aria-pressed="${d.mode==='petit'}">${gift('#c8202f')}<b>Petit cadeau</b><span class="soft">Budget fixe, pour marquer le coup</span></button>
+<button data-a="mode" data-v="beau" aria-pressed="${d.mode==='beau'}">${gift('#17503c')}<b>Beau cadeau</b><span class="soft">Plus gros budget, avec liste d’envies</span></button></div>
+<h2>L’essentiel</h2><div class="card">
+<label class="f"><span>Nom de l’échange</span><input type="text" id="f-name" data-d="name" value="${esc(d.name)}" placeholder="Les collègues" maxlength="60"></label>
+${d.mode==='petit'?`<label class="f"><span>Budget par tête (€)</span><input inputmode="decimal" id="f-max" data-d="max" value="${esc(d.max)}"></label><div class="chips" style="margin-bottom:14px">${[5,10,15,20].map(v=>`<button data-a="max" data-v="${v}" aria-pressed="${num(d.max)===v}">${v} €</button>`).join('')}</div>`
+:`<div class="two"><label class="f"><span>Minimum (€), facultatif</span><input inputmode="decimal" id="f-min" data-d="min" value="${esc(d.min)}"></label><label class="f"><span>Maximum (€)</span><input inputmode="decimal" id="f-max" data-d="max" value="${esc(d.max)}"></label></div>`}
+<label class="f"><span>Remise des cadeaux</span><input type="date" id="f-date" data-d="date" value="${esc(d.date)}"></label>
+${d.mode==='petit'?`<div class="row"><span class="g">Ajouter une liste d’envies</span><button class="sw" role="switch" aria-checked="${d.list}" aria-label="Ajouter une liste d’envies" data-a="list"></button></div>`:''}</div>
+<h2>Thème</h2><div class="chips">${THEMES.map(t=>`<button data-a="theme" data-v="${t}" aria-pressed="${d.theme===t}">${t}</button>`).join('')}</div>
+<h2>Participants (${d.people.length})</h2><div class="card">
+${d.people.map(p=>`<div class="row"><span class="av">${esc(p.name[0]?.toUpperCase())}</span><span class="g">${esc(p.name)}</span><button class="lk" data-a="rmp" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">Retirer</button></div>`).join('')}
+<form id="addp" class="row"><input type="text" id="f-p" class="g" placeholder="Prénoms : Léa, Tom…" aria-label="Prénom à ajouter" autocomplete="off"><button class="lk">Ajouter</button></form></div>
+<h2>Interdits</h2><div class="card"><p class="soft" style="margin-bottom:8px">Ces deux personnes ne pourront pas se tirer, par exemple un couple.</p>
+${d.no.map((x,i)=>`<div class="row"><span class="g">${nm(x[0])} et ${nm(x[1])}</span><button class="lk" data-a="rmn" data-id="${i}">Retirer</button></div>`).join('')}
+${d.people.length>1?`<div class="two" style="margin-top:8px">${[0,1].map(k=>`<select id="n${k}" aria-label="Personne ${k+1}" style="min-height:48px;border:0;border-radius:12px;background:var(--fill);padding:0 10px">${d.people.map((p,i)=>`<option value="${p.id}"${i===k?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`).join('')}</div><button class="btn" style="margin-top:10px" data-a="addn">Ajouter cet interdit</button>`:'<p class="soft">Ajoute d’abord deux participants.</p>'}</div>
+${old?.tire?'<p class="soft" style="margin:0 4px 12px">Changer les participants ou les interdits annule le tirage : il faudra le relancer.</p>':''}
+<p class="err" id="err" role="alert"></p><button class="btn p" data-a="save">Enregistrer</button></main>`}
+
+function group(){const g=G(),n=g.people.length;
+return`<main>${back('Mes échanges','home')}<h1>${esc(g.name)}</h1><p class="soft" style="margin:6px 0 18px">${day(g.date)}${g.theme!=='Libre'?` · Thème : ${esc(g.theme)}`:''}</p>
+<div class="card"><div class="ex"><span class="top"><b>${g.mode==='beau'?'Beau cadeau':'Petit cadeau'}</b><span class="bud">${bud(g)}</span></span><span class="soft">${g.mode==='beau'||g.list?'Avec liste d’envies':'Sans liste, juste quelques questions'}</span></div></div>
+${g.tire?`<div class="note"><b>Le tirage est fait.</b> Le résultat n’est affiché nulle part ici, même pour toi. Envoie son lien à chacun, et ouvre seulement le tien.</div>`:`<button class="btn p" data-a="draw"${n<3?' disabled':''}>Lancer le tirage</button>${n<3?'<p class="err">Il faut au moins 3 participants.</p>':''}`}
+<h2>Participants</h2><div class="card">${g.people.map(p=>`<div class="row"><span class="av">${esc(p.name[0]?.toUpperCase())}</span><span class="g">${esc(p.name)}<br><span class="soft">${[g.tire&&(p.seen?'Paquet ouvert':'Paquet fermé'),p.rempli?'Envies remplies':'Envies à remplir'].filter(Boolean).join(' · ')}</span></span><button class="lk" data-a="send" data-id="${p.id}" aria-label="Envoyer son lien à ${esc(p.name)}">Envoyer</button></div>`).join('')}</div>
+<p class="soft" style="margin:0 4px 20px">Chaque lien est personnel et reste le même, même si tu refais le tirage.</p>
+<button class="btn" data-a="edit">Modifier l’échange</button>
+${g.tire?`<button class="btn" data-a="redraw">Refaire le tirage</button><button class="btn" data-a="next">Préparer l’année prochaine</button>`:''}
+<button class="btn" style="color:var(--redt)" data-a="del">Supprimer</button>
+${g.editions?`<p class="soft" style="margin:16px 4px">${g.editions} édition${g.editions>1?'s':''} en mémoire : le tirage évite de redonner la même personne.</p>`:''}</main>`}
+
+const wishView=(w,right)=>`${w.img?`<img src="${esc(w.img)}" alt="">`:''}<div class="g"><b>${esc(w.name)}</b>${w.fav?' <span style="color:var(--redt)" aria-label="préféré">♥</span>':''}<br><span class="soft">${w.price?eur(w.price):'Prix non précisé'}</span>${/^https?:\/\//.test(w.url)?`<br><a href="${esc(w.url)}" target="_blank" rel="noopener">Voir en boutique</a>`:''}</div>${right}`;
+
+function page(){const g=D.echange,p=D.moi,t=D.cible,b=Object.fromEntries(D.achete.map(i=>[i,1])),w=S.wish;
+const top=!D.tire?`<section class="gift r"><div class="bar"><b>${esc(g.name)}</b></div><h1>Salut ${esc(p.name)} !</h1><p>Le tirage n’est pas encore fait. En attendant, aide ton Santa en remplissant tes envies.</p></section>`
+:!p.seen?`<section class="gift">${snow()}<div class="bar"><b>${esc(g.name)}</b></div><h1>Salut ${esc(p.name)} !</h1><p>Touche le paquet pour découvrir à qui tu offres un cadeau.</p><button class="box" id="box" data-a="reveal" aria-label="Ouvrir le paquet">${gift()}</button></section>`
+:`<section class="gift r">${snow()}<div class="bar"><b>${esc(g.name)}</b></div><p>${esc(p.name)}, tu offres un cadeau à</p><div class="who${fresh?' new':''}">${esc(t.name)}</div><div class="facts"><span>${bud(g)}</span><span>${day(g.date)}</span>${g.theme!=='Libre'?`<span>${esc(g.theme)}</span>`:''}</div><p style="margin-top:18px">Chut, garde le secret.</p></section>`;
+const his=t?`<h2>Les envies ${esc(de(t.name))}</h2><div class="card">${QUIZ.filter(q=>t.quiz[q[0]]).length?`<p>Plutôt ${QUIZ.map(q=>t.quiz[q[0]]).filter(Boolean).map(x=>esc(x.toLowerCase())).join(', ')}.</p>`:''}${t.avoid?`<p><b>À éviter :</b> ${esc(t.avoid)}</p>`:''}
+${g.liste?[...t.wishes].sort((x,y)=>(y.fav?1:0)-(x.fav?1:0)).map(x=>`<div class="wish${b[x.id]?' done':''}">${wishView(x,`<button class="tick" data-a="buy" data-id="${x.id}" aria-pressed="${!!b[x.id]}" aria-label="Marquer comme acheté">✓</button>`)}</div>`).join(''):''}
+${!t.rempli?`<p class="soft">Rien pour l’instant. Reviens plus tard !</p>`:g.liste&&t.wishes.length?`<p class="soft">Coche ce que tu as acheté : ${esc(t.name)} ne le verra pas.</p>`:''}</div>`:'';
+const mine=`<h2>Mes envies à moi</h2><p class="soft" style="margin:0 4px 10px">Visibles par la personne qui t’a tiré.</p><div class="card">
+${QUIZ.map(([k,,o])=>`<div class="seg" role="group" style="margin-bottom:10px">${o.map(v=>`<button data-a="quiz" data-k="${k}" data-v="${v}" aria-pressed="${p.quiz[k]===v}">${v}</button>`).join('')}</div>`).join('')}
+<label class="f" style="margin:14px 0 0"><span>À éviter (allergie, déjà en double…)</span><input type="text" id="f-av" data-p="avoid" value="${esc(p.avoid)}" maxlength="140"></label></div>
+${g.liste?`<h2>Ma liste de cadeaux</h2><div class="card">${p.wishes.map(x=>`<div class="wish">${wishView(x,`<button class="heart" data-a="fav" data-id="${x.id}" aria-pressed="${!!x.fav}" aria-label="Mon préféré">♥</button><button class="lk" data-a="rmw" data-id="${x.id}" aria-label="Retirer ${esc(x.name)}">Retirer</button>`)}</div>${x.price>g.max?`<p class="err" style="margin:0 0 8px">Au-dessus du budget de ${eur(num(g.max))}.</p>`:''}`).join('')||'<p class="soft">Ajoute deux ou trois idées pour aider ton Santa.</p>'}</div>
+<form id="addw" class="card"><label class="f"><span>Idée de cadeau</span><input type="text" id="w-n" data-w="name" value="${esc(w.name)}" maxlength="80"></label><div class="two"><label class="f"><span>Prix (€)</span><input inputmode="decimal" id="w-p" data-w="price" value="${esc(w.price)}"></label><label class="f"><span>Lien boutique</span><input type="text" id="w-u" data-w="url" inputmode="url" value="${esc(w.url)}"></label></div>
+<label class="btn" style="margin-bottom:10px;cursor:pointer">${w.img?'Photo ajoutée, changer':'Ajouter une photo'}<input type="file" id="w-f" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="btn p">Ajouter à ma liste</button><p class="err" id="err" role="alert"></p></form>`:''}`;
+return top+`<main>${his}${mine}</main>`}
+
+const login=()=>`<main><h1 style="margin-top:8vh">Secret Santa</h1><p class="soft" style="margin:8px 0 20px">Espace organisateur. Mêmes identifiants que le portail du 76.</p><form id="cnx" class="card"><label class="f"><span>Identifiant</span><input type="text" id="l-i" autocapitalize="none" autocomplete="username" required></label><label class="f"><span>Mot de passe</span><input type="password" id="l-m" autocomplete="current-password" required></label><p class="err" id="err" role="alert"></p><button class="btn p">Se connecter</button></form><p class="soft">Tu participes à un échange ? Ouvre le lien personnel que l’organisateur t’a envoyé.</p></main>`;
+const wait=()=>`<main><p class="soft" style="text-align:center;margin-top:30vh">Chargement…</p></main>`;
+const fail=()=>`<main><h1 style="margin-top:12vh">Oups</h1><p style="margin:10px 0 20px">${esc(S.msg)}</p><button class="btn p" data-a="retry">Réessayer</button></main>`;
+function render(up){if(S.view==='edit'&&!S.draft)S.view='home';if(S.view==='group'&&!G())S.view='home';
+  app.innerHTML=({home,edit,group,page,login,load:wait,fail})[S.view]();if(up)scrollTo(0,0)}
+const go=(v,o={})=>{Object.assign(S,{view:v},o);render(true)};
+const toss=()=>run(async()=>{const x=await org('tirer',{id:S.gid});render(true);if(x.repetition)ask('Tirage fait','Le groupe est trop petit pour éviter toutes les répétitions des éditions passées.','Compris',null,true)});
+function send(p){const g=G(),url=location.origin+'/santa/#'+p.jeton,m=`Salut ${p.name} ! 🎁 On fait un Secret Santa « ${g.name} », budget ${bud(g)}${g.date?`, remise des cadeaux ${day(g.date)}`:''}. `+(g.tire?'Ouvre ton paquet pour découvrir à qui tu offres un cadeau':'Le tirage arrive bientôt : note déjà tes envies ici')+`. Ce lien est rien que pour toi, ne le partage pas : ${url}`;
+  $('et').textContent=`Envoyer son lien à ${p.name}`;$('ep').textContent=m;$('ew').href='https://wa.me/?text='+encodeURIComponent(m);$('es').href='sms:?&body='+encodeURIComponent(m);$('ec').textContent='Copier le message';
+  $('ec').onclick=async()=>{try{await navigator.clipboard.writeText(m);$('ec').textContent='Copié ✓'}catch{$('ec').textContent='Sélectionne le texte pour le copier'}};$('env').showModal()}
+$('ex').onclick=()=>$('env').close();
+const addPeople=()=>{const f=$('f-p');if(!f)return 0;const have=S.draft.people.map(p=>p.name.toLowerCase());let n=0;f.value.split(',').map(s=>s.trim().slice(0,40)).filter(Boolean).forEach(x=>{if(!have.includes(x.toLowerCase())){S.draft.people.push(person(x));have.push(x.toLowerCase());n++}});return n};
+
+const A={
+  home:()=>go('home'),new:()=>go('edit',{draft:blank()}),open:e=>go('group',{gid:e.id}),retry:()=>start(),send:e=>send(G().people.find(p=>p.id===e.id)),
+  edit:()=>go('edit',{draft:(g=>({...g,min:g.min?String(g.min).replace('.',','):'',max:String(g.max).replace('.',',')}))(JSON.parse(JSON.stringify(G())))}),
+  cancel:()=>{const old=S.groups.some(g=>g.id===S.draft.id);go(old?'group':'home',{draft:null})},
+  mode:e=>{const d=S.draft;if(d.mode!==e.v){d.mode=e.v;if(e.v==='beau'&&num(d.max)<=20){d.min='30';d.max='50'}else if(e.v==='petit'){d.min='';if(num(d.max)>20)d.max='10'}}render()},
+  max:e=>{S.draft.max=e.v;render()},list:()=>{S.draft.list=!S.draft.list;render()},theme:e=>{S.draft.theme=e.v;render()},
+  rmp:e=>{const d=S.draft;d.people=d.people.filter(p=>p.id!==e.id);d.no=d.no.filter(x=>!x.includes(e.id));render()},
+  rmn:e=>{S.draft.no.splice(+e.id,1);render()},
+  addn:()=>{const a=$('n0').value,b=$('n1').value,d=S.draft;if(a===b)return $('err').textContent='Choisis deux personnes différentes pour l’interdit.';if(!d.no.some(x=>x.includes(a)&&x.includes(b)))d.no.push([a,b]);render()},
+  save:()=>{addPeople();const d=S.draft,er=!d.name.trim()?'Donne un nom à l’échange.':!num(d.max)?'Indique un budget.':d.mode==='beau'&&num(d.min)>num(d.max)?'Le minimum dépasse le maximum.':d.people.length<3?'Ajoute au moins 3 participants.':'';
+    if(er){render();return $('err').textContent=er}
+    run(async()=>{const x=await org('enregistrer',{echange:d});go('group',{gid:x.id,draft:null})})},
+  draw:toss,redraw:()=>ask('Refaire le tirage ?','Tout le monde aura une nouvelle personne et devra rouvrir son paquet.','Refaire',toss),
+  next:()=>ask('Préparer l’année prochaine ?','Le tirage actuel passe en mémoire, les listes sont vidées et la date avance d’un an.','Préparer',()=>run(async()=>{await org('suivante',{id:S.gid});render(true)})),
+  del:()=>ask('Supprimer cet échange ?','Le tirage, les listes et les liens seront perdus.','Supprimer',()=>run(async()=>{await org('supprimer',{id:S.gid});go('home')})),
+  reveal:()=>{const b=$('box');if(b.classList.contains('open'))return;run(async()=>{await part('ouvrir');b.classList.add('open');await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:800));fresh=true;render(true);fresh=false})},
+  buy:e=>run(async()=>{await part('achete',{idee:e.id});render()}),
+  quiz:e=>run(async()=>{await part('quiz',{cle:e.k,valeur:D.moi.quiz[e.k]===e.v?'':e.v});render()}),
+  fav:e=>run(async()=>{await part('idee_preferee',{idee:e.id});render()}),rmw:e=>run(async()=>{await part('idee_retirer',{idee:e.id});render()})
+};
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(b&&avT)await saveAv();if(b)A[b.dataset.a](b.dataset)});
+app.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;if(d.d)S.draft[d.d]=v;else if(d.p){D.moi.avoid=v;clearTimeout(avT);avT=setTimeout(saveAv,700)}else if(d.w)S.wish[d.w]=v});
+let avT=0;const saveAv=()=>{clearTimeout(avT);avT=0;return post('eviter',{jeton:T,texte:D.moi.avoid}).catch(()=>{avT=setTimeout(saveAv,4000)})};
+addEventListener('pagehide',()=>{if(avT)fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'eviter',jeton:T,texte:D.moi.avoid})})});
+app.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='addp'){addPeople();render();$('f-p').focus()}
+  if(e.target.id==='addw')run(async()=>{if(avT)await saveAv();await part('idee_ajouter',S.wish);S.wish={};render()});
+  if(e.target.id==='cnx')run(async()=>{await post('connexion',{identifiant:$('l-i').value.trim(),mdp:$('l-m').value},'/api/equipe.php');await org('charger');go('home')})});
+app.addEventListener('change',async e=>{if(e.target.id!=='w-f'||!e.target.files[0])return;try{const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);S.wish.img=c.toDataURL('image/jpeg',.75);render()}catch{$('err').textContent='Cette photo ne peut pas être lue.'}});
+async function start(){
+  T=location.hash.slice(1);if(!/^[a-f0-9]{8,}$/.test(T))T='';S.view='load';render();
+  try{if(T){await part('voir');S.view='page'}else{await org('charger');S.view='home'}}
+  catch(e){if(e.status===401)S.view='login';else Object.assign(S,{view:'fail',msg:e.message})}render(true)}
+addEventListener('hashchange',start);
+// Au retour sur la page : nouvelles envies, tirage, ouvertures
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||busy||avT||!['page','group','home'].includes(S.view)||/INPUT/.test(document.activeElement?.tagName))return;try{T?await part('voir'):await org('charger');render()}catch{}});
+start();
+}
+</script></body></html>
