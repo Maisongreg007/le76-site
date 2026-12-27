@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#c8202f">
-<meta name="description" content="Un tirage, un secret, un cadeau.">
+<meta name="description" content="Un tirage, un secret, un cadeau et un trophée.">
 <link rel="icon" href="/santa/icone-192.png"><link rel="apple-touch-icon" href="/santa/icone-192.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f2f1,#120d0d);--card:light-dark(#fff,#221a1a);--ink:light-dark(#1d1516,#f8f1ef);--soft:light-dark(#6c6061,#b9aaa8);--line:light-dark(#e6dfdd,#3a2e2e);--red:#c8202f;--redt:light-dark(#b81a29,#ff8a8f);--fir:light-dark(#17503c,#1d6149);--firt:light-dark(#17503c,#86d3b1);--gold:#ffd27a;--fill:light-dark(#f0eceb,#312626)}
@@ -58,6 +58,8 @@ dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);paddi
 .qr{padding:12px 0}.qr+.qr{border-top:1px solid var(--line)}.qr p{overflow-wrap:anywhere}.qr form,.askf{display:flex;gap:8px;margin-top:8px}.qr .lk,.askf .lk{flex:none}
 .vote{background:var(--fir);color:#fff;border-radius:20px;padding:18px 16px;margin-bottom:12px}.vote .chips{margin-top:14px}.vote .chips button{background:#ffffff26;color:#fff}.vote .chips [aria-pressed=true]{background:var(--gold);color:#2b1a00;font-weight:600}.vote h2{margin:0 0 4px;font-size:24px}.vote .big{font-size:clamp(36px,12vw,56px);font-weight:800;line-height:1.05;margin:6px 0 10px;overflow-wrap:anywhere}
 .rk{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;background:var(--fill)}.rk.ok{background:var(--gold);color:#2b1a00}
+.tro{display:flex;align-items:center;gap:14px;margin-top:14px;font-size:16px}.tro svg{width:74px;flex:none}.win{background:var(--red);color:#fff;border-radius:20px;padding:22px 16px;margin:12px 0;text-align:center}.win svg{width:130px}.win .big{font-size:clamp(36px,12vw,56px);font-weight:800;line-height:1.05;overflow-wrap:anywhere;margin:4px 0 8px}
+.globe circle.f{animation:gl 3s linear infinite}@keyframes gl{from{transform:translateY(-30px)}to{transform:translateY(44px)}}
 .note{background:var(--fir);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px;font-size:16px}
 </style>
 <div id="app"></div>
@@ -76,7 +78,7 @@ const de=n=>(/^[aeiouyhàâéèêëîïôöûü]/i.test(n)?'d’':'de ')+n;
 const THEMES=['Libre','Fait maison','Le plus drôle','Local','Tout rouge'];
 const QUIZ=[['gout','Plutôt…',['Sucré','Salé']],['boisson','Plutôt…',['Café','Thé']],['style','Plutôt…',['Utile','Drôle']]];
 const person=n=>({id:id(),name:n});
-const blank=()=>({id:'',name:'',mode:'petit',min:'',max:'10',date:'',theme:'Libre',list:false,people:[],no:[]});
+const blank=()=>({id:'',name:'',mode:'petit',min:'',max:'10',date:'',theme:'Libre',lot:'La boule à neige',list:false,people:[],no:[]});
 let S={groups:[],view:'load',gid:'',draft:null,wish:{}},D=null,T='',fresh=false,busy=false;
 const G=()=>S.groups.find(g=>g.id===S.gid);
 async function post(action,data={},url=API){
@@ -110,6 +112,7 @@ ${d.mode==='petit'?`<label class="f"><span>Budget par tête (€)</span><input i
 <label class="f"><span>Remise des cadeaux</span><input type="date" id="f-date" data-d="date" value="${esc(d.date)}"></label>
 ${d.mode==='petit'?`<div class="row"><span class="g">Ajouter une liste d’envies</span><button class="sw" role="switch" aria-checked="${d.list}" aria-label="Ajouter une liste d’envies" data-a="list"></button></div>`:''}</div>
 <h2>Thème</h2><div class="chips">${THEMES.map(t=>`<button data-a="theme" data-v="${t}" aria-pressed="${d.theme===t}">${t}</button>`).join('')}</div>
+<h2>À gagner</h2><div class="card"><label class="f" style="margin:0"><span>Trophée du jeu « Devine ton Santa », facultatif</span><input type="text" id="f-lot" data-d="lot" value="${esc(d.lot)}" maxlength="60"></label></div>
 <h2>Participants (${d.people.length})</h2><div class="card">
 ${d.people.map(p=>`<div class="row"><span class="av">${esc(p.name[0]?.toUpperCase())}</span><span class="g">${esc(p.name)}</span><button class="lk" data-a="rmp" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">Retirer</button></div>`).join('')}
 <form id="addp" class="row"><input type="text" id="f-p" class="g" placeholder="Prénoms : Léa, Tom…" aria-label="Prénom à ajouter" autocomplete="off"><button class="lk">Ajouter</button></form></div>
@@ -119,19 +122,22 @@ ${d.people.length>1?`<div class="two" style="margin-top:8px">${[0,1].map(k=>`<se
 ${old?.tire?'<p class="soft" style="margin:0 4px 12px">Changer les participants ou les interdits annule le tirage : il faudra le relancer.</p>':''}
 <p class="err" id="err" role="alert"></p><button class="btn p" data-a="save">Enregistrer</button></main>`}
 
+const globe=l=>!/boule/i.test(l)?'':`<svg class="globe" viewBox="0 0 120 130" aria-hidden="true"><clipPath id="gc"><circle cx="60" cy="54" r="46"/></clipPath><circle cx="60" cy="54" r="48" fill="#bfe3f2"/><g clip-path="url(#gc)"><path d="M0 82q60-22 120 0v40H0z" fill="#fff"/><path d="M60 22 42 50h8L36 70h16v12h16V70h16L70 50h8z" fill="#17503c"/><circle cx="60" cy="22" r="5" fill="#ffd27a"/>${[[28,40],[44,58],[78,36],[92,60],[62,46],[84,74],[24,68]].map(([x,y],i)=>`<circle class="f" cx="${x}" cy="${y}" r="2.8" fill="#fff" style="animation-delay:-${i*.43}s"/>`).join('')}</g><path d="M30 26q8-12 20-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M26 94h68l8 28H18z" fill="#6b2a1c"/><path d="M36 104h48v9H36z" fill="#ffd27a"/></svg>`;
+const enjeu=j=>j.lot?`<div class="tro">${globe(j.lot)}<p><b>À gagner : ${esc(j.lot)}</b>${j.tenant?`<br>Actuellement chez ${esc(j.tenant)}`:''}</p></div>`:'';
+const vainqueur=(l,j)=>!l.length||!j.lot?'':l[0].trouve?`<section class="win">${globe(j.lot)}<p>Meilleur détective</p><div class="big">${esc(l[0].name)}</div><p>remporte le trophée : ${esc(j.lot)}</p></section>`:`<section class="win">${globe(j.lot)}<p>Personne n’a trouvé ! Le trophée ${j.tenant?`reste chez ${esc(j.tenant)}`:'est remis en jeu la prochaine fois'}.</p></section>`;
 const board=l=>{let n=0;return`<h2>Les détectives</h2><div class="card">${l.map(x=>`<div class="row"><span class="rk${x.trouve?' ok':''}">${x.trouve?++n:'–'}</span><span class="g"><b>${esc(x.name)}</b><br><span class="soft">Son Santa : ${esc(x.santa)}${x.trouve?', trouvé !':x.vote?`. Vote : ${esc(x.vote)}`:'. Pas de vote'}</span></span></div>`).join('')}</div>`};
 function group(){const g=G(),n=g.people.length;
 return`<main>${back('Mes échanges','home')}<h1>${esc(g.name)}</h1><p class="soft" style="margin:6px 0 18px">${day(g.date)}${g.theme!=='Libre'?` · Thème : ${esc(g.theme)}`:''}</p>
 <div class="card"><div class="ex"><span class="top"><b>${g.mode==='beau'?'Beau cadeau':'Petit cadeau'}</b><span class="bud">${bud(g)}</span></span><span class="soft">${g.mode==='beau'||g.list?'Avec liste d’envies':'Sans liste, juste quelques questions'}</span></div></div>
 ${g.jeu==='fin'?'':g.tire?`<div class="note"><b>Le tirage est fait.</b> Le résultat n’est affiché nulle part ici, même pour toi. Envoie son lien à chacun, et ouvre seulement le tien.</div>`:`<button class="btn p" data-a="draw"${n<3?' disabled':''}>Lancer le tirage</button>${n<3?'<p class="err">Il faut au moins 3 participants.</p>':''}`}
-${g.jeu==='vote'?`<div class="vote"><h2>Devine ton Santa</h2><p>${g.votes} vote${g.votes>1?'s':''} sur ${n}. Chacun vote sur sa page.</p><button class="btn" style="margin-top:14px;background:var(--gold);color:#2b1a00" data-a="jfin">Révéler les Santas</button></div>`:g.jeu==='fin'?board(g.resultats):''}
+${g.jeu==='vote'?`<div class="vote"><h2>Devine ton Santa</h2><p>${g.votes} vote${g.votes>1?'s':''} sur ${n}. Chacun vote sur sa page.</p>${enjeu(g)}<button class="btn" style="margin-top:14px;background:var(--gold);color:#2b1a00" data-a="jfin">Révéler les Santas</button></div>`:g.jeu==='fin'?vainqueur(g.resultats,g)+board(g.resultats):''}
 <h2>Participants</h2><div class="card">${g.people.map(p=>`<div class="row"><span class="av">${esc(p.name[0]?.toUpperCase())}</span><span class="g">${esc(p.name)}<br><span class="soft">${[g.tire&&(p.seen?'Paquet ouvert':'Paquet fermé'),p.rempli?'Envies remplies':'Envies à remplir',p.attente?`${p.attente} question${p.attente>1?'s':''} sans réponse`:''].filter(Boolean).join(' · ')}</span></span><button class="lk" data-a="send" data-id="${p.id}" aria-label="Envoyer son lien à ${esc(p.name)}">Envoyer</button></div>`).join('')}</div>
 <p class="soft" style="margin:0 4px 20px">Chaque lien est personnel et reste le même, même si tu refais le tirage.</p>
 <button class="btn" data-a="edit">Modifier l’échange</button>
 ${g.tire&&!g.jeu?`<button class="btn" data-a="jeu">Lancer « Devine ton Santa »</button>`:''}
 ${g.tire?`<button class="btn" data-a="redraw">Refaire le tirage</button><button class="btn" data-a="next">Préparer l’année prochaine</button>`:''}
 <button class="btn" style="color:var(--redt)" data-a="del">Supprimer</button>
-${g.editions?`<p class="soft" style="margin:16px 4px">${g.editions} édition${g.editions>1?'s':''} en mémoire : le tirage évite de redonner la même personne.</p>`:''}</main>`}
+${g.tenant?`<p class="soft" style="margin:16px 4px">Trophée chez ${esc(g.tenant)}.</p>`:''}${g.editions?`<p class="soft" style="margin:16px 4px">${g.editions} édition${g.editions>1?'s':''} en mémoire : le tirage évite de redonner la même personne.</p>`:''}</main>`}
 
 const wishView=(w,right)=>`${w.img?`<img src="${esc(w.img)}" alt="">`:''}<div class="g"><b>${esc(w.name)}</b>${w.fav?' <span style="color:var(--redt)" aria-label="préféré">♥</span>':''}<br><span class="soft">${w.price?eur(w.price):'Prix non précisé'}</span>${/^https?:\/\//.test(w.url)?`<br><a href="${esc(w.url)}" target="_blank" rel="noopener">Voir en boutique</a>`:''}</div>${right}`;
 
@@ -143,8 +149,8 @@ const his=t?`<h2>Les envies ${esc(de(t.name))}</h2><div class="card">${QUIZ.filt
 ${g.liste?[...t.wishes].sort((x,y)=>(y.fav?1:0)-(x.fav?1:0)).map(x=>`<div class="wish${b[x.id]?' done':''}">${wishView(x,`<button class="tick" data-a="buy" data-id="${x.id}" aria-pressed="${!!b[x.id]}" aria-label="Marquer comme acheté">✓</button>`)}</div>`).join(''):''}
 ${!t.rempli?`<p class="soft">Rien pour l’instant. Reviens plus tard !</p>`:g.liste&&t.wishes.length?`<p class="soft">Coche ce que tu as acheté : ${esc(t.name)} ne le verra pas.</p>`:''}</div>`:'';
 const J=D.jeu,moiR=J.resultats.find(x=>x.name===p.name),idees=['Quelle est ta taille ?','Ta couleur préférée ?','Tu collectionnes quoi ?'];
-const game=J.phase==='vote'?`<section class="vote" style="margin-top:12px"><h2>Qui est ton Santa ?</h2><p>${J.vote?'C’est voté. Tu peux encore changer d’avis avant la révélation.':'Choisis la personne que tu soupçonnes. En cas de bonne réponse, le plus rapide passe devant.'}</p><div class="chips">${J.gens.map(x=>`<button data-a="vote" data-id="${x.id}" aria-pressed="${J.vote===x.id}">${esc(x.name)}</button>`).join('')}</div><p style="margin-top:14px;font-size:15px">${J.votes} vote${J.votes>1?'s':''} sur ${J.total}</p></section>`
-:J.phase==='fin'?`${moiR?`<section class="vote" style="margin-top:12px"><p>Ton Santa, c’était</p><div class="big">${esc(moiR.santa)}</div><p>${moiR.trouve?'Bien vu, tu avais trouvé !':moiR.vote?`Tu avais voté ${esc(moiR.vote)}.`:'Tu n’avais pas voté.'}</p></section>`:''}${board(J.resultats)}`:'';
+const game=J.phase==='vote'?`<section class="vote" style="margin-top:12px"><h2>Qui est ton Santa ?</h2><p>${J.vote?'C’est voté. Tu peux encore changer d’avis avant la révélation.':'Choisis la personne que tu soupçonnes. En cas de bonne réponse, le plus rapide passe devant.'}</p>${enjeu(J)}<div class="chips">${J.gens.map(x=>`<button data-a="vote" data-id="${x.id}" aria-pressed="${J.vote===x.id}">${esc(x.name)}</button>`).join('')}</div><p style="margin-top:14px;font-size:15px">${J.votes} vote${J.votes>1?'s':''} sur ${J.total}</p></section>`
+:J.phase==='fin'?`${moiR?`<section class="vote" style="margin-top:12px"><p>Ton Santa, c’était</p><div class="big">${esc(moiR.santa)}</div><p>${moiR.trouve?'Bien vu, tu avais trouvé !':moiR.vote?`Tu avais voté ${esc(moiR.vote)}.`:'Tu n’avais pas voté.'}</p></section>`:''}${vainqueur(J.resultats,J)}${board(J.resultats)}`:'';
 const recu=D.recues.length?`<h2>Ton Santa te demande</h2><div class="card">${D.recues.map(x=>`<div class="qr"><p><b>${esc(x.q)}</b></p><form data-rep="${x.id}"><input type="text" id="r-${x.id}" data-r="${x.id}" value="${esc(S.rep?.[x.id]??x.r)}" maxlength="200" aria-label="Ta réponse"><button class="lk">${x.r?'Modifier':'Répondre'}</button></form></div>`).join('')}<p class="soft">Tu ne sauras pas qui demande.</p></div>`:'';
 const quest=t&&(J.phase!=='fin'||D.questions.length)?`<h2>Questions anonymes</h2><div class="card">${D.questions.map(x=>`<div class="qr"><p><b>${esc(x.q)}</b></p><p${x.r?'':' class="soft"'}>${x.r?esc(x.r):'Pas encore de réponse'}</p></div>`).join('')}${J.phase!=='fin'?`<p class="soft">${esc(t.name)} verra ta question, mais pas ton nom.</p><form id="askq" class="askf"><input type="text" id="f-q" data-q="1" value="${esc(S.q||'')}" maxlength="200" placeholder="Ta question" aria-label="Ta question"><button class="lk">Envoyer</button></form><div class="chips" style="margin-top:10px">${idees.map(i=>`<button data-a="sug" data-v="${i}">${i}</button>`).join('')}</div>`:''}</div>`:'';
 const mine=`<h2>Mes envies à moi</h2><p class="soft" style="margin:0 4px 10px">Visibles par la personne qui t’a tiré.</p><div class="card">

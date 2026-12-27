@@ -15,6 +15,7 @@ const SANTA_THEMES = ['Libre', 'Fait maison', 'Le plus drôle', 'Local', 'Tout r
 const SANTA_QUIZ = ['gout' => ['Sucré', 'Salé'], 'boisson' => ['Café', 'Thé'], 'style' => ['Utile', 'Drôle']];
 const SANTA_MAX_IDEES = 12;
 const SANTA_MAX_QUESTIONS = 10;
+const SANTA_LOT = 'La boule à neige';
 
 function santa_db(): PDO
 {
@@ -102,7 +103,7 @@ function santa_resultats(array $g): array
 function santa_vue_organisateur(array $g): array
 {
     return ['id' => $g['id'], 'name' => $g['name'], 'mode' => $g['mode'], 'min' => $g['min'], 'max' => $g['max'], 'date' => $g['date'],
-        'theme' => $g['theme'], 'list' => $g['list'], 'no' => $g['no'], 'tire' => $g['draw'] !== null, 'editions' => count($g['past']),
+        'theme' => $g['theme'], 'list' => $g['list'], 'no' => $g['no'], 'tire' => $g['draw'] !== null, 'editions' => count($g['past']), 'lot' => $g['lot'] ?? SANTA_LOT, 'tenant' => $g['tenant'] ?? '',
         'jeu' => $g['jeu'] ?? '', 'votes' => count($g['votes'] ?? []), 'resultats' => ($g['jeu'] ?? '') === 'fin' ? santa_resultats($g) : [],
         'people' => array_map(fn($p) => ['id' => $p['id'], 'name' => $p['name'], 'seen' => $p['seen'], 'rempli' => santa_rempli($p), 'jeton' => $p['jeton'],
             'attente' => count(array_filter($g['chat'][santa_donneur($g, $p['id']) ?? ''] ?? [], fn($x) => $x['r'] === ''))], $g['people'])];
@@ -118,7 +119,7 @@ function santa_vue_participant(array $g, string $pid): array
     }
     $jeu = $g['jeu'] ?? '';
     return ['ok' => true, 'questions' => $cible ? ($g['chat'][$pid] ?? []) : [], 'recues' => $g['chat'][santa_donneur($g, $pid) ?? ''] ?? [],
-        'jeu' => ['phase' => $jeu, 'vote' => $g['votes'][$pid]['p'] ?? '', 'votes' => count($g['votes'] ?? []), 'total' => count($g['people']),
+        'jeu' => ['phase' => $jeu, 'lot' => $g['lot'] ?? SANTA_LOT, 'tenant' => $g['tenant'] ?? '', 'vote' => $g['votes'][$pid]['p'] ?? '', 'votes' => count($g['votes'] ?? []), 'total' => count($g['people']),
             'gens' => $jeu === 'vote' ? array_values(array_map(fn($x) => ['id' => $x['id'], 'name' => $x['name']], array_filter($g['people'], fn($x) => $x['id'] !== $pid))) : [],
             'resultats' => $jeu === 'fin' ? santa_resultats($g) : []],
         'tire' => $g['draw'] !== null, 'cible' => $cible, 'achete' => $cible ? array_values($g['bought'][$pid] ?? []) : [],
@@ -227,7 +228,7 @@ function santa_enregistrer(array $d, int $uid): string
             $non[] = [$x[0], $x[1]];
         }
     }
-    $champs = ['name' => $nom, 'mode' => $mode, 'min' => $min, 'max' => $max, 'date' => $date, 'list' => !empty($d['list']),
+    $champs = ['name' => $nom, 'mode' => $mode, 'min' => $min, 'max' => $max, 'date' => $date, 'list' => !empty($d['list']), 'lot' => nettoyer_texte($d['lot'] ?? SANTA_LOT, 60),
         'theme' => in_array($d['theme'] ?? '', SANTA_THEMES, true) ? $d['theme'] : 'Libre', 'no' => $non];
     if ($g) {
         $change = array_keys($gens) !== array_column($g['people'], 'id') || $non !== $g['no'];
@@ -407,6 +408,11 @@ try {
                 break;
             case 'suivante':
                 $g['draw'] !== null || erreur('Le tirage n’est pas encore fait.');
+                // Le trophée suit le gagnant ; sans gagnant, il reste chez le tenant du titre
+                $premier = ($g['jeu'] ?? '') === 'fin' ? santa_resultats($g)[0] : null;
+                if ($premier && $premier['trouve']) {
+                    $g['tenant'] = $premier['name'];
+                }
                 $g['past'][] = ['date' => $g['date'], 'map' => $g['draw']];
                 $g = santa_effacer_tirage($g);
                 foreach ($g['people'] as &$p) {
