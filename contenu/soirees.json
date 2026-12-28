@@ -26,17 +26,6 @@
   "agenda_titre": "Les prochaines dates",
   "agenda": [
     {
-      "date": "2026-12-19",
-      "date_fin": "2026-12-26",
-      "titre": "Restaurant fermé",
-      "details": "Fermeture du samedi 19 au samedi 26 décembre inclus"
-    },
-    {
-      "date": "2026-12-27",
-      "titre": "Menu de Noël à midi",
-      "details": "25 € : saumon fumé, filet de poulet en croûte, brioche perdue"
-    },
-    {
       "date": "2026-12-31",
       "heure": "19h",
       "titre": "Réveillon du Nouvel An",
